@@ -1,0 +1,72 @@
+{
+  "zh-CN": {
+    "captions": [
+      "打开本地邮件文件或选择工具",
+      "在勾选的 OST 和 PST 中直接使用已保存的条件搜索邮件",
+      "按文件名查找多个邮箱中的 PDF，核对来源并批量保存"
+    ]
+  },
+  "en-US": {
+    "captions": [
+      "Open local mail files or choose a tool",
+      "Run saved criteria across the selected OST and PST files",
+      "Find PDFs by name across mailboxes, check their sources and save them together"
+    ]
+  },
+  "zh-TW": {
+    "captions": [
+      "開啟本機郵件檔案或選擇工具",
+      "使用已儲存的條件搜尋勾選的 OST 和 PST 檔案",
+      "依檔名跨信箱尋找 PDF，確認來源並批次儲存"
+    ]
+  },
+  "ja-JP": {
+    "captions": [
+      "ローカルのメールファイルを開くか、ツールを選択",
+      "保存した条件で選択中の OST と PST をまとめて検索",
+      "複数のメールボックスで PDF を探し、保存元を確認して一括保存"
+    ]
+  },
+  "de-DE": {
+    "captions": [
+      "Lokale Maildateien öffnen oder ein Werkzeug auswählen",
+      "Gespeicherte Suchkriterien auf die ausgewählten OST- und PST-Dateien anwenden",
+      "PDFs in mehreren Postfächern suchen, Herkunft prüfen und zusammen speichern"
+    ]
+  },
+  "fr-FR": {
+    "captions": [
+      "Ouvrez des fichiers locaux ou choisissez un outil",
+      "Recherchez dans les fichiers OST et PST sélectionnés avec vos critères enregistrés",
+      "Trouvez les PDF de plusieurs boîtes, vérifiez leur provenance et enregistrez-les ensemble"
+    ]
+  },
+  "it-IT": {
+    "captions": [
+      "Apri file di posta locali o scegli uno strumento",
+      "Cerca nei file OST e PST selezionati con i criteri salvati",
+      "Trova i PDF in più caselle, verifica l’origine e salvali insieme"
+    ]
+  },
+  "es-ES": {
+    "captions": [
+      "Abre archivos de correo locales o elige una herramienta",
+      "Busca en los archivos OST y PST seleccionados con criterios guardados",
+      "Busca PDF en varios buzones, comprueba su origen y guárdalos juntos"
+    ]
+  },
+  "ko-KR": {
+    "captions": [
+      "로컬 메일 파일 열기 또는 도구 선택",
+      "저장한 조건으로 선택한 OST 및 PST 파일 검색",
+      "여러 사서함에서 PDF를 찾아 출처를 확인하고 한 번에 저장"
+    ]
+  },
+  "pt-BR": {
+    "captions": [
+      "Abra arquivos de email locais ou escolha uma ferramenta",
+      "Pesquise nos arquivos OST e PST selecionados com os critérios salvos",
+      "Encontre PDFs em várias caixas, confira a origem e salve os arquivos juntos"
+    ]
+  }
+}

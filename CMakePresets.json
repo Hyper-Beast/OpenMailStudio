@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "OpenMailStudio",
+      "displayName": "OpenMailStudio (Windows x64)",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/OpenMailStudio",
+      "cacheVariables": {
+        "OST2PST_BUILD_GUI": "ON",
+        "OST2PST_WORKSPACE_PREVIEW": "ON",
+        "OST2PST_STATIC_RUNTIME": "ON",
+        "OST2PST_EXPERIMENTAL_PREVIEW": "OFF",
+        "OST2PST_WEBVIEW2_SDK_DIR": "$env{WEBVIEW2_SDK_DIR}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "OpenMailStudio",
+      "configurePreset": "OpenMailStudio",
+      "configuration": "Release",
+      "targets": ["OpenMailStudio"]
+    }
+  ]
+}

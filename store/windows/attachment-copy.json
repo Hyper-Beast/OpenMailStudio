@@ -1,0 +1,232 @@
+{
+  "en-US": {
+    "intro": "Find attachments across an OST or PST in the new Attachment Center. Search file names and browse the complete attachment list without opening messages one by one.",
+    "details": "Combine file types, custom extension groups, sender, message subject, folder and date filters. Search with wildcards, several keywords or exclusions. Open a supported attachment in its Windows app or open the original message. Save selected files with custom names and folders, skip identical copies, or export an attachment list as CSV. Inline body images are excluded.",
+    "short": "Find and save mailbox attachments. Read OST, PST, MSG and EML locally. OST to PST conversion and PST repair are permanently free.",
+    "lead": "Read OST, PST, MSG and EML without Outlook. Find and save attachments across a mailbox. Convert OST to PST and repair PST files for free.",
+    "title": "Mailbox Attachment Center",
+    "summary": "Find files across an OST or PST. Combine file types and search terms, open the original message, and save attachments with your own names and folders.",
+    "question": "How do I find and save mailbox attachments?",
+    "answer": "Open an OST or PST and choose Attachment Center in the left sidebar. Search a file name, select several file types, or expand the filters. Double-click a file to open it in its Windows app. Select checkboxes and choose Batch save to set names, folders and whether to skip identical copies.",
+    "scan": "List and search attachments",
+    "save": "Open and save attachments",
+    "allAttachments": "All eligible attachments",
+    "captions": [
+      "Find attachments across a mailbox, with file names, message subjects and full sender addresses",
+      "Combine wildcard searches with multiple file types, folder, sender, subject and date filters",
+      "Save selected attachments with custom names and folders, and skip files with identical content"
+    ],
+    "changes": [
+      "Attachment Center brings mailbox-wide filename search, multiple file types and custom extension groups to one view.",
+      "Save selected attachments with custom names and folders, skip identical copies, or export a CSV list.",
+      "Improved formatted messages, embedded images and recipient display for recognized outgoing mail."
+    ]
+  },
+  "zh-CN": {
+    "intro": "新增附件中心，在一个界面查找整份 OST 或 PST 中的附件，无需逐封打开邮件。支持文件名搜索，并可免费查看完整附件列表。",
+    "details": "可同时点亮多种文件类型，管理自定义扩展名分组，并结合发件人、邮件标题、文件夹和日期筛选。文件名支持通配符、多关键词和排除条件。双击可用 Windows 默认应用打开支持的附件，也可打开原邮件。批量保存时可自定义命名、按目录分类、跳过内容相同的文件，还可导出 CSV 附件清单。正文内嵌图片不列为附件。",
+    "short": "集中查找和保存邮箱附件，在本机阅读 OST、PST、MSG 和 EML。OST 转 PST 与 PST 修复均永久免费。",
+    "lead": "无需 Outlook，在本机阅读 OST、PST、MSG 和 EML，集中查找并保存整箱附件。OST 转 PST 与 PST 修复永久免费。",
+    "title": "邮箱附件中心",
+    "summary": "集中查找 OST 或 PST 中的附件，组合文件类型与搜索条件，打开原邮件，并按自定义文件名和目录批量保存。",
+    "question": "怎样查找并保存邮箱里的附件？",
+    "answer": "打开 OST 或 PST 后，点击左侧导航栏的附件中心。输入文件名、点亮多个文件类型，或展开更多筛选条件。双击可调用 Windows 默认应用打开文件。勾选附件后点击「批量保存」，可设置命名方式、目录分类，并选择跳过内容相同的文件。",
+    "scan": "附件列表与搜索",
+    "save": "打开及保存附件",
+    "allAttachments": "全部符合条件的附件",
+    "captions": [
+      "集中查看整箱附件，同时显示文件名、邮件标题和完整发件人邮箱",
+      "组合通配符、多种文件类型、文件夹、发件人、标题与日期筛选",
+      "批量保存勾选的附件，自定义文件名及目录，并跳过内容相同的文件"
+    ],
+    "changes": [
+      "新增附件中心，集中搜索整箱附件，支持多文件类型及自定义扩展名分组。",
+      "批量保存可自定义命名、按目录分类、跳过相同文件，也可导出 CSV 附件清单。",
+      "改进富格式邮件、内嵌图片，以及已识别的自己发出邮件的收件人显示。"
+    ]
+  },
+  "zh-TW": {
+    "intro": "全新附件中心，在同一個畫面尋找整份 OST 或 PST 中的附件，無須逐封開啟郵件。支援檔名搜尋，並可免費查看完整附件清單。",
+    "details": "可同時選取多種檔案類型、管理自訂副檔名群組，並搭配寄件者、郵件主旨、資料夾與日期篩選。檔名支援萬用字元、多關鍵字和排除條件。按兩下即可使用 Windows 預設應用程式開啟支援的附件，也可開啟原始郵件。批次儲存可自訂命名、依資料夾分類、略過內容相同的檔案，亦可匯出 CSV 附件清單。內文嵌入圖片不列為附件。",
+    "short": "集中尋找與儲存信箱附件，在本機閱讀 OST、PST、MSG 與 EML。OST 轉 PST 與 PST 修復皆永久免費。",
+    "lead": "無須 Outlook，在本機閱讀 OST、PST、MSG 與 EML，集中尋找並儲存信箱附件。OST 轉 PST 與 PST 修復永久免費。",
+    "title": "信箱附件中心",
+    "summary": "集中尋找 OST 或 PST 中的附件，組合檔案類型與搜尋條件、開啟原始郵件，並依自訂檔名及資料夾批次儲存。",
+    "question": "如何尋找並儲存信箱中的附件？",
+    "answer": "開啟 OST 或 PST 後，在左側導覽列選擇附件中心。輸入檔名、選取多種檔案類型，或展開篩選條件。按兩下可使用 Windows 預設應用程式開啟檔案。勾選附件後選擇「批次儲存」，即可設定命名方式、資料夾分類，並選擇略過內容相同的檔案。",
+    "scan": "附件清單與搜尋",
+    "save": "開啟及儲存附件",
+    "allAttachments": "所有符合條件的附件",
+    "captions": [
+      "集中查看整個信箱的附件，同時顯示檔名、郵件主旨及完整寄件者信箱",
+      "組合萬用字元、多種檔案類型、資料夾、寄件者、主旨與日期篩選",
+      "批次儲存勾選的附件、自訂檔名及資料夾，並略過內容相同的檔案"
+    ],
+    "changes": [
+      "新增附件中心，集中搜尋整個信箱的附件，支援多檔案類型與自訂副檔名群組。",
+      "批次儲存可自訂命名、依資料夾分類、略過相同檔案，亦可匯出 CSV 附件清單。",
+      "改善格式化郵件、嵌入圖片，以及已識別之自己寄出郵件的收件者顯示。"
+    ]
+  },
+  "ja-JP": {
+    "intro": "新しい添付ファイルセンターで、OST または PST 内の添付ファイルをまとめて検索できます。メールを1通ずつ開かずに、ファイル名で検索し、添付ファイルの一覧を無料で確認できます。",
+    "details": "複数のファイル形式や独自の拡張子グループを選び、差出人、件名、フォルダー、日付で絞り込めます。ワイルドカード、複数キーワード、除外条件にも対応しています。対応する添付ファイルを Windows の既定のアプリで開くほか、元のメールも開けます。一括保存ではファイル名と保存先の分類を指定し、内容が同じファイルを省くことができます。CSV の添付ファイル一覧も出力できます。本文内の画像は一覧から除外されます。",
+    "short": "メールボックスの添付ファイルをまとめて検索・保存。OST、PST、MSG、EML をローカルで閲覧できます。OST から PST への変換と PST 修復はずっと無料です。",
+    "lead": "Outlook なしで OST、PST、MSG、EML を閲覧。メールボックスの添付ファイルをまとめて検索・保存できます。OST から PST への変換と PST 修復は無料です。",
+    "title": "添付ファイルセンター",
+    "summary": "OST や PST の添付ファイルをまとめて検索。形式や条件で絞り込み、元のメールを開き、名前やフォルダーを指定して一括保存できます。",
+    "question": "添付ファイルをまとめて探して保存するには？",
+    "answer": "OST または PST を開き、左側の添付ファイルセンターを選びます。ファイル名を入力するか、複数の形式や詳細条件で絞り込みます。ダブルクリックすると Windows の既定のアプリで開きます。チェックボックスで選び、一括保存から名前、フォルダー、同じ内容のファイルを省くかどうかを指定できます。",
+    "scan": "添付ファイルの一覧・検索",
+    "save": "添付ファイルを開く・保存",
+    "allAttachments": "すべての対象添付ファイル",
+    "captions": [
+      "ファイル名、メールの件名、差出人のメールアドレスを添付ファイル一覧で確認",
+      "ワイルドカードと複数形式、フォルダー、差出人、件名、日付の条件を組み合わせて検索",
+      "名前やフォルダーを指定して添付ファイルを一括保存し、内容が同じファイルを除外"
+    ],
+    "changes": [
+      "添付ファイルセンターでメールボックス全体を検索。複数形式や独自の拡張子グループで絞り込めます。",
+      "名前やフォルダーを指定して一括保存し、同じ内容のファイルを除外。CSV 一覧も出力できます。",
+      "書式付きメール、埋め込み画像、送信済みと判定されたメールの宛先表示を改善しました。"
+    ]
+  },
+  "fr-FR": {
+    "intro": "Retrouvez les pièces jointes d’un fichier OST ou PST dans le nouveau Centre des pièces jointes. Recherchez par nom de fichier et consultez gratuitement la liste complète sans ouvrir les messages un à un.",
+    "details": "Combinez plusieurs types de fichiers, vos propres groupes d’extensions, l’expéditeur, l’objet, le dossier et la date. La recherche accepte les caractères génériques, plusieurs mots-clés et les exclusions. Ouvrez une pièce jointe prise en charge dans son application Windows ou accédez au message d’origine. Enregistrez une sélection avec vos noms et dossiers, ignorez les copies identiques ou exportez un inventaire CSV. Les images intégrées au corps du message sont exclues.",
+    "short": "Retrouvez et enregistrez les pièces jointes. Lisez OST, PST, MSG et EML sur votre PC. Conversion OST en PST et réparation de PST toujours gratuites.",
+    "lead": "Lisez OST, PST, MSG et EML sans Outlook. Retrouvez et enregistrez les pièces jointes d’une boîte. Convertissez OST en PST et réparez les PST gratuitement.",
+    "title": "Centre des pièces jointes",
+    "summary": "Retrouvez les fichiers d’un OST ou PST. Combinez types et critères, ouvrez le message d’origine et enregistrez les pièces jointes avec vos noms et dossiers.",
+    "question": "Comment retrouver et enregistrer des pièces jointes ?",
+    "answer": "Ouvrez un OST ou PST, puis le Centre des pièces jointes dans la barre latérale. Saisissez un nom, sélectionnez plusieurs types ou affichez les filtres. Un double-clic ouvre le fichier dans son application Windows. Cochez les fichiers puis choisissez l’enregistrement par lot pour définir les noms, dossiers et l’exclusion des copies identiques.",
+    "scan": "Liste et recherche de pièces jointes",
+    "save": "Ouvrir et enregistrer les pièces jointes",
+    "allAttachments": "Toutes les pièces jointes admissibles",
+    "captions": [
+      "Retrouvez les pièces jointes avec leur nom, l’objet du message et l’adresse complète de l’expéditeur",
+      "Combinez caractères génériques, types de fichiers, dossier, expéditeur, objet et date",
+      "Enregistrez une sélection avec vos noms et dossiers, en ignorant les fichiers de contenu identique"
+    ],
+    "changes": [
+      "Le Centre des pièces jointes recherche dans toute la boîte et filtre plusieurs types ou groupes d’extensions personnalisés.",
+      "Enregistrez par lot avec vos noms et dossiers, ignorez les copies identiques ou exportez un inventaire CSV.",
+      "Amélioration des messages mis en forme, des images intégrées et des destinataires affichés pour les messages reconnus comme envoyés."
+    ]
+  },
+  "it-IT": {
+    "intro": "Trova gli allegati di un OST o PST nel nuovo Centro allegati. Cerca per nome file e consulta gratuitamente l’elenco completo senza aprire ogni messaggio.",
+    "details": "Combina più tipi di file, gruppi di estensioni personalizzati, mittente, oggetto, cartella e data. Usa caratteri jolly, più parole chiave ed esclusioni. Apri un allegato supportato con la sua app Windows oppure apri il messaggio originale. Salva una selezione con nomi e cartelle personalizzati, salta le copie identiche o esporta un elenco CSV. Le immagini incorporate nel corpo del messaggio sono escluse.",
+    "short": "Trova e salva gli allegati della casella. Leggi OST, PST, MSG ed EML sul PC. Conversione OST in PST e riparazione PST gratuite per sempre.",
+    "lead": "Leggi OST, PST, MSG ed EML senza Outlook. Trova e salva gli allegati di una casella. Converti OST in PST e ripara i PST gratuitamente.",
+    "title": "Centro allegati",
+    "summary": "Trova i file in un OST o PST. Combina tipi e criteri, apri il messaggio originale e salva gli allegati con nomi e cartelle personalizzati.",
+    "question": "Come trovo e salvo gli allegati della casella?",
+    "answer": "Apri un OST o PST e scegli Centro allegati nella barra laterale. Inserisci un nome file, seleziona più tipi o espandi i filtri. Un doppio clic apre il file nella sua app Windows. Seleziona le caselle e scegli il salvataggio in blocco per impostare nomi, cartelle e l’esclusione delle copie identiche.",
+    "scan": "Elenco e ricerca degli allegati",
+    "save": "Aprire e salvare gli allegati",
+    "allAttachments": "Tutti gli allegati idonei",
+    "captions": [
+      "Trova gli allegati con nome file, oggetto e indirizzo completo del mittente",
+      "Combina caratteri jolly, tipi di file, cartella, mittente, oggetto e data",
+      "Salva gli allegati selezionati con nomi e cartelle personalizzati, saltando i file identici"
+    ],
+    "changes": [
+      "Il Centro allegati cerca nell’intera casella e filtra più tipi di file o gruppi di estensioni personalizzati.",
+      "Salva in blocco con nomi e cartelle personalizzati, salta le copie identiche o esporta un elenco CSV.",
+      "Migliorati messaggi formattati, immagini incorporate e destinatari visualizzati per i messaggi riconosciuti come inviati."
+    ]
+  },
+  "es-ES": {
+    "intro": "Encuentra los adjuntos de un OST o PST en el nuevo Centro de adjuntos. Busca por nombre de archivo y consulta gratis la lista completa sin abrir los mensajes uno por uno.",
+    "details": "Combina varios tipos de archivo, grupos de extensiones personalizados, remitente, asunto, carpeta y fecha. Admite comodines, varias palabras clave y exclusiones. Abre un adjunto compatible con su aplicación de Windows o abre el mensaje original. Guarda una selección con nombres y carpetas personalizados, omite copias idénticas o exporta una lista CSV. Las imágenes integradas en el cuerpo se excluyen de la lista.",
+    "short": "Encuentra y guarda adjuntos del buzón. Lee OST, PST, MSG y EML en tu PC. Conversión de OST a PST y reparación de PST gratis para siempre.",
+    "lead": "Lee OST, PST, MSG y EML sin Outlook. Encuentra y guarda los adjuntos de un buzón. Convierte OST a PST y repara archivos PST gratis.",
+    "title": "Centro de adjuntos",
+    "summary": "Encuentra archivos en un OST o PST. Combina tipos y criterios, abre el mensaje original y guarda los adjuntos con nombres y carpetas personalizados.",
+    "question": "¿Cómo busco y guardo los adjuntos del buzón?",
+    "answer": "Abre un OST o PST y elige el Centro de adjuntos en la barra lateral. Escribe un nombre, selecciona varios tipos o despliega los filtros. Un doble clic abre el archivo con su aplicación de Windows. Marca los adjuntos y elige guardar por lotes para definir nombres, carpetas y si se omiten las copias idénticas.",
+    "scan": "Lista y búsqueda de adjuntos",
+    "save": "Abrir y guardar adjuntos",
+    "allAttachments": "Todos los adjuntos aptos",
+    "captions": [
+      "Encuentra adjuntos con su nombre, el asunto del mensaje y la dirección completa del remitente",
+      "Combina comodines, tipos de archivo, carpeta, remitente, asunto y fecha",
+      "Guarda una selección con nombres y carpetas personalizados y omite archivos de contenido idéntico"
+    ],
+    "changes": [
+      "El Centro de adjuntos busca en todo el buzón y filtra varios tipos o grupos de extensiones personalizados.",
+      "Guarda por lotes con nombres y carpetas personalizados, omite copias idénticas o exporta una lista CSV.",
+      "Mejoras en mensajes con formato, imágenes integradas y destinatarios mostrados para los mensajes reconocidos como enviados."
+    ]
+  },
+  "de-DE": {
+    "intro": "Finden Sie Anhänge einer OST- oder PST-Datei in der neuen Anhangzentrale. Suchen Sie nach Dateinamen und sehen Sie die vollständige Liste kostenlos ein, ohne jede Nachricht einzeln zu öffnen.",
+    "details": "Kombinieren Sie mehrere Dateitypen, eigene Erweiterungsgruppen, Absender, Betreff, Ordner und Datum. Die Suche unterstützt Platzhalter, mehrere Suchwörter und Ausschlüsse. Öffnen Sie unterstützte Anhänge in ihrer Windows-App oder rufen Sie die ursprüngliche Nachricht auf. Speichern Sie eine Auswahl mit eigenen Namen und Ordnern, überspringen Sie inhaltsgleiche Kopien oder exportieren Sie eine CSV-Liste. Bilder im Nachrichtentext werden ausgeblendet.",
+    "short": "Postfachanhänge finden und speichern. OST, PST, MSG und EML lokal lesen. OST-zu-PST-Konvertierung und PST-Reparatur bleiben kostenlos.",
+    "lead": "OST, PST, MSG und EML ohne Outlook lesen. Anhänge im Postfach finden und speichern. OST kostenlos in PST konvertieren und PST-Dateien reparieren.",
+    "title": "Anhangzentrale",
+    "summary": "Dateien in OST und PST finden. Dateitypen und Suchkriterien kombinieren, ursprüngliche Nachrichten öffnen und Anhänge mit eigenen Namen und Ordnern speichern.",
+    "question": "Wie finde und speichere ich Postfachanhänge?",
+    "answer": "Öffnen Sie eine OST oder PST und wählen Sie die Anhangzentrale links in der Navigation. Geben Sie einen Dateinamen ein, wählen Sie mehrere Dateitypen oder öffnen Sie die Filter. Ein Doppelklick öffnet die Datei in ihrer Windows-App. Markieren Sie Anhänge und wählen Sie die Stapelspeicherung, um Namen, Ordner und das Überspringen identischer Kopien festzulegen.",
+    "scan": "Anhänge auflisten und suchen",
+    "save": "Anhänge öffnen und speichern",
+    "allAttachments": "Alle geeigneten Anhänge",
+    "captions": [
+      "Postfachanhänge mit Dateinamen, Nachrichtenbetreff und vollständiger Absenderadresse finden",
+      "Platzhalter, mehrere Dateitypen, Ordner, Absender, Betreff und Datum kombinieren",
+      "Ausgewählte Anhänge mit eigenen Namen und Ordnern speichern und inhaltsgleiche Dateien überspringen"
+    ],
+    "changes": [
+      "Die Anhangzentrale durchsucht das ganze Postfach und filtert mehrere Dateitypen oder eigene Erweiterungsgruppen.",
+      "Ausgewählte Anhänge mit eigenen Namen und Ordnern speichern, identische Kopien überspringen oder eine CSV-Liste exportieren.",
+      "Verbesserte formatierte Nachrichten, eingebettete Bilder und Empfängeranzeige bei erkannten ausgehenden Nachrichten."
+    ]
+  },
+  "ko-KR": {
+    "intro": "새 첨부 파일 센터에서 OST 또는 PST의 첨부 파일을 한곳에서 찾으세요. 메일을 하나씩 열지 않고 파일 이름으로 검색하고 전체 첨부 파일 목록을 무료로 볼 수 있습니다.",
+    "details": "여러 파일 형식과 사용자 지정 확장자 그룹을 선택하고 보낸 사람, 제목, 폴더, 날짜 조건을 함께 적용하세요. 와일드카드, 여러 검색어, 제외 조건도 지원합니다. 지원되는 첨부 파일을 Windows 기본 앱으로 열거나 원본 메일을 열 수 있습니다. 일괄 저장할 때 이름과 폴더를 지정하고 내용이 같은 파일을 건너뛰거나 CSV 목록을 내보낼 수 있습니다. 본문에 삽입된 이미지는 첨부 파일 목록에서 제외됩니다.",
+    "short": "사서함의 첨부 파일을 찾고 저장하세요. OST, PST, MSG, EML을 PC에서 읽을 수 있습니다. OST를 PST로 변환하는 기능과 PST 복구는 영구 무료입니다.",
+    "lead": "Outlook 없이 OST, PST, MSG, EML을 읽고 사서함의 첨부 파일을 찾아 저장하세요. OST를 PST로 변환하고 PST를 무료로 복구할 수 있습니다.",
+    "title": "첨부 파일 센터",
+    "summary": "OST 또는 PST에서 첨부 파일을 찾으세요. 파일 형식과 검색 조건을 조합하고 원본 메일을 열거나 이름과 폴더를 지정해 일괄 저장할 수 있습니다.",
+    "question": "사서함의 첨부 파일을 찾고 저장하려면 어떻게 하나요?",
+    "answer": "OST 또는 PST를 연 다음 왼쪽 탐색 모음에서 첨부 파일 센터를 선택하세요. 파일 이름을 입력하거나 여러 형식을 선택하고 필터를 펼쳐 보세요. 두 번 클릭하면 Windows 기본 앱으로 열립니다. 체크박스로 선택한 뒤 일괄 저장에서 이름, 폴더, 동일한 내용의 파일을 건너뛸지 설정할 수 있습니다.",
+    "scan": "첨부 파일 목록 및 검색",
+    "save": "첨부 파일 열기 및 저장",
+    "allAttachments": "모든 대상 첨부 파일",
+    "captions": [
+      "파일 이름, 메일 제목, 보낸 사람의 전체 이메일 주소로 사서함 첨부 파일 확인",
+      "와일드카드, 여러 파일 형식, 폴더, 보낸 사람, 제목, 날짜 조건을 함께 적용",
+      "선택한 첨부 파일의 이름과 폴더를 지정해 일괄 저장하고 동일한 내용의 파일은 건너뛰기"
+    ],
+    "changes": [
+      "첨부 파일 센터에서 사서함 전체를 검색하고 여러 파일 형식이나 사용자 지정 확장자 그룹으로 필터링할 수 있습니다.",
+      "이름과 폴더를 지정해 일괄 저장하고 동일한 파일을 건너뛰거나 CSV 목록을 내보낼 수 있습니다.",
+      "서식 있는 메일, 본문 이미지, 보낸 메일로 확인된 항목의 받는 사람 표시를 개선했습니다."
+    ]
+  },
+  "pt-BR": {
+    "intro": "Encontre os anexos de um OST ou PST na nova Central de anexos. Pesquise pelo nome do arquivo e veja a lista completa gratuitamente, sem abrir cada mensagem.",
+    "details": "Combine vários tipos de arquivo, grupos de extensões personalizados, remetente, assunto, pasta e data. A pesquisa aceita curingas, várias palavras-chave e exclusões. Abra um anexo compatível no aplicativo do Windows ou abra a mensagem original. Salve uma seleção com nomes e pastas personalizados, ignore cópias idênticas ou exporte uma lista CSV. Imagens incorporadas ao corpo ficam fora da lista de anexos.",
+    "short": "Encontre e salve anexos da caixa de correio. Leia OST, PST, MSG e EML no PC. Conversão de OST em PST e reparo de PST gratuitos para sempre.",
+    "lead": "Leia OST, PST, MSG e EML sem Outlook. Encontre e salve os anexos de uma caixa de correio. Converta OST em PST e repare arquivos PST gratuitamente.",
+    "title": "Central de anexos",
+    "summary": "Encontre arquivos em OST ou PST. Combine tipos e critérios, abra a mensagem original e salve anexos com nomes e pastas personalizados.",
+    "question": "Como encontro e salvo os anexos da caixa de correio?",
+    "answer": "Abra um OST ou PST e escolha a Central de anexos na barra lateral. Digite um nome, selecione vários tipos ou expanda os filtros. Um clique duplo abre o arquivo no aplicativo do Windows. Marque os anexos e escolha salvar em lote para definir nomes, pastas e se deseja ignorar cópias idênticas.",
+    "scan": "Lista e pesquisa de anexos",
+    "save": "Abrir e salvar anexos",
+    "allAttachments": "Todos os anexos elegíveis",
+    "captions": [
+      "Encontre anexos com nome do arquivo, assunto da mensagem e endereço completo do remetente",
+      "Combine curingas, tipos de arquivo, pasta, remetente, assunto e data",
+      "Salve uma seleção com nomes e pastas personalizados, ignorando arquivos de conteúdo idêntico"
+    ],
+    "changes": [
+      "A Central de anexos pesquisa em toda a caixa e filtra vários tipos de arquivo ou grupos de extensões personalizados.",
+      "Salve em lote com nomes e pastas personalizados, ignore cópias idênticas ou exporte uma lista CSV.",
+      "Melhorias em mensagens formatadas, imagens incorporadas e destinatários exibidos nas mensagens identificadas como enviadas."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+OpenMailStudio te permite consultar archivos de correo en Windows con una vista familiar si usas Outlook: las carpetas a la izquierda, la lista de mensajes en el centro y el contenido a la derecha. Explora buzones OST y PST o abre archivos MSG y EML individuales. No necesitas instalar Outlook, iniciar sesión en una cuenta de correo ni subir los archivos a Internet.
+
+En un solo buzón, la búsqueda por nombre de archivo y la lista completa del Centro de adjuntos son gratuitas.
+
+Combina varios tipos de archivo, grupos de extensiones personalizados, remitente, asunto, carpeta y fecha. Admite comodines, varias palabras clave y exclusiones. Abre un adjunto compatible con su aplicación de Windows o abre el mensaje original. Guarda una selección con nombres y carpetas personalizados, omite copias idénticas o exporta una lista CSV. Las imágenes integradas en el cuerpo se excluyen de la lista.
+
+En el escritorio son gratuitas la conversión completa o selectiva de OST y la comprobación, reparación, división y combinación de PST. La reparación guarda los mensajes recuperables en un archivo nuevo sin modificar el original.
+
+Configura la búsqueda y exportación de correo local para Codex, Claude Desktop o DeepSeek Harness en la sección MCP. DeepSeek Harness requiere confirmación en Conectores. Los clientes pueden enviar resultados y mensajes al proveedor del modelo. Cancela tareas y consulta o borra las últimas 500 operaciones completadas.
+
+• Lee mensajes con formato, tablas e imágenes integradas. Consulta el remitente, los destinatarios, las copias y la fecha. Abre un mensaje en otra ventana y guarda un adjunto o todos a la vez.
+• Busca en la carpeta actual, en sus subcarpetas o en todo el buzón. Puedes incluir el cuerpo de los mensajes y filtrar por remitente, fecha, estado de lectura o archivos adjuntos.
+• Haz clic con el botón derecho en uno o varios mensajes de un OST o PST para guardar cada uno como MSG o EML. También puedes crear un PDF por mensaje o reunir los seleccionados en un único PDF.
+• Haz clic con el botón derecho en una carpeta para exportar sus mensajes como EML o MSG. De forma predeterminada, solo se exporta esa carpeta. Puedes incluir las subcarpetas.
+• Consulta los contactos, grupos de contactos, citas y reuniones guardados en el buzón.
+• Ordena los mensajes por fecha, tamaño o importancia y ajusta el ancho del panel de lectura. Si el buzón es grande, puedes ajustar la memoria y los recursos de CPU dedicados a la lectura. La interfaz está disponible en 10 idiomas.
+• Elige dónde guardar el PST, sigue el progreso, detén y reanuda la conversión si lo necesitas y consulta el informe final. Los archivos de destino existentes no se sobrescriben.

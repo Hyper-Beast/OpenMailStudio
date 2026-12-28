@@ -1,0 +1,17 @@
+O OpenMailStudio permite consultar seus arquivos de e-mail no Windows em uma interface familiar para quem usa o Outlook: pastas à esquerda, lista de mensagens no centro e painel de leitura à direita. Explore caixas de correio OST e PST ou abra mensagens individuais em MSG e EML. Não é preciso instalar o Outlook, entrar em uma conta de e-mail ou enviar arquivos para a nuvem.
+
+Em uma única caixa, a pesquisa por nome de arquivo e a lista completa da Central de anexos são gratuitas.
+
+Combine vários tipos de arquivo, grupos de extensões personalizados, remetente, assunto, pasta e data. A pesquisa aceita curingas, várias palavras-chave e exclusões. Abra um anexo compatível no aplicativo do Windows ou abra a mensagem original. Salve uma seleção com nomes e pastas personalizados, ignore cópias idênticas ou exporte uma lista CSV. Imagens incorporadas ao corpo ficam fora da lista de anexos.
+
+No aplicativo de desktop, a conversão completa ou seletiva de OST e as ferramentas de verificação, reparo, divisão e mesclagem de PST são gratuitas. O reparo salva mensagens recuperáveis em um novo arquivo e preserva o original.
+
+Configure busca e exportação de emails locais para Codex, Claude Desktop ou DeepSeek Harness na seção MCP. O DeepSeek Harness exige confirmação em Conectores. Os clientes podem enviar resultados e mensagens ao provedor do modelo. Cancele tarefas e consulte ou limpe as últimas 500 operações concluídas.
+
+• Leia mensagens formatadas com tabelas e imagens incorporadas. Confira remetente, destinatários, cópias e data. Abra o e-mail em uma janela separada e salve um anexo ou todos de uma vez.
+• Pesquise na pasta atual, nas subpastas ou na caixa de correio inteira. Inclua o corpo das mensagens quando precisar ou filtre por remetente, data, status de leitura ou anexos.
+• Clique com o botão direito em uma ou mais mensagens de um OST ou PST para salvar cada uma como MSG ou EML. Você também pode criar um PDF por mensagem ou reunir as selecionadas em um único PDF.
+• Clique com o botão direito em uma pasta para exportar as mensagens em EML ou MSG. Por padrão, só a pasta selecionada é exportada. Você pode incluir as subpastas.
+• Consulte contatos, grupos de contatos, compromissos e detalhes de reuniões armazenados na caixa de correio.
+• Ordene as mensagens por data, tamanho ou importância e ajuste a largura do painel de leitura. Para caixas de correio grandes, você pode ajustar a memória e os recursos de CPU usados na leitura. A interface está disponível em 10 idiomas.
+• Escolha onde salvar o novo PST, acompanhe o progresso, pare e retome a conversão quando precisar e consulte o relatório ao terminar. Os arquivos de destino existentes não são sobrescritos.

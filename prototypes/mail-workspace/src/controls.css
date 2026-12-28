@@ -1,0 +1,92 @@
+/* Keep form, label, keyboard, validation and dialog behavior in the browser. */
+:is(.filter-row,.filter-range,.resource-panel,.ac-options,.structured-card) :is(select,input:not([type=checkbox])) {
+  min-width:0;border:1px solid #c5d3e1;border-radius:6px;color:var(--ink);
+  background:var(--surface);padding:4px 9px;min-height:31px;
+}
+:is(.filter-row,.filter-range,.resource-panel,.ac-options,.structured-card) :is(input,select):enabled:hover {
+  border-color:#87a8c8;
+}
+:is(.filter-row,.filter-range,.resource-panel,.ac-options,.structured-card) :is(input:not([type=checkbox]),select):focus {
+  border-color:var(--blue);box-shadow:0 0 0 2px #176db11a;outline-offset:0;
+}
+.resource-panel select {width:96px;flex:none;font-variant-numeric:tabular-nums}
+.resource-panel {font-size:13px;border-radius:12px;box-shadow:0 6px 24px #192b3e24;max-height:calc(100dvh - 56px);overflow:auto;color:var(--ink)}
+.resource-panel strong {font-size:1rem}
+.resource-panel p {color:var(--muted)}
+.resource-panel button {display:block;margin-inline-start:auto;padding:6px 18px;border-radius:6px;background:var(--blue)}
+.resource-panel button:enabled:hover {background:#0d508c}
+.resource-panel button:disabled,select:disabled {opacity:.6;cursor:default}
+select:enabled,label:has(>input:is([type=checkbox],[type=radio]):enabled) {cursor:pointer}
+@supports (appearance:base-select) {
+  select,select::picker(select) {appearance:base-select}
+  select {gap:10px;align-items:center}
+  select::picker-icon {content:"";width:7px;height:7px;margin:-3px 4px 0 auto;flex:none;
+    border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+  select:open::picker-icon {transform:rotate(225deg);margin-top:4px;border-color:var(--blue)}
+  select::picker(select) {
+    margin-block:5px;padding:4px;max-height:min(340px,55dvh);max-width:calc(100vw - 16px);
+    border:1px solid #cfdae5;border-radius:10px;background:var(--surface);color:var(--ink);
+    box-shadow:0 5px 18px #1c355526,0 1px 3px #1c355510;overscroll-behavior:contain;
+  }
+  select option {display:flex;gap:12px;align-items:center;border-radius:6px;min-height:33px;
+    padding:6px 10px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+  select option::checkmark {display:none}
+  select option::after {content:"";flex:none;margin-inline-start:auto;width:6px;height:11px;
+    border:solid transparent;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  select option:hover {background:var(--tint)}
+  select option:checked {color:var(--blue);background:var(--pale);font-weight:600}
+  select option:checked::after {border-color:currentColor}
+  select option:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+}
+
+@media (forced-colors:none) {
+  body input:is([type=checkbox],[type=radio]) {
+    appearance:none;display:inline-grid;place-content:center;flex:none;width:16px;height:16px;
+    padding:0;border:1px solid #8096aa;border-radius:4px;background:white;cursor:pointer;
+    vertical-align:middle;outline-offset:2px;
+  }
+  input:is([type=checkbox],[type=radio]):enabled:hover {border-color:var(--blue);background:var(--tint)}
+  body input[type=checkbox]:is(:checked,:indeterminate) {background:var(--blue);border-color:var(--blue)}
+  input[type=checkbox]:is(:checked,:indeterminate):enabled:hover {background:#0b508c}
+  input[type=checkbox]:checked::after {content:"";box-sizing:border-box;width:6px;height:10px;
+    border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  input[type=checkbox]:indeterminate::after {content:"";width:9px;height:2px;border:0;background:white;transform:none}
+  .folder-export input[type=radio] {border-radius:50%}
+  .folder-export input[type=radio]:checked {background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 3px white}
+  input:is([type=checkbox],[type=radio]):disabled {opacity:.55;cursor:default}
+  input[type=date]::-webkit-calendar-picker-indicator {
+    padding:2px;cursor:pointer;border-radius:4px;
+    background:center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23125fa3' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='2.5' y='4' width='15' height='13.5' rx='2.5'/%3E%3Cpath d='M6 2v4m8-4v4M3 8h14M6 11h2m3 0h2M6 14h2'/%3E%3C/svg%3E");
+  }
+  input[type=date]::-webkit-calendar-picker-indicator:hover {background-color:var(--pale)}
+  progress {display:inline-block;vertical-align:middle;height:6px;max-width:100%;overflow:hidden;
+    appearance:none;border:none;border-radius:8px;background:#dfeaf4}
+  progress::-webkit-progress-bar {background:#dfeaf4}
+  progress::-webkit-progress-value {background:var(--blue);border-radius:8px}
+  progress:indeterminate::-webkit-progress-bar {background:transparent}
+  progress:indeterminate {
+    background:linear-gradient(90deg,transparent,var(--accent),transparent) center/60% 100% no-repeat #dfeaf4;
+    animation:loading-bar 1.5s ease-in-out infinite;
+  }
+}
+@keyframes loading-bar {from {background-position:-150% 0} to {background-position:250% 0}}
+@media (prefers-reduced-motion:reduce) {progress:indeterminate {animation:none}}
+@media (forced-colors:active) {
+  select option:checked {background:Highlight;color:HighlightText}
+  select option:not(:checked)::after {visibility:hidden}
+}
+:is(.resource-status,.file-toast,.index-preview,.license-list,.recovery-results,.multi aside) summary {
+  list-style:none;cursor:pointer;
+}
+:is(.resource-status,.file-toast,.index-preview,.license-list,.recovery-results,.multi aside) summary::before {
+  content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;margin:-2px 10px 0 3px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)
+}
+:is(.file-toast,.index-preview,.license-list,.recovery-results,.multi aside) details[open]>summary::before {transform:rotate(45deg)}
+.resource-status[open]>summary::before {transform:rotate(-135deg);margin-top:1px}
+.resource-status[open]>summary {background:var(--pale);color:var(--blue)}
+.convert-page .convert-paths button:enabled:hover {border-color:#83a9cf;box-shadow:0 2px 8px #244e7310}
+.convert-page .convert-primary:enabled:hover {background:#0d508c}
+.convert-page .convert-compatibility {padding:13px 14px;background:white;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+.convert-page .convert-compatibility:has(:checked) {background:#fff9ea;border-color:#ebd095}
+.convert-page footer {background:transparent}

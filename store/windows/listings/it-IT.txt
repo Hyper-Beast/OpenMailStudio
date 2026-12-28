@@ -1,0 +1,17 @@
+OpenMailStudio ti permette di consultare gli archivi di posta su Windows con una disposizione familiare a chi usa Outlook: le cartelle a sinistra, l’elenco dei messaggi al centro e il testo del messaggio selezionato a destra. Puoi sfogliare caselle OST e PST o aprire singoli file MSG ed EML. Non occorre installare Outlook, accedere a un account di posta o caricare file online.
+
+Per una singola casella, la ricerca per nome file e l’elenco completo del Centro allegati sono gratuiti.
+
+Combina più tipi di file, gruppi di estensioni personalizzati, mittente, oggetto, cartella e data. Usa caratteri jolly, più parole chiave ed esclusioni. Apri un allegato supportato con la sua app Windows oppure apri il messaggio originale. Salva una selezione con nomi e cartelle personalizzati, salta le copie identiche o esporta un elenco CSV. Le immagini incorporate nel corpo del messaggio sono escluse.
+
+Sul desktop sono gratuiti la conversione completa o selettiva di OST e gli strumenti di verifica, riparazione, divisione e unione PST. La riparazione salva i messaggi recuperabili in un nuovo file senza modificare l’originale.
+
+Nella sezione MCP configura ricerca ed esportazione della posta locale per Codex, Claude Desktop o DeepSeek Harness. DeepSeek Harness richiede conferma nei connettori. I client possono inviare risultati e messaggi al fornitore del modello. Puoi annullare attività, vedere o cancellare le ultime 500 operazioni completate.
+
+• Leggi messaggi formattati con tabelle e immagini incorporate. Controlla mittente, destinatari, Cc e data, apri un messaggio in una finestra separata e salva un allegato o tutti insieme.
+• Cerca nella cartella corrente, nelle sottocartelle o nell’intera casella. Puoi includere il corpo dei messaggi e filtrare per mittente, data, stato di lettura o allegati.
+• Fai clic con il tasto destro su uno o più messaggi di un OST o PST per salvarli singolarmente in formato MSG o EML. Puoi anche generare un PDF per ogni messaggio o riunire quelli selezionati in un unico PDF.
+• Fai clic con il tasto destro su una cartella per esportare i messaggi in EML o MSG. Per impostazione predefinita viene esportata solo quella cartella. Puoi scegliere di includere le sottocartelle.
+• Consulta i contatti, i gruppi di contatti, gli appuntamenti e i dettagli delle riunioni presenti nella casella.
+• Ordina i messaggi per data, dimensione o importanza e regola la larghezza del riquadro di lettura. Per le caselle più grandi puoi regolare la memoria e le risorse della CPU dedicate alla lettura. L’interfaccia è disponibile in 10 lingue.
+• Scegli dove salvare il nuovo PST, segui l’avanzamento, interrompi e riprendi la conversione se necessario e consulta il rapporto finale. I file di destinazione esistenti non vengono sovrascritti.

@@ -1,0 +1,21 @@
+{
+  "cancel_job": {"required": ["jobId"], "readOnly": false, "parameters": {"jobId": "string"}},
+  "check_pst": {"required": ["source"], "readOnly": true, "parameters": {"source": "string"}},
+  "convert_ost_to_pst": {"required": ["source", "output", "requestId"], "readOnly": false, "parameters": {"confirmedOnly": "boolean", "folder": "string", "from": "string", "includeBody": "boolean", "output": "string", "query": "string", "requestId": "string", "resume": "boolean", "sender": "string", "source": "string", "subfolders": "boolean", "until": "string"}},
+  "export_attachments": {"required": ["directory", "requestId"], "readOnly": false, "parameters": {"allowPartial": "boolean", "attachments": "array", "deduplicate": "boolean", "directory": "string", "groupBy": "string", "messages": "array", "requestId": "string", "resultId": "string"}},
+  "export_manifest": {"required": ["resultId", "directory", "requestId"], "readOnly": false, "parameters": {"allowPartial": "boolean", "directory": "string", "requestId": "string", "resultId": "string"}},
+  "export_messages": {"required": ["format", "directory", "requestId"], "readOnly": false, "parameters": {"allowPartial": "boolean", "directory": "string", "folder": "string", "format": "string", "messages": "array", "requestId": "string", "resultId": "string", "subfolders": "boolean"}},
+  "find_duplicate_attachments": {"required": ["resultId"], "readOnly": true, "parameters": {"allowPartial": "boolean", "resultId": "string"}},
+  "find_mailboxes": {"required": ["path"], "readOnly": true, "parameters": {"pageSize": "integer", "path": "string", "recursive": "boolean"}},
+  "get_job_report": {"required": ["jobId"], "readOnly": true, "parameters": {"jobId": "string"}},
+  "get_job_status": {"required": ["jobId"], "readOnly": true, "parameters": {"jobId": "string"}},
+  "get_mailbox_info": {"required": ["source"], "readOnly": true, "parameters": {"source": "string"}},
+  "get_message": {"required": ["message"], "readOnly": true, "parameters": {"fields": "array", "length": "integer", "message": "string", "offset": "integer"}},
+  "get_results": {"required": ["resultId"], "readOnly": true, "parameters": {"cursor": "string", "pageSize": "integer", "resultId": "string"}},
+  "list_folders": {"required": ["source"], "readOnly": true, "parameters": {"pageSize": "integer", "source": "string"}},
+  "merge_pst": {"required": ["sources", "output", "requestId"], "readOnly": false, "parameters": {"combine": "boolean", "deduplicate": "boolean", "output": "string", "requestId": "string", "resume": "boolean", "sources": "array"}},
+  "repair_pst": {"required": ["source", "output", "requestId"], "readOnly": false, "parameters": {"output": "string", "requestId": "string", "source": "string"}},
+  "search_attachments": {"required": ["sources"], "readOnly": true, "parameters": {"folder": "string", "from": "string", "maxBytes": "integer", "minBytes": "integer", "name": "string", "pageSize": "integer", "sender": "string", "sources": "array", "subfolders": "boolean", "subject": "string", "types": "array", "until": "string"}},
+  "search_messages": {"required": ["sources"], "readOnly": true, "parameters": {"folder": "string", "from": "string", "includeBody": "boolean", "pageSize": "integer", "query": "string", "recipient": "string", "sender": "string", "sources": "array", "subfolders": "boolean", "subject": "string", "until": "string"}},
+  "split_pst": {"required": ["source", "output", "mode", "requestId"], "readOnly": false, "parameters": {"bytes": "integer", "from": "string", "mode": "string", "output": "string", "requestId": "string", "resume": "boolean", "source": "string", "until": "string"}}
+}

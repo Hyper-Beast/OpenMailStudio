@@ -1,0 +1,4 @@
+101 RCDATA "@WORKSPACE_ASSETS@/index.html"
+102 RCDATA "@WORKSPACE_ASSETS@/workspace.js"
+103 RCDATA "@WORKSPACE_ASSETS@/workspace.css"
+#include "@WORKSPACE_ASSETS@/openmailstudio-version.rcinc"
