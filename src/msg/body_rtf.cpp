@@ -7,14 +7,14 @@
 #include <set>
 #include <unordered_map>
 
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/util/crc32.h"
 
 #include "rtf_font_preview.h"
 #include "rtf_html.h"
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 using namespace body_detail;
 Result<std::vector<uint8_t>> decompress_rtf(ByteView bytes, BodyCancel cancel) {
     if (stopped(cancel))
@@ -721,4 +721,4 @@ Result<BodyText> extract_raw_rtf(std::string_view source, uint32_t codepage, Bod
         text.partial(BodyGap::rtf_symbol);
     return text;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

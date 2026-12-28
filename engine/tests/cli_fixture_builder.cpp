@@ -3,13 +3,13 @@
 #include <filesystem>
 #include <fstream>
 
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/writer/content.h"
 
 int wmain(int argc, wchar_t** argv) {
     if (argc == 3 && std::wstring(argv[2]) == L"--dense-index") {
-        namespace writer = ost2pst::writer;
+        namespace writer = openmailstudio::writer;
         auto scaffold = writer::build_scaffold_plan({{u"DenseIndex"}}, {}, 1028, 65537, 32768);
         if (!scaffold.ok())
             return 1;
@@ -44,7 +44,7 @@ int wmain(int argc, wchar_t** argv) {
     const int count = complete ? _wtoi(argv[3]) : 1;
     if (count < 1 || count > (conversation ? 12000 : 10000))
         return 1;
-    namespace writer = ost2pst::writer;
+    namespace writer = openmailstudio::writer;
     writer::StoreRequest request;
     request.named_properties.push_back({u"M7SyntheticProperty"});
     writer::ContentFolder folder;
@@ -240,7 +240,7 @@ int wmain(int argc, wchar_t** argv) {
     request.folders.push_back(std::move(folder));
     auto built = writer::build_store(request);
     if (!built.ok()) {
-        std::fprintf(stderr, "%s\n", ost2pst::util::format_error(built.error()).c_str());
+        std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(built.error()).c_str());
         return 1;
     }
     const auto& image = built.value().image;
@@ -253,16 +253,16 @@ int wmain(int argc, wchar_t** argv) {
     if (corrupt) {
         uint64_t bid = 0;
         {
-            auto file = ost2pst::util::FileReader::open(argv[1]);
+            auto file = openmailstudio::util::FileReader::open(argv[1]);
             if (!file.ok())
                 return 1;
-            ost2pst::ltp::LtpReadOptions options;
+            openmailstudio::ltp::LtpReadOptions options;
             options.scan_blocks = false;
             options.build_folders = false;
-            auto read = ost2pst::ltp::read_ltp(file.value(), options);
+            auto read = openmailstudio::ltp::read_ltp(file.value(), options);
             if (!read.ok())
                 return 1;
-            auto manifest = ost2pst::msg::build_mailbox_manifest(read.value());
+            auto manifest = openmailstudio::msg::build_mailbox_manifest(read.value());
             if (!manifest.ok() || manifest.value().items.empty())
                 return 1;
             auto node = read.value().nodes.node(manifest.value().items.front().source_nid);

@@ -1,6 +1,6 @@
 #include "viewer.h"
 #include "native_control_text.h"
-#include "ost2pst/util/mailbox_limits.h"
+#include "openmailstudio/util/mailbox_limits.h"
 
 // clang-format off
 #include <commctrl.h>
@@ -11,7 +11,7 @@
 
 #include "process_host.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using native_controls::caption;
 bool Viewer::query_space(wchar_t c) {
     return (c >= 9 && c <= 13) || c == 32 || c == 0x85 || c == 0xa0 || c == 0x1680 ||
@@ -293,4 +293,4 @@ void Viewer::select_item() {
     retry_read_ = true;
     SetTimer(window_, 1, 50, nullptr);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

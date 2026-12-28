@@ -1,5 +1,5 @@
 #pragma once
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // Separate from the window procedure so both IME message orders can be tested deterministically.
 struct SearchInputGate {
     bool composing = false, candidate_return = false;
@@ -15,4 +15,4 @@ struct SearchInputGate {
     }
     void release() { candidate_return = false; }
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

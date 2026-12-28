@@ -6,7 +6,7 @@
 #include <string>
 #include <windows.h>
 
-namespace ost2pst::cli::calendar {
+namespace openmailstudio::cli::calendar {
 inline std::string iso(const SYSTEMTIME& s) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%04u-%02u-%02u", s.wYear, s.wMonth, s.wDay);
@@ -53,4 +53,4 @@ inline std::string identity(const DYNAMIC_TIME_ZONE_INFORMATION& z) {
            ":" + std::to_string(z.StandardBias) + ":" + std::to_string(z.DaylightBias) + ":" +
            rule(z.StandardDate) + ":" + rule(z.DaylightDate);
 }
-} // namespace ost2pst::cli::calendar
+} // namespace openmailstudio::cli::calendar

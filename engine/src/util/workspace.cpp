@@ -1,4 +1,4 @@
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/util/workspace.h"
 
 #include <array>
 #include <filesystem>
@@ -9,7 +9,7 @@
 #include <windows.h>
 #endif
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 uint64_t automatic_memory_limit(uint64_t available) {
     return std::clamp<uint64_t>(available / 10, 256ull << 20, 2ull << 30);
 }
@@ -227,4 +227,4 @@ Status SpillBuffer::read_at(uint64_t offset, uint8_t* data, size_t count) const 
     }
     return {};
 }
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

@@ -1,11 +1,11 @@
 #pragma once
 #include <filesystem>
 
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/win32_path.h"
 
 #include "browse_protocol.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // The worker normally observes the stop byte at its next checkpoint. Allow
 // publication to finish its receipt, but bound cancellation after a stalled I/O.
 inline constexpr DWORD archiveCancelGraceMs = 5000;
@@ -91,4 +91,4 @@ struct ArchiveReceipts {
                (*code == worst && rows.array.size() == volumes->array.size());
     }
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

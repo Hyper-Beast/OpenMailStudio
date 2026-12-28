@@ -11,53 +11,53 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/amap.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/ndb_read.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/sig.h"
-#include "ost2pst/writer/empty_pst.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/amap.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/ndb_read.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/sig.h"
+#include "openmailstudio/writer/empty_pst.h"
 
 #include "test_support.h"
 
 namespace {
 
-namespace ltp = ost2pst::ltp;
-namespace ndb = ost2pst::ndb;
+namespace ltp = openmailstudio::ltp;
+namespace ndb = openmailstudio::ndb;
 
-using ost2pst::ltp::LtpFolder;
-using ost2pst::ltp::LtpReadOptions;
-using ost2pst::ltp::LtpReadReport;
-using ost2pst::ltp::read_ltp;
-using ost2pst::ndb::FileProfile;
-using ost2pst::ndb::NdbReadOptions;
-using ost2pst::ndb::NdbReadReport;
-using ost2pst::ndb::probe_file;
-using ost2pst::ndb::ProbeCounters;
-using ost2pst::ndb::ProbeOptions;
-using ost2pst::ndb::ProbeReport;
-using ost2pst::util::FileReader;
-using ost2pst::util::Result;
-using ost2pst::writer::build_empty_pst;
-using ost2pst::writer::EmptyPstImage;
-using ost2pst::writer::WrittenBlock;
+using openmailstudio::ltp::LtpFolder;
+using openmailstudio::ltp::LtpReadOptions;
+using openmailstudio::ltp::LtpReadReport;
+using openmailstudio::ltp::read_ltp;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::ndb::NdbReadOptions;
+using openmailstudio::ndb::NdbReadReport;
+using openmailstudio::ndb::probe_file;
+using openmailstudio::ndb::ProbeCounters;
+using openmailstudio::ndb::ProbeOptions;
+using openmailstudio::ndb::ProbeReport;
+using openmailstudio::util::FileReader;
+using openmailstudio::util::Result;
+using openmailstudio::writer::build_empty_pst;
+using openmailstudio::writer::EmptyPstImage;
+using openmailstudio::writer::WrittenBlock;
 
-const char* kTempName = "ost2pst_writer_empty_pst_test.pst";
+const char* kTempName = "openmailstudio_writer_empty_pst_test.pst";
 
 std::filesystem::path temp_path(const char* name) {
     std::filesystem::path path = std::filesystem::temp_directory_path();
     path /= name;
     std::error_code ignored;
-    if (!ost2pst::test::environment("OST2PST_KEEP_CANDIDATE")) {
+    if (!openmailstudio::test::environment("OPENMAILSTUDIO_KEEP_CANDIDATE")) {
         std::filesystem::remove(path, ignored);
     }
     return path;
@@ -138,12 +138,12 @@ void check_internal_decoders() {
     class Heap : public ltp::HeapSource {
       public:
         std::map<uint32_t, std::vector<uint8_t>> items;
-        Result<ost2pst::util::ByteView> heap(uint32_t hid) override {
+        Result<openmailstudio::util::ByteView> heap(uint32_t hid) override {
             auto found = items.find(hid);
             if (found == items.end())
-                return ost2pst::util::make_error(ost2pst::util::ErrorKind::kBadField, "test.HID", 0,
+                return openmailstudio::util::make_error(openmailstudio::util::ErrorKind::kBadField, "test.HID", 0,
                                                  hid, "missing fixture allocation");
-            return ost2pst::util::ByteView(found->second.data(), found->second.size(), hid);
+            return openmailstudio::util::ByteView(found->second.data(), found->second.size(), hid);
         }
     } heap;
     ltp::HnHeader hn;
@@ -202,7 +202,7 @@ void check_image_bookkeeping(const EmptyPstImage& image) {
         TEST_CHECK(block != nullptr);
         if (!block)
             continue;
-        const ost2pst::util::ByteView view(image.bytes.data() + block->ib, block->cb, block->ib);
+        const openmailstudio::util::ByteView view(image.bytes.data() + block->ib, block->cb, block->ib);
         auto hn = ltp::decode_hn_header(view);
         TEST_OK(hn, "template HN");
         if (!hn.ok())
@@ -260,7 +260,7 @@ void check_image_bookkeeping(const EmptyPstImage& image) {
     for (const Expectation& expectation : expectations) {
         const WrittenBlock* block = find_block(image.blocks, expectation.bid);
         if (block == nullptr) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "no block with this BID");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "no block with this BID");
             continue;
         }
         TEST_EQ(block->c_ref, expectation.c_ref, "cRef");
@@ -272,7 +272,7 @@ void check_entry_ids(const EmptyPstImage& image) {
     TEST_CHECK(store != nullptr);
     if (store == nullptr)
         return;
-    const ost2pst::util::ByteView view(image.bytes.data() + store->ib, store->cb, store->ib);
+    const openmailstudio::util::ByteView view(image.bytes.data() + store->ib, store->cb, store->ib);
     auto hn = ltp::decode_hn_header(view);
     TEST_OK(hn, "store HN");
     if (!hn.ok())
@@ -365,13 +365,13 @@ void check_allocation_map(const EmptyPstImage& image) {
             continue;
         }
         const uint64_t bid = u64(at + ndb::kPageTrailerBidOffset);
-        if (u16(at + ndb::kPageTrailerWSigOffset) != ost2pst::util::compute_sig(ib, bid)) {
+        if (u16(at + ndb::kPageTrailerWSigOffset) != openmailstudio::util::compute_sig(ib, bid)) {
             continue;
         }
         const uint64_t data_bytes = ndb::page_data_bytes(FileProfile::kPst);
         if (u32(at + ndb::kPageTrailerCrcOffset) !=
-            ost2pst::util::crc32(
-                ost2pst::util::ByteView(bytes.data() + ib, static_cast<size_t>(data_bytes), ib))) {
+            openmailstudio::util::crc32(
+                openmailstudio::util::ByteView(bytes.data() + ib, static_cast<size_t>(data_bytes), ib))) {
             continue;
         }
         ++pages;
@@ -670,7 +670,7 @@ void check_ltp(const FileReader& file) {
     for (const FolderExpectation& expectation : expectations) {
         const LtpFolder* folder = find_folder(report.folders, expectation.nid);
         if (folder == nullptr) {
-            ost2pst::test::report_failure(__FILE__, __LINE__,
+            openmailstudio::test::report_failure(__FILE__, __LINE__,
                                           "the folder tree is missing a folder");
             continue;
         }
@@ -697,7 +697,7 @@ void check_internal_failure_propagates(const EmptyPstImage& image) {
     if (!block)
         return;
     auto bytes = image.bytes;
-    const ost2pst::util::ByteView view(bytes.data() + block->ib, block->cb, block->ib);
+    const openmailstudio::util::ByteView view(bytes.data() + block->ib, block->cb, block->ib);
     auto hn = ltp::decode_hn_header(view);
     TEST_OK(hn, "GUID HN");
     if (!hn.ok())
@@ -722,11 +722,11 @@ void check_internal_failure_propagates(const EmptyPstImage& image) {
         ndb::align_allocation(FileProfile::kPst,
                               block->cb + ndb::block_trailer_size(FileProfile::kPst)) -
         ndb::block_trailer_size(FileProfile::kPst);
-    const uint32_t crc = ost2pst::util::crc32(view);
+    const uint32_t crc = openmailstudio::util::crc32(view);
     for (unsigned index = 0; index < 4; ++index)
         bytes[trailer + ndb::kBlockTrailerCrcOffset + index] =
             static_cast<uint8_t>(crc >> (index * 8));
-    const auto path = temp_path("ost2pst_writer_bad_guid_test.pst");
+    const auto path = temp_path("openmailstudio_writer_bad_guid_test.pst");
     {
         std::ofstream stream(path, std::ios::binary);
         stream.write(reinterpret_cast<const char*>(bytes.data()),
@@ -749,7 +749,7 @@ void check_internal_failure_propagates(const EmptyPstImage& image) {
         }
     }
     std::error_code ignored;
-    if (!ost2pst::test::environment("OST2PST_KEEP_CANDIDATE"))
+    if (!openmailstudio::test::environment("OPENMAILSTUDIO_KEEP_CANDIDATE"))
         std::filesystem::remove(path, ignored);
 }
 
@@ -759,7 +759,7 @@ void check_internal_failure_propagates(const EmptyPstImage& image) {
 // key-seeking reader, such as the libpff gate or Outlook, could take to the wrong page.
 void check_bbt_index_keys(const EmptyPstImage& image) {
     const auto page = [&](uint64_t ib) {
-        return ost2pst::util::ByteView(image.bytes.data() + ib, ndb::kPstPageSize, ib);
+        return openmailstudio::util::ByteView(image.bytes.data() + ib, ndb::kPstPageSize, ib);
     };
     Result<ndb::BtPageInfo> root_footer =
         ndb::decode_bt_page_footer(page(image.bbt_root_ib), FileProfile::kPst);
@@ -816,7 +816,7 @@ int main() {
     Result<EmptyPstImage> built = build_empty_pst();
     TEST_OK(built, "build_empty_pst");
     if (!built.ok()) {
-        return ost2pst::test::finish("writer_empty_pst_test");
+        return openmailstudio::test::finish("writer_empty_pst_test");
     }
     const EmptyPstImage& image = built.value();
 
@@ -830,8 +830,8 @@ int main() {
     {
         std::ofstream stream(path, std::ios::binary);
         if (!stream) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create the candidate PST");
-            return ost2pst::test::finish("writer_empty_pst_test");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create the candidate PST");
+            return openmailstudio::test::finish("writer_empty_pst_test");
         }
         stream.write(reinterpret_cast<const char*>(image.bytes.data()),
                      static_cast<std::streamsize>(image.bytes.size()));
@@ -846,10 +846,10 @@ int main() {
     }
 
     std::error_code ignored;
-    if (!ost2pst::test::environment("OST2PST_KEEP_CANDIDATE")) {
+    if (!openmailstudio::test::environment("OPENMAILSTUDIO_KEEP_CANDIDATE")) {
         std::filesystem::remove(path, ignored);
     }
     std::printf("  candidate %s: %llu bytes\n", kTempName,
                 static_cast<unsigned long long>(image.bytes.size()));
-    return ost2pst::test::finish("writer_empty_pst_test");
+    return openmailstudio::test::finish("writer_empty_pst_test");
 }

@@ -19,13 +19,13 @@
 #include <vector>
 #include <windows.h>
 
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/win32_path.h"
 
 #include "../browse_protocol.h"
 #include "../source_stamp.h"
 #include "server.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 namespace fs = std::filesystem;
 using J = Json;
 using K = J::Kind;
@@ -369,4 +369,4 @@ struct Job {
         return result;
     }
 };
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

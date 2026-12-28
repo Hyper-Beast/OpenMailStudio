@@ -4,7 +4,7 @@
 #include "msg_html_plain.h"
 #include "msg_html_rtf.h"
 
-namespace ost2pst::msg::candidate_detail {
+namespace openmailstudio::msg::candidate_detail {
 uint32_t flags(Role role, uint32_t tag) {
     // MS-OXMSG 2.4.2.1: read-only for computed metadata of the output object.
     // Scope matters: attachment timestamps are preserved source values, not the
@@ -526,4 +526,4 @@ ComPtr<IStorage> Writer::object(IStorage* st, const Values& values, const Values
         put(st, L"__properties_version1.0", props);
     return embedded_storage;
 }
-} // namespace ost2pst::msg::candidate_detail
+} // namespace openmailstudio::msg::candidate_detail

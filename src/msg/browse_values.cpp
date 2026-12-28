@@ -1,7 +1,7 @@
 #include "browse_impl.h"
 #include "text_encoding.h"
 
-namespace ost2pst::msg::browse_detail {
+namespace openmailstudio::msg::browse_detail {
 // Some Outlook attachment properties escape the single @ separator. Normalize
 // only this property spelling before counting duplicates, never HTML URLs or paths.
 Result<std::string> attachment_cid(std::string value) {
@@ -106,4 +106,4 @@ BrowseItem::Excerpt snippet(const std::string& t, size_t pos, size_t len, Search
     return {t.substr(a, pos - a), t.substr(pos, len), t.substr(pos + len, b - pos - len), possible,
             field};
 }
-} // namespace ost2pst::msg::browse_detail
+} // namespace openmailstudio::msg::browse_detail

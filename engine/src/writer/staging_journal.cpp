@@ -1,11 +1,11 @@
-#include "ost2pst/writer/staging_journal.h"
+#include "openmailstudio/writer/staging_journal.h"
 
 #include <algorithm>
 #include <array>
 #include <limits>
 #include <utility>
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 namespace {
 using namespace util;
 // Private format v1, defined in M6 research/staging-journal-format.md (not PST constants).
@@ -310,4 +310,4 @@ util::Status StagingJournal::read_committed(size_t record, uint64_t offset, uint
     return data_.read_at(range.offset + offset, data, count);
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

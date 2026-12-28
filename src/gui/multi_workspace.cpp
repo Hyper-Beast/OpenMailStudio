@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 using namespace browse;
 namespace {
 std::string pathText(const std::filesystem::path& path) {
@@ -24,9 +24,6 @@ bool mailboxPath(const std::wstring& path) {
 void MultiWorkspace::bind(HWND owner, const std::wstring& program, ViewerResources limit) {
     window = owner;
     worker = program;
-    resize(limit);
-}
-void MultiWorkspace::resize(ViewerResources limit) {
     resources = limit;
     // An in-flight lease keeps its old ceiling. A new worker only starts after
     // stop() has joined the old process and released its entire lease.
@@ -781,4 +778,4 @@ Json MultiWorkspace::status(uint64_t start) const {
                    {"heavy", number(host.budget.usage().heavy)}};
     return data;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

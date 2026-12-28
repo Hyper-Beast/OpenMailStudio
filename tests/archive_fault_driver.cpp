@@ -9,10 +9,10 @@ int wmain(int argc, wchar_t** argv) {
     if (argc != 2)
         return 2;
     if (std::wstring_view(argv[1]) == L"--mcp")
-        return ost2pst::gui::mcp::serve(argc, argv, false, true);
+        return openmailstudio::gui::mcp::serve(argc, argv, false, true);
     if (std::wstring_view(argv[1]) != L"--archive-worker")
         return 2;
-    return ost2pst::cli::archive_worker([](unsigned volume) {
+    return openmailstudio::cli::archive_worker([](unsigned volume) {
         wchar_t boundary[16]{};
         auto n = GetEnvironmentVariableW(L"OPENMAILSTUDIO_TEST_INTERRUPT_WORKER", boundary, 16);
         if (!n || n >= 16)

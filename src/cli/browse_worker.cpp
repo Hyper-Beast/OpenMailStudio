@@ -16,14 +16,14 @@
 #define NOMINMAX
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/msg/standalone_file.h"
 
 #include "../gui/browse_protocol.h"
 #include "attachment_center.h"
 #include "browse_preview.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 namespace wire = gui::browse;
 using gui::Json;
@@ -739,4 +739,4 @@ int run_browse_worker(void (*beforeRequest)()) {
     reader.join();
     return failed ? 1 : 0;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

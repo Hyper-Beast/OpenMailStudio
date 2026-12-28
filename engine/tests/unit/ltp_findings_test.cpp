@@ -12,21 +12,21 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/sig.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/sig.h"
+#include "openmailstudio/util/status.h"
 #include "ost_fixture.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using ltp::classify_missing_heap_node;
 using ltp::LtpFindingKind;
 using ltp::LtpFindingTally;
@@ -38,7 +38,7 @@ using util::FileReader;
 using util::Result;
 
 // The format-true file builder is shared with the CLI test: see ost_fixture.h.
-using namespace ost2pst::test::ost;
+using namespace openmailstudio::test::ost;
 
 
 LtpReadOptions fixture_options() {
@@ -60,14 +60,14 @@ LtpReadReport read_fixture(const std::vector<NodeSpec> &nodes, const char *name)
     }
     Result<FileReader> opened = FileReader::open(wide);
     if (!opened.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "cannot open the fixture: " + util::format_error(opened.error()));
         return {};
     }
     Result<LtpReadReport> read = read_ltp(opened.value(), fixture_options());
     std::remove(name);
     if (!read.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "read_ltp failed: " + util::format_error(read.error()));
         return {};
     }
@@ -331,5 +331,5 @@ int main() {
     test_a_reserved_client_sig_is_unsupported_not_failed();
     test_a_promised_heap_node_that_is_not_one_is_a_failure();
     test_a_property_context_that_contradicts_its_header_is_a_finding();
-    return ost2pst::test::finish("ltp_findings_test");
+    return openmailstudio::test::finish("ltp_findings_test");
 }

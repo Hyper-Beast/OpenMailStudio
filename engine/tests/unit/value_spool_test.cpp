@@ -6,13 +6,13 @@
 #include <memory>
 #include <vector>
 
-#include "ost2pst/util/value_spool.h"
+#include "openmailstudio/util/value_spool.h"
 
 #include "test_scratch.h"
 #include "test_support.h"
 
 namespace {
-using namespace ost2pst::util;
+using namespace openmailstudio::util;
 class Scratch final : public RandomAccessFile {
   public:
     std::vector<uint8_t> bytes;
@@ -131,7 +131,7 @@ void check_capture() {
                ErrorKind::kIo, "test.scratch_write", "producer cannot hide a consumer failure");
 }
 void check_temporary_lifetime() {
-    const auto path = ost2pst::test::temp_path("ost2pst_value_spool_lifetime.tmp");
+    const auto path = openmailstudio::test::temp_path("openmailstudio_value_spool_lifetime.tmp");
     {
         auto opened = FileWriter::create_temporary(path.wstring());
         TEST_OK(opened, "exclusive delete-on-close file");
@@ -151,5 +151,5 @@ void check_temporary_lifetime() {
 int main() {
     check_capture();
     check_temporary_lifetime();
-    return ost2pst::test::finish("value_spool_test");
+    return openmailstudio::test::finish("value_spool_test");
 }

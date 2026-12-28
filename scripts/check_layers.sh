@@ -28,8 +28,8 @@ forbid() { # <scope> <pattern> <why>
     fi
 }
 
-forbid src/ltp 'ost2pst/(msg|writer|cli)/' 'ltp must not know msg/writer/cli'
-forbid include/ost2pst/ltp 'ost2pst/(msg|writer|cli)/' 'ltp public headers'
+forbid src/ltp 'openmailstudio/(msg|writer|cli)/' 'ltp must not know msg/writer/cli'
+forbid include/openmailstudio/ltp 'openmailstudio/(msg|writer|cli)/' 'ltp public headers'
 
 # Catch a second copy before local include lookup can silently shadow the shared core.
 shopt -s globstar nullglob

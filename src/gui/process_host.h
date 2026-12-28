@@ -7,11 +7,11 @@
 
 #include "protocol.h"
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 class OutputDirectory;
 }
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 inline constexpr UINT kWorkerChanged = WM_APP + 14;
 struct Snapshot {
     uint64_t run = 0;
@@ -47,4 +47,4 @@ class ProcessHost {
 };
 std::wstring module_directory();
 std::wstring worker_path();
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

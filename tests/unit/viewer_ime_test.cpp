@@ -10,7 +10,7 @@
 #include "../../src/gui/viewer.h"
 #include "../browse_fixture.h"
 #include "test_support.h"
-namespace gui = ost2pst::gui;
+namespace gui = openmailstudio::gui;
 void pump() {
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
@@ -69,7 +69,7 @@ int wmain(int argc, wchar_t** argv) {
     const auto com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     TEST_CHECK(SUCCEEDED(com));
     if (FAILED(com))
-        return ost2pst::test::finish("viewer_ime_test");
+        return openmailstudio::test::finish("viewer_ime_test");
     auto evidence = std::filesystem::path(argv[2]);
     std::filesystem::create_directories(evidence);
     auto source = evidence / L"search-synthetic.ost";
@@ -148,5 +148,5 @@ int wmain(int argc, wchar_t** argv) {
     SendMessageW(window, WM_CLOSE, 0, 0);
     pump();
     CoUninitialize();
-    return ost2pst::test::finish("viewer_ime_test");
+    return openmailstudio::test::finish("viewer_ime_test");
 }

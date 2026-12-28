@@ -1,10 +1,10 @@
-#include "ost2pst/ltp/pc.h"
+#include "openmailstudio/ltp/pc.h"
 
 #include <string>
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -99,4 +99,4 @@ Status read_pc(const HnHeader &hn_header, ndb::FileProfile profile, HeapSource &
     }, stats, failures);
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

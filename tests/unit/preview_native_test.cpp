@@ -15,7 +15,7 @@
 #include "../browse_fixture.h"
 #include "test_support.h"
 
-namespace gui = ost2pst::gui;
+namespace gui = openmailstudio::gui;
 namespace fs = std::filesystem;
 namespace {
 void pump() {
@@ -61,7 +61,7 @@ std::vector<HWND> readings(HWND owner) {
             auto& state = *reinterpret_cast<State*>(raw);
             wchar_t name[128]{};
             GetClassNameW(window, name, 128);
-            if (std::wstring(name) == L"OST2PST.ReadOnlyMessage" &&
+            if (std::wstring(name) == L"OpenMailStudio.ReadOnlyMessage" &&
                 GetWindow(window, GW_OWNER) == state.owner)
                 state.windows.push_back(window);
             return TRUE;
@@ -186,7 +186,7 @@ int wmain(int argc, wchar_t** argv) {
         TEST_CHECK(!IsWindowEnabled(GetDlgItem(window, gui::kViewerFormatted)));
         if (IsWindowEnabled(GetDlgItem(window, gui::kViewerFormatted))) {
             SendMessageW(window, WM_CLOSE, 0, 0);
-            return ost2pst::test::finish("preview_legacy_capability_test");
+            return openmailstudio::test::finish("preview_legacy_capability_test");
         }
         click(window, gui::kViewerFormatted);
         pump();
@@ -200,7 +200,7 @@ int wmain(int argc, wchar_t** argv) {
         SendMessageW(window, WM_CLOSE, 0, 0);
         TEST_CHECK(read(source) == original);
         CoUninitialize();
-        return ost2pst::test::finish("preview_legacy_capability_test");
+        return openmailstudio::test::finish("preview_legacy_capability_test");
     }
     TEST_CHECK(IsWindowEnabled(GetDlgItem(window, gui::kViewerFormatted)));
     click(window, gui::kViewerFormatted);
@@ -518,5 +518,5 @@ int wmain(int argc, wchar_t** argv) {
     TEST_CHECK(read(source) == original);
     pump();
     CoUninitialize();
-    return ost2pst::test::finish("preview_native_test");
+    return openmailstudio::test::finish("preview_native_test");
 }

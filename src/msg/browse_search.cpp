@@ -1,6 +1,6 @@
 #include "browse_impl.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Result<MailSearchProgress>
 BrowseSession::search_begin(uint64_t token, const std::string& text, uint32_t folder,
                             bool include_body, bool subfolders, const SearchCriteria& criteria,
@@ -455,4 +455,4 @@ Result<BrowsePage> BrowseSession::search_page(uint64_t token, uint64_t offset, s
     }
     return page;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

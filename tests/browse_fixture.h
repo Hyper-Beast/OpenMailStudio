@@ -7,11 +7,11 @@
 #include <set>
 #include <tuple>
 
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/writer/content.h"
 
 namespace browse_fixture {
-namespace writer = ost2pst::writer;
-namespace ltp = ost2pst::ltp;
+namespace writer = openmailstudio::writer;
+namespace ltp = openmailstudio::ltp;
 inline constexpr uint32_t inbox = static_cast<uint32_t>(ltp::make_nid(1028, 2));
 inline constexpr uint32_t other = static_cast<uint32_t>(ltp::make_nid(1029, 2));
 inline constexpr uint32_t empty = static_cast<uint32_t>(ltp::make_nid(1030, 2));
@@ -64,7 +64,7 @@ inline std::vector<uint8_t> compressed_rtf(const std::string& value) {
     result.insert(result.end(), content.begin(), content.end());
     return result;
 }
-inline ost2pst::util::Result<writer::StoreImage>
+inline openmailstudio::util::Result<writer::StoreImage>
 build(bool search_samples = false, bool render_samples = false, bool benchmark_samples = false,
       bool budget_samples = false, bool export_samples = false, bool msg_edges = false) {
     if (budget_samples)
@@ -93,7 +93,7 @@ build(bool search_samples = false, bool render_samples = false, bool benchmark_s
     struct Rows : writer::TcRowSource {
         std::vector<writer::TcRow> rows;
         uint64_t count() const override { return rows.size(); }
-        ost2pst::util::Result<writer::TcRow> read(uint64_t i) const override {
+        openmailstudio::util::Result<writer::TcRow> read(uint64_t i) const override {
             return rows.at(static_cast<size_t>(i));
         }
     } normals, associated, others;
@@ -827,7 +827,7 @@ inline bool write(const std::filesystem::path& path, bool search_samples = false
     auto image = build(search_samples, render_samples, benchmark_samples, budget_samples,
                        export_samples, msg_edges);
     if (!image.ok()) {
-        std::fprintf(stderr, "%s\n", ost2pst::util::format_error(image.error()).c_str());
+        std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(image.error()).c_str());
         return false;
     }
     std::ofstream out(path, std::ios::binary);

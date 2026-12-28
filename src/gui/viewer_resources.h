@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <map>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 struct ResourceLease {
     uint64_t memory = 0, threads = 0, heavy = 0, scratch = 0;
 };
@@ -45,19 +45,14 @@ class WorkspaceBudget {
         std::erase_if(leases, [=](auto& p) { return p.first.first == source; });
     }
 };
-inline constexpr bool valid_resource_share(uint64_t percent) {
-    return percent == 25 || percent == 50 || percent == 75;
-}
 struct ViewerResources {
     uint64_t memory = 0;
     unsigned threads = 1;
 };
-inline ViewerResources viewer_resources(uint64_t available, unsigned logical,
-                                        unsigned memory_percent = 25, unsigned cpu_percent = 50) {
+inline constexpr ViewerResources viewer_resources(uint64_t available, unsigned logical) {
     constexpr uint64_t mib = 1024 * 1024;
-    // Cap workstation defaults; retain headroom for WebView, the host and the OS.
-    auto share = available / 100 * memory_percent + available % 100 * memory_percent / 100;
-    auto memory = std::clamp(share, 512 * mib, 1536 * mib);
-    return {memory / mib * mib, std::clamp(logical * cpu_percent / 100, 1u, 8u)};
+    // Leave headroom for the host, WebView and the OS. Round down to whole MiB.
+    const auto memory = std::clamp(available / 4, 512 * mib, 1536 * mib);
+    return {memory / mib * mib, std::clamp(logical / 2, 1u, 8u)};
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

@@ -11,26 +11,26 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using ltp::BlockSource;
 using ltp::FolderWalkOptions;
 using ltp::FolderWalkStats;
@@ -507,5 +507,5 @@ int main() {
     test_unreadable_folder_block();
     test_empty_display_name();
     test_render_value();
-    return ost2pst::test::finish("ltp_ltp_read_test");
+    return openmailstudio::test::finish("ltp_ltp_read_test");
 }

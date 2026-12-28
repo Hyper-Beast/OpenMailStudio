@@ -5,15 +5,15 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "test_scratch.h"
 #include "test_support.h"
 
 namespace {
-using ost2pst::util::ByteView;
-using ost2pst::util::Sha256;
-using ost2pst::util::sha256_hex;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::Sha256;
+using openmailstudio::util::sha256_hex;
 
 ByteView view(const std::string& text) {
     return ByteView(reinterpret_cast<const uint8_t*>(text.data()), text.size());
@@ -74,10 +74,10 @@ void check_rejected_updates_leave_state_intact() {
     TEST_OK(hash.update(view("abc")), "valid prefix");
     const auto before = hash.digest();
     auto invalid = hash.update(ByteView(nullptr, 1));
-    TEST_ERROR(invalid, ost2pst::util::ErrorKind::kBadField, "SHA256.data", "null input");
+    TEST_ERROR(invalid, openmailstudio::util::ErrorKind::kBadField, "SHA256.data", "null input");
     if constexpr (sizeof(size_t) >= sizeof(uint64_t)) {
         auto overflow = hash.update(ByteView(nullptr, std::numeric_limits<size_t>::max()));
-        TEST_ERROR(overflow, ost2pst::util::ErrorKind::kBadField, "SHA256.length",
+        TEST_ERROR(overflow, openmailstudio::util::ErrorKind::kBadField, "SHA256.length",
                    "length overflow");
     }
     TEST_EQ(hash.size(), 3u, "rejected input not counted");
@@ -88,7 +88,7 @@ void check_rejected_updates_leave_state_intact() {
 }
 
 void check_file_streaming() {
-    const auto path = ost2pst::test::temp_path("ost2pst_sha256_test.bin");
+    const auto path = openmailstudio::test::temp_path("openmailstudio_sha256_test.bin");
     std::vector<uint8_t> bytes(1048593);
     for (size_t i = 0; i < bytes.size(); ++i)
         bytes[i] = static_cast<uint8_t>(i % 251);
@@ -99,10 +99,10 @@ void check_file_streaming() {
         TEST_CHECK(output.good());
     }
     {
-        auto opened = ost2pst::util::FileReader::open(path.wstring());
+        auto opened = openmailstudio::util::FileReader::open(path.wstring());
         TEST_OK(opened, "open hash fixture");
         if (opened.ok()) {
-            auto digest = ost2pst::util::sha256_file(opened.value());
+            auto digest = openmailstudio::util::sha256_file(opened.value());
             TEST_OK(digest, "hash file across 1 MiB read boundary");
             if (digest.ok())
                 TEST_CHECK(sha256_hex(digest.value()) ==
@@ -120,22 +120,22 @@ void check_file_streaming() {
         output << "abc";
     }
     {
-        auto opened = ost2pst::util::FileReader::open(path.wstring());
+        auto opened = openmailstudio::util::FileReader::open(path.wstring());
         TEST_OK(opened, "open before truncation");
         if (opened.ok()) {
             {
                 std::ofstream truncated(path, std::ios::binary | std::ios::trunc);
             }
-            auto digest = ost2pst::util::sha256_file(opened.value());
-            TEST_ERROR(digest, ost2pst::util::ErrorKind::kIo, "FileReader.read",
+            auto digest = openmailstudio::util::sha256_file(opened.value());
+            TEST_ERROR(digest, openmailstudio::util::ErrorKind::kIo, "FileReader.read",
                        "short read is not a fingerprint");
         }
     }
     {
-        auto opened = ost2pst::util::FileReader::open(path.wstring());
+        auto opened = openmailstudio::util::FileReader::open(path.wstring());
         TEST_OK(opened, "open empty file");
         if (opened.ok()) {
-            auto digest = ost2pst::util::sha256_file(opened.value());
+            auto digest = openmailstudio::util::sha256_file(opened.value());
             TEST_OK(digest, "hash empty file");
             if (digest.ok())
                 TEST_CHECK(sha256_hex(digest.value()) ==
@@ -144,9 +144,9 @@ void check_file_streaming() {
     }
     std::filesystem::remove(path, error);
     TEST_CHECK(!error);
-    ost2pst::util::FileReader closed;
-    auto missing = ost2pst::util::sha256_file(closed);
-    TEST_ERROR(missing, ost2pst::util::ErrorKind::kIo, "SHA256.file", "closed input");
+    openmailstudio::util::FileReader closed;
+    auto missing = openmailstudio::util::sha256_file(closed);
+    TEST_ERROR(missing, openmailstudio::util::ErrorKind::kIo, "SHA256.file", "closed input");
 }
 } // namespace
 
@@ -155,5 +155,5 @@ int main() {
     check_padding_and_chunk_boundaries();
     check_rejected_updates_leave_state_intact();
     check_file_streaming();
-    return ost2pst::test::finish("sha256_test");
+    return openmailstudio::test::finish("sha256_test");
 }

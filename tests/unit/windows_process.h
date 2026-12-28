@@ -13,7 +13,7 @@
 #endif
 #include <windows.h>
 
-namespace ost2pst::test {
+namespace openmailstudio::test {
 // Windows argv quoting; CreateProcess receives no shell command language.
 inline std::wstring quote_argument(const std::wstring& value) {
     std::wstring quoted = L"\"";
@@ -57,5 +57,5 @@ inline DWORD run_self(const std::vector<std::wstring>& arguments) {
     CloseHandle(process.hProcess);
     return code;
 }
-} // namespace ost2pst::test
+} // namespace openmailstudio::test
 #endif

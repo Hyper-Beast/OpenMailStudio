@@ -4,7 +4,7 @@
 #include "msg_html_plain.h"
 #include "msg_html_rtf.h"
 
-namespace ost2pst::msg::candidate_detail {
+namespace openmailstudio::msg::candidate_detail {
 [[noreturn]] void reject(const char* field, uint32_t tag) {
     throw util::make_error(util::ErrorKind::kUnsupported, field, 0, tag);
 }
@@ -298,4 +298,4 @@ void write_embedded_message(Writer& w, const SubsetMessage& m, IStorage* storage
                  (unsigned(terminate_display(m, 3)) << 2),
              properties.Get(), nullptr, nullptr, retain_html);
 }
-} // namespace ost2pst::msg::candidate_detail
+} // namespace openmailstudio::msg::candidate_detail

@@ -1,6 +1,6 @@
 #include "browse_impl.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Some cached stores omit PidTagMailboxOwnerEntryId. Sample only visible mail
 // metadata, once per access mode. ReceivedBy is the actual delivery identity,
 // unlike DisplayTo, display names, the archive path or a localized folder name.
@@ -232,4 +232,4 @@ Result<BrowsePage> BrowseSession::Impl::ordered_page(std::span<const uint32_t> i
     }
     return page;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

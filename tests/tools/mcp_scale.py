@@ -72,7 +72,7 @@ def large_groups(client,root,builder):
     return pages
 
 build=Path(sys.argv[1]).resolve()
-exe=build/'Release/ost2pst-workspace.exe'
+exe=build/'Release/openmailstudio-workspace.exe'
 with tempfile.TemporaryDirectory() as tmp,ExitStack() as stack:
     root=Path(tmp)
     os.environ['OPENMAILSTUDIO_MCP_TEST_HOME']=str(root/'state')

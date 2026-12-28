@@ -5,7 +5,7 @@
 #include <vector>
 #include <windows.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // Owns one kernel handle. The UI only borrows worker/job handles under the host mutex.
 class WorkerHandle {
   public:
@@ -103,4 +103,4 @@ inline DWORD launch_suspended_worker(const std::wstring& worker, std::wstring co
     primary.value = info.hThread;
     return ERROR_SUCCESS;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

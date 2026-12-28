@@ -8,7 +8,7 @@
 #include "rtf_html.h"
 
 int main() {
-    using namespace ost2pst::msg;
+    using namespace openmailstudio::msg;
     if (_setmode(_fileno(stdin), _O_BINARY) == -1 || _setmode(_fileno(stdout), _O_BINARY) == -1)
         return 2;
     constexpr size_t limit = 1024 * 1024; // developer fixture budget

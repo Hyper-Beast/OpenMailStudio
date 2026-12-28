@@ -15,7 +15,7 @@ try{
  await writeFile(join(state,'deepseek.registration'),key);
  execFileSync(join(build,'tests/Release/cli_fixture_builder.exe'),[join(dir,'mail.pst'),'--center','A']);
  const ctx={root:{},logger:console,effect:fn=>sessions.push(fn()),tools:{register:t=>{tools.set(t.name,t);return ()=>tools.delete(t.name);}}};
- await apply(ctx,{serverName:'openmailstudio',transport:'stdio',command:join(build,'Release/ost2pst-workspace.exe'),
+ await apply(ctx,{serverName:'openmailstudio',transport:'stdio',command:join(build,'Release/openmailstudio-workspace.exe'),
    args:['--mcp',key],env:{OPENMAILSTUDIO_MCP_TEST_HOME:state,LOCALAPPDATA:dir},failOnStartupError:true,toolCallTimeoutMs:10000});
  assert.equal(tools.size,19);
   for(const tool of tools.values())assert.match(tool.description,/OpenMailStudio/);

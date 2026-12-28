@@ -8,52 +8,52 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/sha256.h"
-#include "ost2pst/util/status.h"
-#include "ost2pst/writer/heap.h"
-#include "ost2pst/writer/tc.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/sha256.h"
+#include "openmailstudio/util/status.h"
+#include "openmailstudio/writer/heap.h"
+#include "openmailstudio/writer/tc.h"
 
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockHeapSource;
-using ost2pst::ltp::BthHeader;
-using ost2pst::ltp::BthStats;
-using ost2pst::ltp::decode_bth_header;
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::hid_type;
-using ost2pst::ltp::hn_heap_item;
-using ost2pst::ltp::kNidTypeLtp;
-using ost2pst::ltp::read_tc;
-using ost2pst::ltp::tc_ceb_bit;
-using ost2pst::ltp::tc_column_cell;
-using ost2pst::ltp::tc_row_size;
-using ost2pst::ltp::TcCell;
-using ost2pst::ltp::TcColumn;
-using ost2pst::ltp::TcRowId;
-using ost2pst::ltp::TcTable;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
-using ost2pst::writer::build_table;
-using ost2pst::writer::build_tc;
-using ost2pst::writer::HeapImage;
-using ost2pst::writer::LocalNids;
-using ost2pst::writer::TcColumnSpec;
-using ost2pst::writer::TcNode;
-using ost2pst::writer::TcRow;
+using openmailstudio::ltp::BlockHeapSource;
+using openmailstudio::ltp::BthHeader;
+using openmailstudio::ltp::BthStats;
+using openmailstudio::ltp::decode_bth_header;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::hid_type;
+using openmailstudio::ltp::hn_heap_item;
+using openmailstudio::ltp::kNidTypeLtp;
+using openmailstudio::ltp::read_tc;
+using openmailstudio::ltp::tc_ceb_bit;
+using openmailstudio::ltp::tc_column_cell;
+using openmailstudio::ltp::tc_row_size;
+using openmailstudio::ltp::TcCell;
+using openmailstudio::ltp::TcColumn;
+using openmailstudio::ltp::TcRowId;
+using openmailstudio::ltp::TcTable;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
+using openmailstudio::writer::build_table;
+using openmailstudio::writer::build_tc;
+using openmailstudio::writer::HeapImage;
+using openmailstudio::writer::LocalNids;
+using openmailstudio::writer::TcColumnSpec;
+using openmailstudio::writer::TcNode;
+using openmailstudio::writer::TcRow;
 
 constexpr FileProfile kProfile = FileProfile::kPst;
 constexpr uint64_t kBlockBase = 0x4800;
@@ -94,15 +94,15 @@ ByteView view_of(const HeapImage& heap) {
 
 // The heap node header and page map of a built image, read the way the LTP layer reads a data
 // block.
-void open_heap(const HeapImage& heap, ost2pst::ltp::HnHeader& hn, ost2pst::ltp::HnPageMap& map,
+void open_heap(const HeapImage& heap, openmailstudio::ltp::HnHeader& hn, openmailstudio::ltp::HnPageMap& map,
                std::optional<BlockHeapSource>& source) {
-    Result<ost2pst::ltp::HnHeader> header = decode_hn_header(view_of(heap));
+    Result<openmailstudio::ltp::HnHeader> header = decode_hn_header(view_of(heap));
     TEST_OK(header, "built TC HNHDR");
     if (!header.ok()) {
         return;
     }
     hn = header.value();
-    Result<ost2pst::ltp::HnPageMap> page_map = decode_hn_page_map(view_of(heap), hn.ib_hnpm);
+    Result<openmailstudio::ltp::HnPageMap> page_map = decode_hn_page_map(view_of(heap), hn.ib_hnpm);
     TEST_OK(page_map, "built TC HNPAGEMAP");
     if (!page_map.ok()) {
         return;
@@ -149,8 +149,8 @@ void check_spec_sample_tc() {
         auto result = build_tc({{0x001A001F}, {0x67F20003}, {0x67F30003}}, {row});
         TEST_OK(result, "present empty string");
         if (result.ok()) {
-            ost2pst::ltp::HnHeader hn;
-            ost2pst::ltp::HnPageMap map;
+            openmailstudio::ltp::HnHeader hn;
+            openmailstudio::ltp::HnPageMap map;
             std::optional<BlockHeapSource> source;
             open_heap(result.value(), hn, map, source);
             if (source) {
@@ -200,8 +200,8 @@ void check_spec_sample_tc() {
     TEST_EQ(heap.allocation_count(), 7, "TC allocations");
     TEST_EQ(heap.hid_user_root(), 0x20, "hidUserRoot names the TCINFO");
 
-    ost2pst::ltp::HnHeader hn;
-    ost2pst::ltp::HnPageMap map;
+    openmailstudio::ltp::HnHeader hn;
+    openmailstudio::ltp::HnPageMap map;
     std::optional<BlockHeapSource> source;
     open_heap(heap, hn, map, source);
     TEST_EQ(hn.b_client_sig, 0x7C, "a TC heap node carries bTypeTC");
@@ -334,7 +334,7 @@ void check_spec_sample_tc() {
         // [MS-PST] 2.3.4.4.1: iBit 0 is the MSB of rgCEB[0]. The bits of the columns with no value
         // stay clear, and the two bits past cCols stay zero.
         Result<ByteView> ceb = row.value().sub(table.value().info.rgib[2],
-                                               ost2pst::ltp::tc_ceb_bytes(table.value().info));
+                                               openmailstudio::ltp::tc_ceb_bytes(table.value().info));
         TEST_OK(ceb, "row Cell Existence Block");
         if (!ceb.ok()) {
             continue;
@@ -370,8 +370,8 @@ void check_mixed_width_tc() {
     TEST_EQ(built.value().allocation_count(), 5,
             "TCINFO, RowIndex BTHHEADER, TCROWID array, Row Matrix, one variable value");
 
-    ost2pst::ltp::HnHeader hn;
-    ost2pst::ltp::HnPageMap map;
+    openmailstudio::ltp::HnHeader hn;
+    openmailstudio::ltp::HnPageMap map;
     std::optional<BlockHeapSource> source;
     open_heap(built.value(), hn, map, source);
     Result<TcTable> table = read_tc(hn, *source);
@@ -484,8 +484,8 @@ void check_empty_tc() {
     TEST_EQ(built.value().allocation_count(), 2,
             "TCINFO with its descriptors plus the RowIndex BTHHEADER");
 
-    ost2pst::ltp::HnHeader hn;
-    ost2pst::ltp::HnPageMap map;
+    openmailstudio::ltp::HnHeader hn;
+    openmailstudio::ltp::HnPageMap map;
     std::optional<BlockHeapSource> source;
     open_heap(built.value(), hn, map, source);
     Result<TcTable> table = read_tc(hn, *source);
@@ -504,7 +504,7 @@ void check_empty_tc() {
         Result<BthHeader> bth = decode_bth_header(row_index.value(), kProfile);
         TEST_OK(bth, "the RowIndex of an empty TC is a BTHHEADER");
         if (bth.ok()) {
-            TEST_EQ(bth.value().b_type, ost2pst::ltp::kBthType, "bType is the BTH signature");
+            TEST_EQ(bth.value().b_type, openmailstudio::ltp::kBthType, "bType is the BTH signature");
             TEST_EQ(bth.value().cb_key, 4, "the Unicode RowIndex cbKey");
             TEST_EQ(bth.value().cb_ent, 4, "the Unicode RowIndex cbEnt");
             TEST_EQ(bth.value().hid_root, 0, "an empty RowIndex has hidRoot 0");
@@ -564,8 +564,8 @@ void check_subnode_matrix_tc() {
     TEST_EQ(node.subnodes[0].bytes.size(), 150 * 13, "150 rows of 13 bytes");
     TEST_EQ(local_nids.taken(), 1, "only the Row Matrix needed a local NID");
 
-    ost2pst::ltp::HnHeader hn;
-    ost2pst::ltp::HnPageMap map;
+    openmailstudio::ltp::HnHeader hn;
+    openmailstudio::ltp::HnPageMap map;
     std::optional<BlockHeapSource> source;
     open_heap(node.heap, hn, map, source);
     Result<TcTable> table = read_tc(hn, *source);
@@ -615,7 +615,7 @@ void check_subnode_matrix_tc() {
         }
         // With no matrix allocation, the values start at allocation 4.
         const uint32_t expected_hid =
-            static_cast<uint32_t>((4 + index) << ost2pst::ltp::kHidIndexShift);
+            static_cast<uint32_t>((4 + index) << openmailstudio::ltp::kHidIndexShift);
         TEST_CHECK_MSG(bytes_of(name_cell.value().value) == le32(expected_hid),
                        "the cell names the value allocation");
         Result<ByteView> value = hn_heap_item(map, view_of(node.heap), expected_hid, kProfile);
@@ -658,8 +658,8 @@ void check_tc_value_subnode() {
     TEST_CHECK(node.subnodes[0].bytes == wide);
     TEST_EQ(local_nids.taken(), 1, "one local NID for one subnode");
 
-    ost2pst::ltp::HnHeader hn;
-    ost2pst::ltp::HnPageMap map;
+    openmailstudio::ltp::HnHeader hn;
+    openmailstudio::ltp::HnPageMap map;
     std::optional<BlockHeapSource> source;
     open_heap(node.heap, hn, map, source);
     Result<TcTable> table = read_tc(hn, *source);
@@ -726,11 +726,11 @@ void check_multi_block_tc() {
     TEST_EQ(node.heap.hid(24), 0x00000300u, "the last value block 0 still holds");
     TEST_EQ(node.heap.hid(25), 0x00010020u, "the first value that had to move to block 1");
     for (uint64_t allocation = 1; allocation <= 24; ++allocation) {
-        TEST_EQ(ost2pst::ltp::hid_block_index(node.heap.hid(allocation), kProfile), 0u,
+        TEST_EQ(openmailstudio::ltp::hid_block_index(node.heap.hid(allocation), kProfile), 0u,
                 "the first 24 allocations are in block 0");
     }
     for (uint64_t allocation = 25; allocation <= 33; ++allocation) {
-        TEST_EQ(ost2pst::ltp::hid_block_index(node.heap.hid(allocation), kProfile), 1u,
+        TEST_EQ(openmailstudio::ltp::hid_block_index(node.heap.hid(allocation), kProfile), 1u,
                 "the rest are in block 1");
     }
 
@@ -741,26 +741,26 @@ void check_multi_block_tc() {
             "block 1 cb: HNPAGEHDR, 9 allocations, map");
     TEST_CHECK(blocks[1].size() <= 4608 + 4 + 10 * 2);
 
-    std::vector<ost2pst::ltp::HnFragment> fragments;
+    std::vector<openmailstudio::ltp::HnFragment> fragments;
     for (size_t index = 0; index < blocks.size(); ++index) {
-        ost2pst::ltp::HnFragment fragment;
+        openmailstudio::ltp::HnFragment fragment;
         fragment.owned = blocks[index];
-        fragment.block.form = ost2pst::ltp::BlockForm::kRaw;
+        fragment.block.form = openmailstudio::ltp::BlockForm::kRaw;
         fragment.block.block_base = kBlockBase + index * 0x10000;
         fragment.block.raw_block =
             ByteView(fragment.owned.data(), fragment.owned.size(), fragment.block.block_base);
         const ByteView view = fragment.block.heap_node();
         if (index == 0) {
-            Result<ost2pst::ltp::HnHeader> header = ost2pst::ltp::decode_hn_header(view);
+            Result<openmailstudio::ltp::HnHeader> header = openmailstudio::ltp::decode_hn_header(view);
             TEST_OK(header, "block 0 carries the HNHDR");
             if (header.ok()) {
                 TEST_EQ(header.value().hid_user_root, 0x20u, "hidUserRoot is TCINFO");
             }
         }
         // [MS-PST] 2.3.1.3: the second block carries ibHnpm alone, and it is read off the block.
-        Result<uint16_t> ib_hnpm = view.u16(ost2pst::ltp::kHnIbHnpmOffset);
+        Result<uint16_t> ib_hnpm = view.u16(openmailstudio::ltp::kHnIbHnpmOffset);
         TEST_OK(ib_hnpm, "the block's own ibHnpm");
-        Result<ost2pst::ltp::HnPageMap> map =
+        Result<openmailstudio::ltp::HnPageMap> map =
             decode_hn_page_map(view, ib_hnpm.ok() ? ib_hnpm.value() : 0);
         TEST_OK(map, "the block's own HNPAGEMAP");
         if (!map.ok()) {
@@ -775,10 +775,10 @@ void check_multi_block_tc() {
     // The reader reaches such a node through the fragments its data tree names, exactly as
     // open_node builds them for a node whose bidData is an XBLOCK ([MS-PST] 2.2.2.8.3.2.1
     // / 2.3.1.6.2).
-    std::optional<ost2pst::ltp::NodeFragmentHeapSource> source;
+    std::optional<openmailstudio::ltp::NodeFragmentHeapSource> source;
     source.emplace(fragments, kProfile);
-    Result<ost2pst::ltp::HnHeader> hn =
-        ost2pst::ltp::decode_hn_header(ByteView(blocks[0].data(), blocks[0].size(), kBlockBase));
+    Result<openmailstudio::ltp::HnHeader> hn =
+        openmailstudio::ltp::decode_hn_header(ByteView(blocks[0].data(), blocks[0].size(), kBlockBase));
     TEST_OK(hn, "the node's HNHDR");
     if (!hn.ok()) {
         return;
@@ -793,9 +793,9 @@ void check_multi_block_tc() {
     TEST_EQ(table.value().info.rgib[3], 13u, "the row size did not change");
 
     std::vector<TcRowId> row_ids;
-    ost2pst::ltp::BthStats stats;
+    openmailstudio::ltp::BthStats stats;
     FailureLog failures;
-    Status status = ost2pst::ltp::walk_tc_row_index(
+    Status status = openmailstudio::ltp::walk_tc_row_index(
         table.value(), kProfile, *source,
         [&](const TcRowId& row) {
             row_ids.push_back(row);
@@ -824,8 +824,8 @@ void check_multi_block_tc() {
         // block 1.
         const uint32_t expected_hid =
             index < 21
-                ? static_cast<uint32_t>((4 + index) << ost2pst::ltp::kHidIndexShift)
-                : static_cast<uint32_t>(0x10000u | ((index - 20) << ost2pst::ltp::kHidIndexShift));
+                ? static_cast<uint32_t>((4 + index) << openmailstudio::ltp::kHidIndexShift)
+                : static_cast<uint32_t>(0x10000u | ((index - 20) << openmailstudio::ltp::kHidIndexShift));
         TEST_CHECK_MSG(bytes_of(cell.value().value) == le32(expected_hid),
                        "the cell names the value where the writer put it");
         Result<ByteView> value = source->heap(expected_hid);
@@ -837,13 +837,13 @@ void check_multi_block_tc() {
     TEST_EQ(source->cross_block_misses, 0u, "no HID named a block this node does not have");
 }
 
-class ImageHeapSource final : public ost2pst::ltp::HeapSource {
+class ImageHeapSource final : public openmailstudio::ltp::HeapSource {
   public:
     explicit ImageHeapSource(const HeapImage& image) : image_(image) {}
     Result<ByteView> heap(uint32_t hid) override {
-        const auto block = ost2pst::ltp::hid_block_index(hid, kProfile);
+        const auto block = openmailstudio::ltp::hid_block_index(hid, kProfile);
         if (block >= image_.blocks().size()) {
-            return ost2pst::util::make_error(ErrorKind::kBadField, "test.heap", hid, block,
+            return openmailstudio::util::make_error(ErrorKind::kBadField, "test.heap", hid, block,
                                              "missing heap block");
         }
         const auto& bytes = image_.blocks()[block];
@@ -858,14 +858,14 @@ class ImageHeapSource final : public ost2pst::ltp::HeapSource {
     const HeapImage& image_;
 };
 
-class GeneratedRows final : public ost2pst::writer::TcRowSource {
+class GeneratedRows final : public openmailstudio::writer::TcRowSource {
   public:
     explicit GeneratedRows(uint32_t size) : size(size) {}
     uint64_t count() const override { return size; }
     Result<TcRow> read(uint64_t index) const override {
         ++calls;
         if (calls == fail_call) {
-            return ost2pst::util::make_error(ErrorKind::kIo, "test.row.read", index, calls,
+            return openmailstudio::util::make_error(ErrorKind::kIo, "test.row.read", index, calls,
                                              "injected row read failure");
         }
         uint32_t id = 1000 + size - 1 - static_cast<uint32_t>(index);
@@ -887,7 +887,7 @@ void check_streamed_row_index() {
     for (const uint32_t size : {447u, 448u, 199810u}) {
         GeneratedRows rows(size);
         LocalNids nids;
-        auto built = ost2pst::writer::build_table_from({{0x67F20003}, {0x67F30003}}, rows, nids);
+        auto built = openmailstudio::writer::build_table_from({{0x67F20003}, {0x67F30003}}, rows, nids);
         TEST_OK(built, "table from repeatable bounded row source");
         if (!built.ok())
             continue;
@@ -914,7 +914,7 @@ void check_streamed_row_index() {
         BthStats stats;
         FailureLog failures;
         uint32_t seen = 0;
-        auto status = ost2pst::ltp::walk_tc_row_index(
+        auto status = openmailstudio::ltp::walk_tc_row_index(
             table.value(), kProfile, source,
             [&](const TcRowId& row) {
                 TEST_EQ(row.row_id, 1000 + seen, "streamed key order");
@@ -932,20 +932,20 @@ void check_streamed_row_index() {
         GeneratedRows rows(448);
         rows.fail_call = pass * 448 + 20;
         LocalNids nids;
-        TEST_ERROR(ost2pst::writer::build_table_from({{0x67F20003}, {0x67F30003}}, rows, nids),
+        TEST_ERROR(openmailstudio::writer::build_table_from({{0x67F20003}, {0x67F30003}}, rows, nids),
                    ErrorKind::kIo, "test.row.read", "propagate a read failure in every pass");
     }
     GeneratedRows duplicate(600);
     duplicate.duplicate = true;
     LocalNids duplicate_nids;
     TEST_ERROR(
-        ost2pst::writer::build_table_from({{0x67F20003}, {0x67F30003}}, duplicate, duplicate_nids),
+        openmailstudio::writer::build_table_from({{0x67F20003}, {0x67F30003}}, duplicate, duplicate_nids),
         ErrorKind::kBadField, "TCROWID.dwRowID", "duplicate across leaf boundary");
     GeneratedRows changed(600);
     changed.changed = true;
     LocalNids changed_nids;
     TEST_ERROR(
-        ost2pst::writer::build_table_from({{0x67F20003}, {0x67F30003}}, changed, changed_nids),
+        openmailstudio::writer::build_table_from({{0x67F20003}, {0x67F30003}}, changed, changed_nids),
         ErrorKind::kBadField, "writer.tc.changed_row", "changed source row refused");
 }
 
@@ -974,7 +974,7 @@ void check_large_row_index() {
     BthStats stats;
     FailureLog failures;
     uint32_t seen = 0;
-    auto status = ost2pst::ltp::walk_tc_row_index(
+    auto status = openmailstudio::ltp::walk_tc_row_index(
         table.value(), kProfile, source,
         [&](const TcRowId& row) {
             TEST_EQ(row.row_id, 1000 + seen, "sorted key across leaves");
@@ -1011,7 +1011,7 @@ void check_writer_rejections() {
                "PidTagLtpRowId wider than the 4 bytes its ibData allows");
 }
 
-class DenseRows final : public ost2pst::writer::TcRowSource {
+class DenseRows final : public openmailstudio::writer::TcRowSource {
   public:
     uint32_t size = 69621;
     size_t payload_size = 84;
@@ -1039,7 +1039,7 @@ void check_dense_table_workspace() {
         columns.push_back({((0x5000 + column) << 16) | 0x0102});
     DenseRows rows;
     LocalNids nids;
-    auto built = ost2pst::writer::build_table_from(columns, rows, nids);
+    auto built = openmailstudio::writer::build_table_from(columns, rows, nids);
     TEST_OK(built, "69,621 rows with dense values exceed the former 128 MiB accounting ceiling");
     if (built.ok()) {
         const auto& node = built.value();
@@ -1056,7 +1056,7 @@ void check_dense_table_workspace() {
         BthStats stats;
         FailureLog failures;
         uint32_t seen = 0;
-        auto walked = ost2pst::ltp::walk_tc_row_index(
+        auto walked = openmailstudio::ltp::walk_tc_row_index(
             table.value(), kProfile, source,
             [&](const TcRowId& row) {
                 TEST_EQ(row.row_id, 1000 + seen, "dense table sorted row ID");
@@ -1095,7 +1095,7 @@ void check_dense_table_workspace() {
     DenseRows excessive;
     excessive.payload_size = 3580;
     LocalNids excessive_nids;
-    auto refused = ost2pst::writer::build_table_from(columns, excessive, excessive_nids);
+    auto refused = openmailstudio::writer::build_table_from(columns, excessive, excessive_nids);
     TEST_ERROR(refused, ErrorKind::kUnsupported, "writer.tc.workspace",
                "value accounting still bounded");
     if (!refused.ok()) {
@@ -1108,13 +1108,13 @@ void check_dense_table_workspace() {
         wide_columns.push_back({((0x4000 + column) << 16) | 0x0102});
     GeneratedRows wide(1000000);
     LocalNids wide_nids;
-    TEST_ERROR(ost2pst::writer::build_table_from(wide_columns, wide, wide_nids),
+    TEST_ERROR(openmailstudio::writer::build_table_from(wide_columns, wide, wide_nids),
                ErrorKind::kUnsupported, "writer.tc.workspace", "metadata accounting still bounded");
     TEST_EQ(wide.calls, 0u, "metadata limit checked before reading row values");
     DenseRows too_many;
     too_many.size = 1000001;
     LocalNids too_many_nids;
-    TEST_ERROR(ost2pst::writer::build_table_from(columns, too_many, too_many_nids),
+    TEST_ERROR(openmailstudio::writer::build_table_from(columns, too_many, too_many_nids),
                ErrorKind::kUnsupported, "writer.tc.row_budget", "row ceiling still bounded");
     TEST_EQ(too_many.calls, 0u, "reject row limit before reading values");
 }
@@ -1126,15 +1126,15 @@ void check_spilled_table() {
     DenseRows rows;
     rows.size = 9000; // multiple external-sort runs, reverse row IDs
     LocalNids reference_nids;
-    auto reference = ost2pst::writer::build_table_from(columns, rows, reference_nids);
+    auto reference = openmailstudio::writer::build_table_from(columns, rows, reference_nids);
     TEST_OK(reference, "resident reference table");
     if (!reference.ok())
         return;
-    auto resources = std::make_shared<ost2pst::util::Workspace>(
+    auto resources = std::make_shared<openmailstudio::util::Workspace>(
         std::filesystem::temp_directory_path().wstring(), 1024 * 1024);
     {
         LocalNids paged_nids;
-        auto paged = ost2pst::writer::build_table_from(columns, rows, paged_nids, resources);
+        auto paged = openmailstudio::writer::build_table_from(columns, rows, paged_nids, resources);
         TEST_OK(paged, "same table fits a one MiB shared cache by spilling");
         if (!paged.ok())
             return;
@@ -1168,10 +1168,10 @@ void check_spilled_table() {
     large.size = 7000;
     large.payload_size = 3580;
     LocalNids old_nids;
-    TEST_ERROR(ost2pst::writer::build_table_from(columns, large, old_nids), ErrorKind::kUnsupported,
+    TEST_ERROR(openmailstudio::writer::build_table_from(columns, large, old_nids), ErrorKind::kUnsupported,
                "writer.tc.workspace", "reproduce fixed ceiling");
     LocalNids spill_nids;
-    auto large_table = ost2pst::writer::build_table_from(columns, large, spill_nids, resources);
+    auto large_table = openmailstudio::writer::build_table_from(columns, large, spill_nids, resources);
     TEST_OK(large_table, "table exceeding old accounting limit streams with small cache");
     if (large_table.ok()) {
         uint64_t count = 0;
@@ -1198,5 +1198,5 @@ int main() {
     check_writer_rejections();
     check_dense_table_workspace();
     check_spilled_table();
-    return ost2pst::test::finish("writer_tc_test");
+    return openmailstudio::test::finish("writer_tc_test");
 }

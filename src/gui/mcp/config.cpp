@@ -8,7 +8,7 @@
 #pragma warning(push, 0)
 #include "../../../third_party/tomlplusplus/toml.hpp"
 #pragma warning(pop)
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 S read(const fs::path& path) {
     if (!fs::exists(path))
         return {};
@@ -81,8 +81,7 @@ fs::path other_registration(const fs::path& home, const S& client, const J& entr
         return {};
     if (store) {
         auto name = lower(command.filename().native());
-        if (name != L"ost2pst-workspace.exe" && name != L"openmailstudio.exe" &&
-            !(name.starts_with(L"openmailstudio-") && name.ends_with(L"-preview-x64.exe")))
+        if (name != L"openmailstudio-workspace.exe" && name != L"openmailstudio.exe")
             return {};
     } else if (command !=
                home.parent_path().parent_path() / L"Microsoft/WindowsApps/OpenMailStudioMcp.exe") {
@@ -449,4 +448,4 @@ J settings(const J& req, bool store, HWND owner) {
         return failure("access_denied");
     }
 }
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

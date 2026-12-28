@@ -1,11 +1,11 @@
-#include "ost2pst/ltp/block_heap.h"
+#include "openmailstudio/ltp/block_heap.h"
 
 #include <string>
 #include <utility>
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -54,4 +54,4 @@ Result<ByteView> NodeFragmentHeapSource::heap(uint32_t hid) {
     return hn_heap_item(part.page_map, part.block.heap_node(), hid, profile_);
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

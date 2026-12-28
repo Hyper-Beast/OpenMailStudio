@@ -1,10 +1,10 @@
-#include "ost2pst/msg/mail_search.h"
+#include "openmailstudio/msg/mail_search.h"
 
 #include <algorithm>
 
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 unsigned char fold_byte(unsigned char c) {return c>='A' && c<='Z' ? static_cast<unsigned char>(c+32) : c;}
 bool whitespace(uint32_t c) {
@@ -104,4 +104,4 @@ bool MailQuery::matched(const std::vector<bool>& found) const {
     return found.size() == terms_.size() && !found.empty() &&
            std::all_of(found.begin(), found.end(), [](bool value) { return value; });
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

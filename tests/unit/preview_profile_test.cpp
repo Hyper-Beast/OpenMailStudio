@@ -8,7 +8,7 @@
 #include "../../src/gui/preview_profile.h"
 #include "test_support.h"
 
-namespace gui = ost2pst::gui;
+namespace gui = openmailstudio::gui;
 namespace fs = std::filesystem;
 namespace {
 DWORD junction(const fs::path& link, const fs::path& target) {
@@ -59,7 +59,7 @@ int wmain(int argc, wchar_t** argv) try {
         CloseHandle(event);
         return waited == WAIT_OBJECT_0 ? 0 : 2;
     }
-    auto parent = fs::path(OST2PST_FIXTURE_DIR) /
+    auto parent = fs::path(OPENMAILSTUDIO_FIXTURE_DIR) /
                   (L"preview-profile-" + std::to_wstring(GetCurrentProcessId()));
     TEST_CHECK(fs::create_directory(parent));
     auto profile = gui::PreviewProfile::create(parent.wstring());
@@ -122,7 +122,7 @@ int wmain(int argc, wchar_t** argv) try {
     TEST_CHECK(module_length && module_length < module.size());
     if (!module_length || module_length >= module.size())
         return 1;
-    auto event_name = L"Local\\OST2PSTPreviewTest" + std::to_wstring(GetCurrentProcessId());
+    auto event_name = L"Local\\OpenMailStudioPreviewTest" + std::to_wstring(GetCurrentProcessId());
     HANDLE event = CreateEventW(nullptr, TRUE, FALSE, event_name.c_str());
     TEST_CHECK(event != nullptr);
     auto command = L"\"" + std::wstring(module.data()) + L"\" --child " + event_name;
@@ -230,7 +230,7 @@ int wmain(int argc, wchar_t** argv) try {
         TEST_CHECK(fs::exists(original_root / L"foreign-canary.txt"));
         if (result != gui::PreviewCleanup::unsafe ||
             !fs::exists(original_root / L"foreign-canary.txt"))
-            return ost2pst::test::finish(
+            return openmailstudio::test::finish(
                 "preview_profile_test"); // Retain the failed synthetic case.
         TEST_CHECK(MoveFileExW(original_root.c_str(), replacement.c_str(), 0));
         TEST_CHECK(MoveFileExW(moved_root.c_str(), original_root.c_str(), 0));
@@ -288,7 +288,7 @@ int wmain(int argc, wchar_t** argv) try {
     }
     TEST_CHECK(fs::remove(foreign));
     TEST_CHECK(fs::remove(parent));
-    return ost2pst::test::finish("preview_profile_test");
+    return openmailstudio::test::finish("preview_profile_test");
 } catch (const std::exception& error) {
     std::fprintf(stderr, "profile test exception: %s\n", error.what());
     return 1;

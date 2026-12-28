@@ -1,14 +1,14 @@
-#include "ost2pst/ltp/hn_block.h"
+#include "openmailstudio/ltp/hn_block.h"
 
 #include <string>
 #include <utility>
 
 #include "internal/take.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/util/inflate.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/util/inflate.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -137,4 +137,4 @@ Result<BlockJumpTable> decode_block_jump_table(ByteView payload) {
     return table;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

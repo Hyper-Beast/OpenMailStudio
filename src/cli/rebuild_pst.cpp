@@ -4,17 +4,17 @@
 #include <set>
 #include <windows.h>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/msg/emit.h"
-#include "ost2pst/msg/pst_check.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/util/mailbox_limits.h"
-#include "ost2pst/writer/staged_plan.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/msg/emit.h"
+#include "openmailstudio/msg/pst_check.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/util/mailbox_limits.h"
+#include "openmailstudio/writer/staged_plan.h"
 
 #include "recovery_tree.h"
 #include "../msg/recovery_check.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 class CheckedBlocks final : public ltp::BlockSource {
   public:
@@ -367,4 +367,4 @@ util::Status rebuild_pst(msg::BrowseSession& source, util::RandomAccessFile& dat
     }
     return source.check_source();
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

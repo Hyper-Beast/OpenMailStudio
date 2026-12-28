@@ -7,7 +7,7 @@
 // walk_tc_row_index, walk_subnode_entries, find_subnode, read_data_tree) and hands over property
 // values, table rows and payload bytes. It is not a second inventory: src/msg/inventory.cpp counts
 // a whole mailbox, this reads one folder deeply enough to convert it.
-#include "ost2pst/msg/subset.h"
+#include "openmailstudio/msg/subset.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -18,23 +18,23 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 
 namespace {
 
@@ -1364,4 +1364,4 @@ Result<SubsetReport> extract_folder(const ltp::LtpReadReport& census, ltp::Block
     return report;
 }
 
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -13,7 +13,7 @@ from multi_workspace import Workspace
 build = Path(sys.argv[1]).resolve()
 tools = build / 'tests/Release'
 with tempfile.TemporaryDirectory() as tmp:
-    w = Workspace(tools / 'workspace_driver.exe', build / 'Release/ost2pst-workspace.exe')
+    w = Workspace(tools / 'workspace_driver.exe', build / 'Release/openmailstudio-workspace.exe')
     host = psutil.Process(w.p.pid)
     try:
         w.call('list')

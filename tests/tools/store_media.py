@@ -87,8 +87,29 @@ def build(builder, root, recovery_builder):
 <p><b>{study}</b></p><table cellpadding="5" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#afc8c4">
 <tr bgcolor="#e4eeea"><th>{where}</th><th>{color}</th></tr><tr><td>{a}</td><td>{b}</td></tr><tr><td>{c}</td><td>{d}</td></tr></table>
 <p><i>{follow}</i></p></body></html>'''
+        plain = [heading, intro, study, follow]
+        if lang == 'en':
+            question = 'Could you send the revised cover and color notes before we sign off on the proofs?'
+            quote = 'On Thu, Mar 26, 2026, Sol Marin <studio3@atlas.example> wrote:'
+            doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"></head>
+<body style="font:16px Segoe UI, sans-serif;color:#223a48">
+<p>Hi Sol,</p>
+<p>{intro} <b>{follow}</b></p>
+<div style="font: bold 13px Consolas, monospace;color:#14736f;letter-spacing:2px">COASTAL ATLAS &nbsp; / &nbsp; FIELD GUIDE &nbsp; 07</div>
+<h2 style="font:bold 29px Georgia,serif;margin:6px 0 12px;color:#193e4b">{heading}</h2>
+<img width="720" height="162" src="cid:panorama@atlas.example" alt="Lighthouse over the tide pools">
+<table width="720" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin-top:10px;text-align:left">
+<tr bgcolor="#214b58" style="color:white"><th align="left">{where}</th><th align="left">{color}</th><th align="left">Ink reference</th><th align="left">Proof</th></tr>
+<tr bgcolor="#fbf3e6"><td><b>{a}</b></td><td>{b}</td><td style="font-family:Consolas;color:#905021">#E7A451</td><td>Revised</td></tr>
+<tr bgcolor="#e6f3f1"><td><b>{c}</b></td><td>{d}</td><td style="font-family:Consolas;color:#126463">#3A8188</td><td>Approved</td></tr></table>
+<p><i>Thanks,</i><br><b style="font-family:Georgia;color:#186b70">Mira Vale</b> &nbsp;·&nbsp; Atlas Studio</p>
+<blockquote style="margin:0;padding:4px 14px;border-left:3px solid #6593b6;color:#536477">
+<b>On Thu, Mar 26, 2026, Sol Marin &lt;studio3@atlas.example&gt; wrote:</b><br>
+<i>{question}</i></blockquote></body></html>'''
+            plain = ['Hi Sol,', intro, follow, heading, f'{a} · {b} · #E7A451 · Revised',
+                     f'{c} · {d} · #3A8188 · Approved', 'Thanks,', 'Mira Vale · Atlas Studio', quote, question]
         (work / "body.html").write_text(doc, encoding="utf8")
-        (work / "body.utf16").write_bytes(('\r\n'.join([heading, intro, study, follow])).encode('utf-16le'))
+        (work / "body.utf16").write_bytes(('\r\n'.join(plain)).encode('utf-16le'))
         (work / "map.utf16").write_bytes((route[lang]+'\r\n\r\nNoa Lin\r\nAtlas').encode('utf-16le'))
         attachment_files(work, subjects)
         pst = work / "Atlas.pst"

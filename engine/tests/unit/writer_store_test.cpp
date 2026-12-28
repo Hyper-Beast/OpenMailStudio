@@ -12,49 +12,49 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/ndb_read.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/writer/store.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/ndb_read.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/writer/store.h"
 
 #include "test_scratch.h"
 #include "test_support.h"
 
 namespace {
 
-namespace ltp = ost2pst::ltp;
-namespace ndb = ost2pst::ndb;
+namespace ltp = openmailstudio::ltp;
+namespace ndb = openmailstudio::ndb;
 
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::FileReader;
-using ost2pst::util::Result;
-using ost2pst::writer::kNoBlock;
-using ost2pst::writer::StoreBlock;
-using ost2pst::writer::StoreImage;
-using ost2pst::writer::StoreNode;
-using ost2pst::writer::StorePlan;
-using ost2pst::writer::StoreSubnode;
-using ost2pst::writer::write_store;
-using ost2pst::writer::WrittenBlock;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::FileReader;
+using openmailstudio::util::Result;
+using openmailstudio::writer::kNoBlock;
+using openmailstudio::writer::StoreBlock;
+using openmailstudio::writer::StoreImage;
+using openmailstudio::writer::StoreNode;
+using openmailstudio::writer::StorePlan;
+using openmailstudio::writer::StoreSubnode;
+using openmailstudio::writer::write_store;
+using openmailstudio::writer::WrittenBlock;
 
 constexpr FileProfile kProfile = FileProfile::kPst;
 constexpr uint64_t kPageSize = ndb::kPstPageSize;
 constexpr uint64_t kGranularity = ndb::block_granularity(kProfile);
 constexpr uint64_t kAmapInterval = ndb::amap_interval(kProfile);
 
-const char* kTempName = "ost2pst_writer_store_test.pst";
+const char* kTempName = "openmailstudio_writer_store_test.pst";
 
-using ost2pst::test::temp_path;
+using openmailstudio::test::temp_path;
 
 // Deterministic block bytes, so a comparison that fails says which byte differs.
 std::vector<uint8_t> payload(uint64_t seed, size_t cb) {
@@ -74,7 +74,7 @@ std::vector<uint32_t> default_rgnid() {
 bool write_image(const StoreImage& image, const std::filesystem::path& path) {
     std::ofstream stream(path, std::ios::binary);
     if (!stream) {
-        ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create the store test PST");
+        openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create the store test PST");
         return false;
     }
     stream.write(reinterpret_cast<const char*>(image.bytes.data()),
@@ -91,7 +91,7 @@ struct PageReader {
     ByteView read(uint64_t ib) {
         buffer.assign(kPageSize, 0);
         if (!file.read_at(ib, buffer.data(), buffer.size()).ok()) {
-            ost2pst::test::report_failure(__FILE__, __LINE__,
+            openmailstudio::test::report_failure(__FILE__, __LINE__,
                                           "cannot read page " + std::to_string(ib));
         }
         return ByteView(buffer.data(), buffer.size(), ib);
@@ -460,7 +460,7 @@ void check_rejected_plans() {
         node.data_blocks.push_back(0);
         plan.nodes.push_back(std::move(node));
         plan.rgnid.assign(ndb::kRgnidCount - 1, 1024u);
-        TEST_ERROR(write_store(plan), ost2pst::util::ErrorKind::kBadField, "HEADER.rgnid",
+        TEST_ERROR(write_store(plan), openmailstudio::util::ErrorKind::kBadField, "HEADER.rgnid",
                    "a plan has to name every nidType counter");
     }
     {
@@ -471,7 +471,7 @@ void check_rejected_plans() {
         node.nid = 0x00000122;
         node.data_blocks.push_back(7);
         plan.nodes.push_back(std::move(node));
-        TEST_ERROR(write_store(plan), ost2pst::util::ErrorKind::kBadField,
+        TEST_ERROR(write_store(plan), openmailstudio::util::ErrorKind::kBadField,
                    "writer.store.block_index", "a node cannot name a block the plan does not have");
     }
     {
@@ -482,7 +482,7 @@ void check_rejected_plans() {
         node.nid = 0x00000122;
         node.data_blocks.push_back(0);
         plan.nodes.push_back(std::move(node));
-        TEST_ERROR(write_store(plan), ost2pst::util::ErrorKind::kBadField,
+        TEST_ERROR(write_store(plan), openmailstudio::util::ErrorKind::kBadField,
                    "writer.store.block_size", "one data block holds 8176 bytes and no more");
     }
     {
@@ -519,7 +519,7 @@ void check_rejected_plans() {
     {
         StorePlan plan;
         plan.rgnid = default_rgnid();
-        TEST_ERROR(write_store(plan), ost2pst::util::ErrorKind::kBadField,
+        TEST_ERROR(write_store(plan), openmailstudio::util::ErrorKind::kBadField,
                    "writer.store.btree_empty", "a file with no blocks has no BBT root page");
     }
 }
@@ -550,7 +550,7 @@ void check_expanded_trees() {
         TEST_EQ(image.blocks.size(), data_count + (extra ? 6u : 2u), "exact internal tree count");
         for (const auto& block : image.blocks)
             TEST_EQ(block.c_ref, 2u, "tree link plus leaf BBT reference");
-        const auto path = temp_path("ost2pst_writer_expanded_trees.pst");
+        const auto path = temp_path("openmailstudio_writer_expanded_trees.pst");
         if (!write_image(image, path))
             return;
         {
@@ -613,5 +613,5 @@ int main() {
     check_subnodes_and_data_tree();
     check_rejected_plans();
     check_expanded_trees();
-    return ost2pst::test::finish("writer_store_test");
+    return openmailstudio::test::finish("writer_store_test");
 }

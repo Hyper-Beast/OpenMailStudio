@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 // Same decoder helper the ndb layer uses, kept per layer so ltp never reaches into ndb's internals
 // (DEVELOPMENT.md). On failure the error keeps its offset and takes the
@@ -18,4 +18,4 @@ bool take(util::Result<T> read, T &destination, const char *field, util::DataErr
     return false;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

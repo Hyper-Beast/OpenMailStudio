@@ -4,7 +4,7 @@
 #include <string_view>
 #include <vector>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // GIF89a sections 15–23 and 27, https://www.w3.org/Graphics/GIF/spec-gif89a.txt
 // Walk complete blocks only. A separator byte inside compressed data or a
 // comment is not a frame boundary. Never decode pixels on the UI thread.
@@ -49,4 +49,4 @@ inline bool retain_first_gif_frame(std::vector<uint8_t>& data) {
     data.back() = 0x3b;
     return true;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

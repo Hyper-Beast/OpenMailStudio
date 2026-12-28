@@ -5,29 +5,29 @@
 #include <set>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/msg/emit.h"
-#include "ost2pst/msg/item_conversion.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/msg/subset.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/writer/content.h"
-#include "ost2pst/writer/empty_pst.h"
-#include "ost2pst/writer/staged_plan.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/msg/emit.h"
+#include "openmailstudio/msg/item_conversion.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/msg/subset.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/writer/content.h"
+#include "openmailstudio/writer/empty_pst.h"
+#include "openmailstudio/writer/staged_plan.h"
 
 #include "test_support.h"
 
 namespace {
-namespace writer = ost2pst::writer;
-namespace ltp = ost2pst::ltp;
-namespace msg = ost2pst::msg;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
+namespace writer = openmailstudio::writer;
+namespace ltp = openmailstudio::ltp;
+namespace msg = openmailstudio::msg;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
 
 std::vector<uint8_t> u32(uint32_t value) {
     return {static_cast<uint8_t>(value), static_cast<uint8_t>(value >> 8),
@@ -58,7 +58,7 @@ class Rows final : public writer::TcRowSource {
     uint64_t count() const override { return values.size(); }
     Result<writer::TcRow> read(uint64_t index) const override {
         if (fail)
-            return ost2pst::util::make_error(ErrorKind::kIo, "test.spool", index, 0, "read failed");
+            return openmailstudio::util::make_error(ErrorKind::kIo, "test.spool", index, 0, "read failed");
         return values.at(static_cast<size_t>(index));
     }
 };
@@ -72,13 +72,13 @@ class FaultBlocks final : public ltp::BlockSource {
     ErrorKind kind = ErrorKind::kBadCrc;
     Result<ltp::BlockBytes> block(uint64_t bid) override {
         if (bid == failed_bid)
-            return ost2pst::util::make_error(kind, "test.source_block", bid, 0,
+            return openmailstudio::util::make_error(kind, "test.source_block", bid, 0,
                                              "injected source read failure");
         auto result = source_.block(bid);
         if (result.ok() && bid == replacement_bid) {
             auto block = result.take();
             block.view =
-                ost2pst::util::ByteView(replacement.data(), replacement.size(), block.view.base());
+                openmailstudio::util::ByteView(replacement.data(), replacement.size(), block.view.base());
             return block;
         }
         return result;
@@ -88,35 +88,35 @@ class FaultBlocks final : public ltp::BlockSource {
     ltp::BlockSource& source_;
 };
 
-class Scratch final : public ost2pst::util::RandomAccessFile {
+class Scratch final : public openmailstudio::util::RandomAccessFile {
   public:
     std::vector<uint8_t> bytes;
     bool fail_write = false, fail_read = false;
     mutable size_t max_read = 0;
     uint64_t size() const override { return bytes.size(); }
-    ost2pst::util::Status read_at(uint64_t offset, uint8_t* data, size_t count) const override {
+    openmailstudio::util::Status read_at(uint64_t offset, uint8_t* data, size_t count) const override {
         max_read = std::max(max_read, count);
         if (fail_read)
-            return ost2pst::util::make_error(ErrorKind::kIo, "test.scratch_read", offset);
+            return openmailstudio::util::make_error(ErrorKind::kIo, "test.scratch_read", offset);
         if (offset > size() || count > size() - offset)
-            return ost2pst::util::make_error(ErrorKind::kTruncated, "test.scratch_range", offset);
+            return openmailstudio::util::make_error(ErrorKind::kTruncated, "test.scratch_range", offset);
         if (count)
             std::memcpy(data, bytes.data() + offset, count);
         return {};
     }
-    Result<size_t> write_some(uint64_t offset, ost2pst::util::ByteView input) override {
+    Result<size_t> write_some(uint64_t offset, openmailstudio::util::ByteView input) override {
         if (fail_write)
-            return ost2pst::util::make_error(ErrorKind::kIo, "test.scratch_write", offset);
+            return openmailstudio::util::make_error(ErrorKind::kIo, "test.scratch_write", offset);
         bytes.resize(static_cast<size_t>(offset) + input.size());
         if (!input.empty())
             std::memcpy(bytes.data() + offset, input.data(), input.size());
         return input.size();
     }
-    ost2pst::util::Status resize(uint64_t size) override {
+    openmailstudio::util::Status resize(uint64_t size) override {
         bytes.resize(size);
         return {};
     }
-    ost2pst::util::Status flush() override { return {}; }
+    openmailstudio::util::Status flush() override { return {}; }
 };
 
 void check_streamed_preparation(const ltp::LtpReadReport& census, ltp::BlockSource& blocks,
@@ -129,7 +129,7 @@ void check_streamed_preparation(const ltp::LtpReadReport& census, ltp::BlockSour
     auto journal = opened.take();
     uint8_t key_index = 1;
     for (const auto& folder : manifest.folders) {
-        ost2pst::util::ValueSpool spool(std::filesystem::temp_directory_path().wstring(), 0, 0);
+        openmailstudio::util::ValueSpool spool(std::filesystem::temp_directory_path().wstring(), 0, 0);
         msg::SubsetOptions options;
         options.spool = &spool;
         auto streamed = msg::extract_folder(census, blocks, folder.source_nid, options);
@@ -150,7 +150,7 @@ void check_streamed_preparation(const ltp::LtpReadReport& census, ltp::BlockSour
         auto resident = msg::prepare_item(census, blocks, item, manifest.registry);
         TEST_OK(resident, "resident reference preparation");
         auto scratch = std::make_shared<Scratch>();
-        ost2pst::util::ValueSpool spool(scratch, 0, 0);
+        openmailstudio::util::ValueSpool spool(scratch, 0, 0);
         msg::SubsetOptions options;
         options.spool = &spool;
         auto streamed = msg::prepare_item(census, blocks, item, manifest.registry, options);
@@ -195,7 +195,7 @@ void check_streamed_preparation(const ltp::LtpReadReport& census, ltp::BlockSour
         }
         writer::StagedDetails details;
         details.row = resident.value().row;
-        ost2pst::util::Sha256Digest key{};
+        openmailstudio::util::Sha256Digest key{};
         key[0] = key_index++;
         const size_t reference_record = journal.records().size();
         TEST_OK(writer::stage_plan(journal, key, writer::StagedOutcome::kConverted,
@@ -225,7 +225,7 @@ void check_streamed_preparation(const ltp::LtpReadReport& census, ltp::BlockSour
         TEST_EQ(data.size(), bytes_before, "metadata failure precedes transaction mutation");
         scratch->fail_read = false;
         scratch->fail_write = true;
-        ost2pst::util::ValueSpool failed_spool(scratch, 0, 0);
+        openmailstudio::util::ValueSpool failed_spool(scratch, 0, 0);
         options.spool = &failed_spool;
         TEST_ERROR(msg::prepare_item(census, blocks, item, manifest.registry, options),
                    ErrorKind::kIo, "test.scratch_write", "scratch disk full is fatal at caller");
@@ -265,7 +265,7 @@ void check_item_preparation(const ltp::LtpReadReport& census, ltp::BlockSource& 
     ltp::LtpHeapCounters heaps;
     ltp::DataTreeCounters trees;
     std::map<std::string, uint64_t> errors;
-    ost2pst::ndb::FailureLog failures;
+    openmailstudio::ndb::FailureLog failures;
     const auto opened = ltp::open_node(blocks, census.profile, normal_nid, source.value().bid_data,
                                        node, heaps, trees, errors, nullptr, failures);
     TEST_EQ(opened, ltp::NodeOpen::kOk, "open source PC for an unavailable-body regression");
@@ -414,7 +414,7 @@ void check_hidden_hierarchy(const ltp::LtpReadReport& census, ltp::BlockSource& 
     ltp::LtpHeapCounters heaps;
     ltp::DataTreeCounters trees;
     std::map<std::string, uint64_t> errors;
-    ost2pst::ndb::FailureLog failures;
+    openmailstudio::ndb::FailureLog failures;
     const auto opened = ltp::open_node(blocks, census.profile, hierarchy_nid, ref.value().bid_data,
                                        node, heaps, trees, errors, nullptr, failures);
     TEST_EQ(opened, ltp::NodeOpen::kOk, "hierarchy opens");
@@ -507,7 +507,7 @@ void check_large_item_workspace(bool heap_heavy) {
     TEST_OK(image, "workspace fixture image");
     if (!image.ok())
         return;
-    const auto path = std::filesystem::temp_directory_path() / "ost2pst_item_workspace_test.pst";
+    const auto path = std::filesystem::temp_directory_path() / "openmailstudio_item_workspace_test.pst";
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         output.write(reinterpret_cast<const char*>(image.value().bytes.data()),
@@ -515,7 +515,7 @@ void check_large_item_workspace(bool heap_heavy) {
         TEST_CHECK(output.good());
     }
     {
-        auto file = ost2pst::util::FileReader::open(path.native());
+        auto file = openmailstudio::util::FileReader::open(path.native());
         TEST_OK(file, "open workspace fixture");
         if (!file.ok())
             return;
@@ -525,8 +525,8 @@ void check_large_item_workspace(bool heap_heavy) {
         TEST_OK(census, "workspace fixture census");
         if (!census.ok())
             return;
-        ost2pst::ndb::BlockReadCounters counters;
-        ost2pst::ndb::FailureLog failures;
+        openmailstudio::ndb::BlockReadCounters counters;
+        openmailstudio::ndb::FailureLog failures;
         ltp::FileBlockSource blocks(file.value(), census.value().profile, census.value().bbt_index,
                                     counters, failures);
         auto registry = msg::EmitRegistry::build({});
@@ -539,7 +539,7 @@ void check_large_item_workspace(bool heap_heavy) {
         identity.output_nid = nid;
         identity.output_parent = parent;
         for (bool legacy : {true, false}) {
-            ost2pst::util::ValueSpool spool(std::filesystem::temp_directory_path().wstring());
+            openmailstudio::util::ValueSpool spool(std::filesystem::temp_directory_path().wstring());
             msg::SubsetOptions options;
             options.spool = &spool;
             if (legacy)
@@ -583,7 +583,7 @@ void check_large_item_workspace(bool heap_heavy) {
                     if (!opened.ok())
                         continue;
                     auto journal = opened.take();
-                    ost2pst::util::Sha256Digest key{};
+                    openmailstudio::util::Sha256Digest key{};
                     writer::StagedDetails details;
                     details.row = reference.value().row;
                     TEST_OK(writer::stage_plan(journal, key, writer::StagedOutcome::kConverted,
@@ -653,8 +653,8 @@ void check_dense_folder_staging() {
     TEST_EQ(journal.records().size(), 1u, "one complete dense folder fragment committed");
 }
 
-void check_index_budgets(const ost2pst::util::FileReader& file) {
-    auto probe = ost2pst::ndb::probe_file(file, {});
+void check_index_budgets(const openmailstudio::util::FileReader& file) {
+    auto probe = openmailstudio::ndb::probe_file(file, {});
     TEST_OK(probe, "probe assembled plan fixture");
     if (probe.ok())
         TEST_CHECK(probe.value().clean);
@@ -662,9 +662,9 @@ void check_index_budgets(const ost2pst::util::FileReader& file) {
     bounded.scan_blocks = false;
     bounded.build_folders = false;
     bounded.index_workspace_budget = 1;
-    ost2pst::ndb::ProbeOptions probe_budget;
+    openmailstudio::ndb::ProbeOptions probe_budget;
     probe_budget.workspace_budget = 1;
-    TEST_ERROR(ost2pst::ndb::probe_file(file, probe_budget), ErrorKind::kUnsupported,
+    TEST_ERROR(openmailstudio::ndb::probe_file(file, probe_budget), ErrorKind::kUnsupported,
                "probe.workspace", "refuse before retaining the allocation bitmap");
     TEST_ERROR(ltp::read_ltp(file, bounded), ErrorKind::kUnsupported, "BTree.workspace",
                "refuse before retaining an index entry");
@@ -684,7 +684,7 @@ void check_index_budgets(const ost2pst::util::FileReader& file) {
 
 void check_plan_file(const std::filesystem::path& path, uint32_t folder_nid, uint32_t normal_nid,
                      uint32_t associated_nid, size_t registry_size, size_t payload_size) {
-    auto file = ost2pst::util::FileReader::open(path.native());
+    auto file = openmailstudio::util::FileReader::open(path.native());
     TEST_OK(file, "open assembled plan fixture");
     if (!file.ok())
         return;
@@ -704,8 +704,8 @@ void check_plan_file(const std::filesystem::path& path, uint32_t folder_nid, uin
         TEST_EQ(f.children, 1u, "nested empty folder");
     }
     TEST_CHECK(found);
-    ost2pst::ndb::BlockReadCounters counters;
-    ost2pst::ndb::FailureLog failures;
+    openmailstudio::ndb::BlockReadCounters counters;
+    openmailstudio::ndb::FailureLog failures;
     ltp::FileBlockSource blocks(file.value(), read.value().profile, read.value().bbt_index,
                                 counters, failures);
     check_hidden_hierarchy(read.value(), blocks, folder_nid);
@@ -868,7 +868,7 @@ void check_plans() {
     TEST_OK(image, "assemble independently relocated content plans");
     if (!image.ok())
         return;
-    const auto path = std::filesystem::temp_directory_path() / "ost2pst_writer_item_plan_test.pst";
+    const auto path = std::filesystem::temp_directory_path() / "openmailstudio_writer_item_plan_test.pst";
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         output.write(reinterpret_cast<const char*>(image.value().bytes.data()),
@@ -937,5 +937,5 @@ int main() {
         if (image.ok())
             TEST_CHECK(image.value().bytes == empty.value().bytes);
     }
-    return ost2pst::test::finish("writer_item_plan_test");
+    return openmailstudio::test::finish("writer_item_plan_test");
 }

@@ -1,6 +1,6 @@
-#include "ost2pst/ndb/root.h"
+#include "openmailstudio/ndb/root.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -77,4 +77,4 @@ Result<Root> decode_root(ByteView view, uint64_t offset) {
     return root;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

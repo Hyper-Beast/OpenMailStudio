@@ -2,7 +2,7 @@ Optional WebView2 preview experiments
 
 The independently obtained Microsoft.Web.WebView2 NuGet SDK supplies the headers
 and static loader for preview_webview_experiment and explicitly enabled
-OST2PST_EXPERIMENTAL_PREVIEW GUI builds. Neither is linked into the converter
+OPENMAILSTUDIO_EXPERIMENTAL_PREVIEW GUI builds. Neither is linked into the converter
 or default native viewer. Distribution packaging currently rejects the GUI
 experiment. If distributing a laboratory binary, retain the SDK license below
 with it. The SDK/runtime are not included in this repository.

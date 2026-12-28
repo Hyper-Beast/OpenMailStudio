@@ -4,7 +4,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 util::DataError invalid(const char* field) {
     return util::make_error(util::ErrorKind::kUnsupported, field, 0);

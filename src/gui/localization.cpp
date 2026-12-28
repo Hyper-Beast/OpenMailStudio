@@ -4,7 +4,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 std::vector<std::wstring> preferred_ui_languages() {
     ULONG count = 0, size = 0;
     if (!GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &count, nullptr, &size) || !size)
@@ -62,4 +62,4 @@ std::wstring from_utf8(const std::string& text) {
     MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), count);
     return out;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

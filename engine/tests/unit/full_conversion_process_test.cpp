@@ -4,16 +4,16 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/writer/content.h"
 
 #include "full_conversion.h"
 #include "test_support.h"
 #include "windows_process.h"
 
 namespace {
-using namespace ost2pst;
+using namespace openmailstudio;
 std::vector<uint8_t> read_bytes(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
     TEST_CHECK(file.good());
@@ -162,7 +162,7 @@ void remove_fixture_output(const std::filesystem::path& output) {
 void check_full_process_recovery() {
     const auto root =
         std::filesystem::temp_directory_path() /
-        (L"ost2pst-full-process-" +
+        (L"openmailstudio-full-process-" +
          std::to_wstring(std::chrono::steady_clock::now().time_since_epoch().count()));
     TEST_CHECK(std::filesystem::create_directory(root));
     const auto source = root / L"source.pst", baseline = root / L"baseline.pst";

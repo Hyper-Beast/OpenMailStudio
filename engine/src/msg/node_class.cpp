@@ -2,11 +2,11 @@
 // [MS-PST] 2.2.2.1 (docs/reference/ms-pst.txt:876-907) lists 0x00..0x08, 0x0A..0x13 and 0x1F and says
 // nothing about any other value; the libpff notes (libpff format notes (see THIRD_PARTY_NOTICES.txt):845-892) add rows
 // for 0x14..0x18 and label each of them Unknown. Neither list is rewritten into a name this project made up.
-#include "ost2pst/msg/node_class.h"
+#include "openmailstudio/msg/node_class.h"
 
 #include <cstdint>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 
 namespace {
 
@@ -217,4 +217,4 @@ NodeClass classify_nid_type(uint32_t nid_type) {
     return out;
 }
 
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

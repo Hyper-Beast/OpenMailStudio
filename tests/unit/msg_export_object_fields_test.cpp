@@ -3,14 +3,14 @@
 #include <objbase.h>
 #include <wrl/client.h>
 
-#include "ost2pst/msg/msg_candidate.h"
+#include "openmailstudio/msg/msg_candidate.h"
 
 #include "../../src/msg/msg_contents_revision.h"
 #include "../../src/msg/msg_html_rtf.h"
 #include "../../src/msg/rtf_html.h"
 #include "test_support.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using Microsoft::WRL::ComPtr;
 namespace {
 using Bytes = std::vector<uint8_t>;

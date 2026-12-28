@@ -19,7 +19,7 @@
 #include "recovery_filename.h"
 #include "viewer.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using namespace wizard_detail;
 using native_controls::caption;
 using native_controls::text;
@@ -422,7 +422,7 @@ void Wizard::show_details() {
     WNDCLASSW wc{};
     wc.lpfnWndProc = detail_proc;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"OST2PST.Details";
+    wc.lpszClassName = L"OpenMailStudio.Details";
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = GetSysColorBrush(COLOR_BTNFACE);
     RegisterClassW(&wc);
@@ -456,4 +456,4 @@ void Wizard::show_details() {
     SetActiveWindow(window_);
     SetFocus(details_);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

@@ -1,13 +1,13 @@
-#include "ost2pst/ndb/amap.h"
+#include "openmailstudio/ndb/amap.h"
 
 #include <string>
 #include <utility>
 
-#include "ost2pst/ndb/crc.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ndb/crc.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -144,4 +144,4 @@ Status for_each_allocated_unit(const util::FileReader &file, FileProfile profile
     return Status();
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

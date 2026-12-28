@@ -1,6 +1,6 @@
 #include "browse_impl.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Result<search_decode::Packet>
 BrowseSession::Impl::acquire_body(uint32_t nid, size_t cap, BrowseCancel cancel, bool diagnose) {
     std::optional<ltp::PcRecord> plain, html, rtf, message_class;
@@ -279,4 +279,4 @@ Result<MailDocument> BrowseSession::Impl::read_document(uint32_t nid, size_t inp
         return read.error();
     return document;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

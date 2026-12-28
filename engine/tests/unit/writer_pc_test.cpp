@@ -5,45 +5,45 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
-#include "ost2pst/writer/heap.h"
-#include "ost2pst/writer/nid.h"
-#include "ost2pst/writer/pc.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
+#include "openmailstudio/writer/heap.h"
+#include "openmailstudio/writer/nid.h"
+#include "openmailstudio/writer/pc.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockHeapSource;
-using ost2pst::ltp::BthStats;
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::hn_heap_item;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::HnPageMap;
-using ost2pst::ltp::hid_type;
-using ost2pst::ltp::kNidTypeAttachmentTable;
-using ost2pst::ltp::kNidTypeLtp;
-using ost2pst::ltp::kNidTypeRecipientTable;
-using ost2pst::ltp::PcRecord;
-using ost2pst::ltp::read_pc;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
-using ost2pst::writer::build_pc;
-using ost2pst::writer::HeapImage;
-using ost2pst::writer::LocalNids;
-using ost2pst::writer::PcNode;
-using ost2pst::writer::PcProperty;
+using openmailstudio::ltp::BlockHeapSource;
+using openmailstudio::ltp::BthStats;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::hn_heap_item;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::HnPageMap;
+using openmailstudio::ltp::hid_type;
+using openmailstudio::ltp::kNidTypeAttachmentTable;
+using openmailstudio::ltp::kNidTypeLtp;
+using openmailstudio::ltp::kNidTypeRecipientTable;
+using openmailstudio::ltp::PcRecord;
+using openmailstudio::ltp::read_pc;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
+using openmailstudio::writer::build_pc;
+using openmailstudio::writer::HeapImage;
+using openmailstudio::writer::LocalNids;
+using openmailstudio::writer::PcNode;
+using openmailstudio::writer::PcProperty;
 
 constexpr FileProfile kProfile = FileProfile::kPst;
 constexpr uint64_t kBlockBase = 0x4800;
@@ -300,16 +300,16 @@ void check_multi_block_pc() {
     TEST_EQ(blocks[0].size(), 8176u, "nonfinal PC heap retains full data capacity");
     TEST_EQ(blocks[1].size(), 2 + 4 * 200 + 4 + 5 * 2, "block 1 cb: HNPAGEHDR, 4 allocations, map");
 
-    std::vector<ost2pst::ltp::HnFragment> fragments;
+    std::vector<openmailstudio::ltp::HnFragment> fragments;
     for (size_t index = 0; index < blocks.size(); ++index) {
-        ost2pst::ltp::HnFragment fragment;
+        openmailstudio::ltp::HnFragment fragment;
         fragment.owned = blocks[index];
-        fragment.block.form = ost2pst::ltp::BlockForm::kRaw;
+        fragment.block.form = openmailstudio::ltp::BlockForm::kRaw;
         fragment.block.block_base = kBlockBase + index * 0x10000;
         fragment.block.raw_block =
             ByteView(fragment.owned.data(), fragment.owned.size(), fragment.block.block_base);
         const ByteView view = fragment.block.heap_node();
-        Result<uint16_t> ib_hnpm = view.u16(ost2pst::ltp::kHnIbHnpmOffset);
+        Result<uint16_t> ib_hnpm = view.u16(openmailstudio::ltp::kHnIbHnpmOffset);
         TEST_OK(ib_hnpm, "the block's own ibHnpm");
         Result<HnPageMap> map = decode_hn_page_map(view, ib_hnpm.ok() ? ib_hnpm.value() : 0);
         TEST_OK(map, "the block's own HNPAGEMAP");
@@ -328,7 +328,7 @@ void check_multi_block_pc() {
     if (!hn.ok()) {
         return;
     }
-    std::optional<ost2pst::ltp::NodeFragmentHeapSource> source;
+    std::optional<openmailstudio::ltp::NodeFragmentHeapSource> source;
     source.emplace(fragments, kProfile);
     std::vector<PcRecord> records;
     BthStats stats;
@@ -345,8 +345,8 @@ void check_multi_block_pc() {
     for (size_t index = 0; index < records.size() && index < values.size(); ++index) {
         // The 21 values block 0 still holds keep the HIDs a single-block PC had; the rest name block 1.
         const uint32_t expected_hid =
-            index < 21 ? static_cast<uint32_t>((3 + index) << ost2pst::ltp::kHidIndexShift)
-                       : static_cast<uint32_t>(0x10000u | ((index - 20) << ost2pst::ltp::kHidIndexShift));
+            index < 21 ? static_cast<uint32_t>((3 + index) << openmailstudio::ltp::kHidIndexShift)
+                       : static_cast<uint32_t>(0x10000u | ((index - 20) << openmailstudio::ltp::kHidIndexShift));
         TEST_EQ(records[index].value_hnid, expected_hid, "the record names the value where it lives");
         Result<ByteView> value = source->heap(records[index].value_hnid);
         TEST_OK(value, "the reader resolves the value in its own block");
@@ -385,5 +385,5 @@ int main() {
     check_pc_value_subnode();
     check_multi_block_pc();
     check_writer_rejections();
-    return ost2pst::test::finish("writer_pc_test");
+    return openmailstudio::test::finish("writer_pc_test");
 }

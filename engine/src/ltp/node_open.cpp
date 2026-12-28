@@ -2,7 +2,7 @@
 // folder tree, the node dump, and the Messaging layer's inventory. Extracted from
 // src/ltp/ltp_read.cpp so a second layer can open a node without re-implementing how a block is
 // classified.
-#include "ost2pst/ltp/node_open.h"
+#include "openmailstudio/ltp/node_open.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -12,22 +12,22 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/block_reader.h"
-#include "ost2pst/ndb/profile.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/block_reader.h"
+#include "openmailstudio/ndb/profile.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -236,4 +236,4 @@ NodeOpen open_node(BlockSource& blocks, ndb::FileProfile profile, uint64_t nid, 
     return NodeOpen::kOk;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

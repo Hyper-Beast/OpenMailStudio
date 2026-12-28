@@ -12,7 +12,7 @@
 #include "recovery_filename.h"
 #include "viewer.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using namespace wizard_detail;
 using native_controls::caption;
 using native_controls::text;
@@ -41,7 +41,7 @@ bool Wizard::create(HINSTANCE instance, int show) {
     WNDCLASSEXW wc{sizeof(wc)};
     wc.lpfnWndProc = procedure;
     wc.hInstance = instance;
-    wc.lpszClassName = L"OST2PST.Wizard";
+    wc.lpszClassName = L"OpenMailStudio.Wizard";
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(1));
     wc.hIconSm = wc.hIcon;
@@ -306,4 +306,4 @@ LRESULT Wizard::message(UINT m, WPARAM wp, LPARAM lp) {
     }
     return DefWindowProcW(window_, m, wp, lp);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

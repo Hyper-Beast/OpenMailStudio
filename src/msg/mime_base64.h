@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // RFC 2045 section 6.8. Accept folded input, never guess missing padding.
 inline std::optional<std::vector<uint8_t>> mime_base64(std::string_view s) {
     std::vector<uint8_t> out;
@@ -45,4 +45,4 @@ inline std::optional<std::vector<uint8_t>> mime_base64(std::string_view s) {
         return {};
     return out;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

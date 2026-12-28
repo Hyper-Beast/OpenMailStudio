@@ -7,7 +7,7 @@
 #include <set>
 #include <stdexcept>
 
-namespace gui=ost2pst::gui;
+namespace gui=openmailstudio::gui;
 using Clock=std::chrono::steady_clock;
 int wmain(int argc,wchar_t** argv) {
     if(argc!=5) return 1;

@@ -9,7 +9,7 @@ from browse_worker_test import Worker
 
 
 def run(args):
-    with tempfile.TemporaryDirectory(prefix='ost2pst-preview-') as directory:
+    with tempfile.TemporaryDirectory(prefix='openmailstudio-preview-') as directory:
         source = Path(directory) / 'synthetic.ost'
         subprocess.run([args.fixture_builder, str(source), '--render'], check=True)
         digest = hashlib.sha256(source.read_bytes()).hexdigest()

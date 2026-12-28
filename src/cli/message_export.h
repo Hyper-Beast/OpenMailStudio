@@ -3,7 +3,7 @@
 
 #include "rebuild_pst.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Preparing never publishes. UI commits only while session/selection/request still match.
 class PreparedMessageExport {
   public:
@@ -23,4 +23,4 @@ class PreparedMessageExport {
     std::unique_ptr<Impl> impl_;
 };
 int run_message_export(int argc, wchar_t** argv);
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

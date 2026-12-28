@@ -1,12 +1,12 @@
 #include "browse_impl.h"
-#include "ost2pst/msg/pst_check.h"
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/msg/pst_check.h"
+#include "openmailstudio/util/win32_path.h"
 #include "eml_address_resolution.h"
 #include "item_name_map.h"
 #include "msg_contents_revision.h"
 #include "recovery_check.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 BrowseSession::BrowseSession(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 BrowseSession::~BrowseSession() = default;
 void BrowseSession::worker_memory_budget(uint64_t bytes) {
@@ -745,4 +745,4 @@ Result<MessageExportView> BrowseSession::export_view_impl(uint32_t nid, util::Va
         return stable.error();
     return exported;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

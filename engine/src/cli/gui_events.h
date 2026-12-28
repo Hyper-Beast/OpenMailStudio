@@ -1,9 +1,9 @@
 #pragma once
 #include <string>
 
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Presentation only: deliberately excluded from the durable conversion identity.
 class GuiEvents {
   public:
@@ -19,4 +19,4 @@ class GuiEvents {
     bool enabled_;
     void emit(const std::string& fields);
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

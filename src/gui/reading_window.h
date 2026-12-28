@@ -3,7 +3,7 @@
 #include "localization.h"
 #include "offline_preview.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // One immutable message identity per window. Retired windows stay owned by Viewer until
 // their pending render result/token has drained, independently of their destroyed HWND.
 class ReadingWindow {
@@ -48,4 +48,4 @@ class ReadingWindow {
     static LRESULT CALLBACK pane_proc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
     LRESULT message(UINT, WPARAM, LPARAM);
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

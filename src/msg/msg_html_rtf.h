@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Diagnostic encoder for the CP936 paragraph subset. Return no projection if
 // the format is unsupported or the encapsulated HTML cannot be recovered exactly.
 std::optional<std::vector<uint8_t>> msg_html_rtf936(std::string_view encoded,
@@ -25,4 +25,4 @@ struct MsgEditorBody {
 };
 std::optional<MsgEditorBody> msg_editor_html936(std::string_view ascii, uint32_t source_cpid);
 std::optional<std::vector<uint8_t>> msg_meeting_plain(std::span<const uint8_t> packed);
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

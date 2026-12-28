@@ -1,0 +1,95 @@
+# OpenMailStudio — 免費的 Windows OST 和 PST 檢視器
+
+[English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · **繁體中文** · [日本語](../../docs/i18n/README.ja-JP.md) · [한국어](../../docs/i18n/README.ko-KR.md) · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
+
+OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件檢視器與 OST 轉 PST 工具。無須安裝 Outlook、登入信箱或上傳檔案，即可離線開啟 OST、PST、MSG 和 EML。
+
+**[下載免安裝版 ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [所有版本](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [隱私權說明](../../store/windows/privacy.md) · [回報問題](https://github.com/Hyper-Beast/OpenMailStudio/issues)
+
+![預覽 HTML 郵件](../../docs/screenshots/02-message.png)
+
+## 快速入門
+
+完整解壓縮 ZIP，執行 **OpenMailStudio.exe**。介面需要 Microsoft Edge WebView2 Runtime。請保留備份並開啟封存檔的副本。所有螢幕擷取畫面皆使用英文介面和虛構資料。
+
+## 所有功能都免費嗎？
+
+是的。所有功能完全免費，未來也沒有收費計畫。沒有試用期限、付費解鎖或訂閱，無須註冊產品帳號。贊助完全自願。本機 MCP 服務也免費。
+
+## 沒有 Outlook 能預覽哪些內容？
+
+閱讀含表格和內嵌圖片的 HTML 回信，在獨立視窗開啟內嵌郵件，檢視連絡人、群組、約會和會議。放大圖片後，可用 Windows 本機 OCR 複製文字，辨識語言取決於已安裝的語言套件。
+
+## 如何同時搜尋多個 OST 和 PST？
+
+在**多信箱搜尋**中加入封存檔，搜尋寄件者、收件者和主旨，也可啟用內文搜尋。依資料夾、日期、已讀狀態或附件名稱篩選，儲存條件供日後使用。離線快取不完整時，請查看未能檢查的郵件數量。
+
+## 如何將郵件另存為 EML、MSG 或 PDF？
+
+在一封或多封郵件上按右鍵，可分別儲存或合併成一份 PDF。PDF 可內嵌可讀取的附件，分享前請先檢查。在資料夾上按右鍵可匯出 EML 或 MSG，並選擇是否包含子資料夾。
+
+[![郵件另存新檔](../../docs/screenshots/11-save-as.png)](../../docs/screenshots/11-save-as.png)
+
+## 如何批次擷取附件並移除重複檔案？
+
+在**附件中心**輸入 `*.pdf -draft`，排除檔名含 draft 的 PDF。依類型、寄件者或日期篩選，開啟原始郵件，依寄件者分類儲存，自訂檔名並略過內容相同的檔案。清單可匯出為 CSV。搜尋範圍僅含檔名和郵件中繼資料，單一附件上限為 150 MiB。
+
+[![附件中心](../../docs/screenshots/08-attachments.png)](../../docs/screenshots/08-attachments.png)
+
+## 如何免費將 OST 轉換為 PST？
+
+轉換整個信箱，或依資料夾、日期、寄件者和關鍵字選取郵件。寫入新 PST 後查看報告。若要繼續轉換，請保留工作檔，並維持原始來源、設定與目的地不變。轉換無法補回本機快取中缺少的郵件。
+
+## 能檢查、修復、分割和合併 PST 嗎？
+
+可執行唯讀檢查，或掃描損毀的 PST，將通過驗證的郵件另存到新 PST。可能只能復原部分內容。可依日期、資料夾或大小分割，也可合併多個封存檔並選擇略過重複郵件。寫入前能預覽計畫。
+
+## AI 助理能搜尋我的郵件嗎？
+
+在 MCP 中分別授權 Codex、Claude Desktop 或 DeepSeek Harness，即可查詢封存檔、匯出結果、檢視工作及撤銷授權。已授權的用戶端能讀取有權存取的封存檔，包括尚未開啟的檔案，也可能向服務商傳送資料。一般閱讀和轉換都在本機完成，無須 AI。
+
+## 使用第三方 AI 需要付費嗎？
+
+使用 OpenMailStudio 無須連接 AI。若自行連接第三方 AI 用戶端，服務商可能收取訂閱費或依 Token 用量計費。OpenMailStudio 不提供 AI 額度。
+
+## 功能畫面
+
+| 跨信箱搜尋郵件 | 跨信箱搜尋附件 |
+| --- | --- |
+| [![跨信箱搜尋郵件](../../docs/screenshots/12-multi-mail.png)](../../docs/screenshots/12-multi-mail.png) | [![跨信箱搜尋附件](../../docs/screenshots/13-multi-attachments.png)](../../docs/screenshots/13-multi-attachments.png) |
+
+| 批次匯出郵件 | 匯出資料夾 |
+| --- | --- |
+| [![批次匯出郵件](../../docs/screenshots/03-batch-export.png)](../../docs/screenshots/03-batch-export.png) | [![匯出資料夾](../../docs/screenshots/04-folder-export.png)](../../docs/screenshots/04-folder-export.png) |
+
+| 尋找 PDF 和圖片 | 批次儲存附件並略過重複項目 |
+| --- | --- |
+| [![尋找 PDF 和圖片](../../docs/screenshots/09-attachment-search.png)](../../docs/screenshots/09-attachment-search.png) | [![批次儲存附件並略過重複項目](../../docs/screenshots/10-attachment-save.png)](../../docs/screenshots/10-attachment-save.png) |
+
+| OST 轉 PST | PST 修復 |
+| --- | --- |
+| [![OST 轉 PST](../../docs/screenshots/05-conversion.png)](../../docs/screenshots/05-conversion.png) | [![PST 修復](../../docs/screenshots/06-pst-repair.png)](../../docs/screenshots/06-pst-repair.png) |
+
+| 首頁 | 搜尋條件 |
+| --- | --- |
+| [![首頁](../../docs/screenshots/01-home.png)](../../docs/screenshots/01-home.png) | [![搜尋條件](../../docs/screenshots/07-search.png)](../../docs/screenshots/07-search.png) |
+
+## 建置與測試
+
+安裝 Visual Studio 2022 或 2026 的 C++ 桌面開發工具、Windows SDK、CMake、Python 3.11+、Node.js 22.12+ 和 WebView2 Runtime。將 Microsoft.Web.WebView2 NuGet SDK 解壓縮到下列目錄，在存放庫根目錄使用 PowerShell 執行。
+
+```powershell
+$env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
+npm.cmd ci --prefix frontend
+.\scripts\dev.cmd cmake --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+npm.cmd --prefix frontend test
+.\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
+.\build\OpenMailStudio\Release\OpenMailStudio.exe
+```
+
+[使用指南](../../docs/usage.md) · [設定 MCP](../../docs/mcp-local.md) · [MCP 工具](../../docs/mcp-server.md) · [開發說明](../../DEVELOPMENT.md) · [轉換引擎](../../engine/README.md)
+
+## 授權條款
+
+本應用程式與整合引擎採用 GPL-3.0-only 授權，不提供擔保。 [GPL-3.0-only](../../LICENSE) · [第三方聲明](../../THIRD_PARTY_NOTICES.txt)

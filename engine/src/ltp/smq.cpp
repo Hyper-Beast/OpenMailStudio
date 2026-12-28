@@ -1,10 +1,10 @@
-#include "ost2pst/ltp/smq.h"
+#include "openmailstudio/ltp/smq.h"
 
 #include <utility>
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using ndb::FailureLog;
 using util::ByteView;
@@ -255,4 +255,4 @@ Result<SmqReport> read_smq(uint64_t head_offset, ByteView block, FailureLog &fai
     return report;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

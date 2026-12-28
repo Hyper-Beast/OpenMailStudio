@@ -2,10 +2,10 @@
 
 #include <algorithm>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/tc.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/tc.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using Values = std::vector<SubsetValue>;
 using util::ByteView;
@@ -312,4 +312,4 @@ util::Result<Values> msg_contents_revision(const ltp::LtpReadReport& index,
         return bad("candidate.contents_findings", tc.header_offset);
     return extra;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

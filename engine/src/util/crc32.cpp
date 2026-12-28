@@ -1,6 +1,6 @@
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/util/crc32.h"
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 namespace {
 // Each slice advances a byte's CRC by one additional zero byte (same PST polynomial).
 constexpr auto slices=[] {
@@ -39,4 +39,4 @@ uint32_t crc32_variant(ByteView data, CrcSeed seed, bool final_complement) {
     return final_complement ? ~crc : crc;
 }
 
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

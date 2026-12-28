@@ -4,7 +4,7 @@
 
 #include "../../src/gui/process_host.h"
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 namespace {
 void check(bool b, const char* why) {
     if (!b)

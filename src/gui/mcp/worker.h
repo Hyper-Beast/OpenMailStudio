@@ -3,7 +3,7 @@
 
 #include "../worker_startup.h"
 #include "common.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 inline thread_local Job* activeJob = nullptr;
 // Never inherit the outer MCP transport or UI handles.
 struct Child {
@@ -223,4 +223,4 @@ inline S hexBytes(const S& encoded) {
         bytes += char(nibble(encoded[i]) * 16 + nibble(encoded[i + 1]));
     return bytes;
 }
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

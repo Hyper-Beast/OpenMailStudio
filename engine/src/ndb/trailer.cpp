@@ -1,10 +1,10 @@
-#include "ost2pst/ndb/trailer.h"
+#include "openmailstudio/ndb/trailer.h"
 
 #include <string>
 
 #include "internal/take.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -136,4 +136,4 @@ const char *page_type_name(uint8_t ptype) {
     }
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

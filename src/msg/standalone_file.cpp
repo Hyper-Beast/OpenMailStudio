@@ -1,13 +1,13 @@
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/standalone_file.h"
 
 #include <algorithm>
 
-#include "ost2pst/util/sha256.h"
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/sha256.h"
+#include "openmailstudio/util/win32_path.h"
 
 #include "inline_images.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 util::Status read_eml(StandaloneFile&, std::shared_ptr<const uint8_t>, size_t, BrowseCancel);
 util::Status read_msg(StandaloneFile&, std::shared_ptr<const uint8_t>, size_t, BrowseCancel);
 namespace {
@@ -190,4 +190,4 @@ BrowseItem StandaloneFile::item(uint32_t day) const {
         calendar(r, day);
     return r;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -1,18 +1,18 @@
-#include "ost2pst/writer/heap.h"
+#include "openmailstudio/writer/heap.h"
 
 #include <array>
 #include <stdexcept>
 #include <string>
 #include <utility>
 
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/writer/layout.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/writer/layout.h"
 
 #include "internal/put.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ErrorKind;
 using util::make_error;
@@ -392,4 +392,4 @@ std::vector<std::vector<uint8_t>> HeapImage::build() const {
     return blocks;
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

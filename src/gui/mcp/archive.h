@@ -2,7 +2,7 @@
 #include "../archive_receipts.h"
 #include "../process_host.h"
 #include "export.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 struct Archive : Exporter {
     J worker(Job& j, const J& request, const J* preview = nullptr, const J* paths = nullptr) {
         Child child(L"--archive-worker");
@@ -271,4 +271,4 @@ struct Archive : Exporter {
         return result;
     }
 };
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

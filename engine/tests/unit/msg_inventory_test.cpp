@@ -14,25 +14,25 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/msg/inventory.h"
-#include "ost2pst/msg/node_class.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/msg/inventory.h"
+#include "openmailstudio/msg/node_class.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using ltp::BlockSource;
 using ltp::LtpFolder;
 using ltp::LtpReadReport;
@@ -313,7 +313,7 @@ InventoryReport run(const InventoryOptions &options = {}) {
     build_fixture(fixture);
     Result<InventoryReport> built = build_inventory(fixture.census, fixture.blocks, options);
     if (!built.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "build_inventory failed: " + util::format_error(built.error()));
         return {};
     }
@@ -328,7 +328,7 @@ InventoryReport run_with(const std::function<void(Fixture &)> &change, const Inv
     change(fixture);
     Result<InventoryReport> built = build_inventory(fixture.census, fixture.blocks, options);
     if (!built.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "build_inventory failed: " + util::format_error(built.error()));
         return {};
     }
@@ -1001,5 +1001,5 @@ int main() {
     test_attached_messages_are_walked_and_counted_apart();
     test_embedded_identity_and_method_contract();
     test_a_failure_under_an_attached_message_reaches_the_verdict();
-    return ost2pst::test::finish("msg_inventory_test");
+    return openmailstudio::test::finish("msg_inventory_test");
 }

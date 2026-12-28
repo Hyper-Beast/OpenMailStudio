@@ -14,7 +14,7 @@ out.mkdir()
 dest = out / "result.pst"
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 log = {"group": "wizard", "inputs": [sha(source)], "host": sha(exe),
-       "worker": sha(exe.with_name("ost2pst.exe")), "events": []}
+       "worker": sha(exe.with_name("openmailstudio-cli.exe")), "events": []}
 app = subprocess.Popen([exe])
 sampler = subprocess.Popen([sys.executable, Path(__file__).with_name("workspace_process_sample.py"),
                             str(app.pid), out / "samples.jsonl"])
@@ -45,7 +45,7 @@ def window():
         if pid.value == app.pid:
             buf = c.create_unicode_buffer(96)
             u.GetClassNameW(h, buf, len(buf))
-            if buf.value == "OST2PST.Wizard":
+            if buf.value == "OpenMailStudio.Wizard":
                 found.append(h)
         return True
     u.EnumWindows(visit, 0)
@@ -86,7 +86,7 @@ try:
     report = json.loads(Path(str(dest) + ".report.json").read_bytes())
     assert report["status"] == "complete" and report["exit_code"] == 0
     assert report["performance"]["resumed"] == recover
-    subprocess.run([exe.with_name("ost2pst.exe"), "--verify", dest], check=True, capture_output=True)
+    subprocess.run([exe.with_name("openmailstudio-cli.exe"), "--verify", dest], check=True, capture_output=True)
     assert sha(source) == log["inputs"][0]
     log.update(unchanged=True, output=sha(dest), reportStatus=report["status"])
 except Exception as e:

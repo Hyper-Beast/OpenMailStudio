@@ -2,9 +2,9 @@
 #include <algorithm>
 #include <map>
 
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // A display-only sink for the existing bounded RTF tokenizer. Never feed RTF, field
 // instructions, objects, or arbitrary RTF-derived markup to a browser or RichEdit.
 struct RtfType {
@@ -107,4 +107,4 @@ class RtfFontPreview : public RtfFontTable {
     bool hasSpan = false;
     RtfType last{};
 };
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include "html_text_style.h"
 
-namespace ost2pst::msg::body_detail {
+namespace openmailstudio::msg::body_detail {
 // HTML character references: WHATWG HTML, named character references and numeric references.
 // Unknown named references remain visible and make extraction explicitly incomplete.
 std::string entities(std::string_view in, BodyText& body, bool attribute = false) {
@@ -573,4 +573,4 @@ Result<BodyText> html_text(std::string_view input, BodyCancel cancel, bool searc
         return bad("body.canceled");
     return std::move(out.body);
 }
-} // namespace ost2pst::msg::body_detail
+} // namespace openmailstudio::msg::body_detail

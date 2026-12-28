@@ -5,7 +5,7 @@
 
 #include "browse_protocol.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // The WebView profile is disposable. Accept only known columns and integer CSS widths.
 inline bool column_layout(const Json& input, Json& widths) try {
     auto view = input.string_at("view");
@@ -71,4 +71,4 @@ inline bool column_layout(const Json& input, Json& widths) try {
 } catch (const std::exception&) {
     return false;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

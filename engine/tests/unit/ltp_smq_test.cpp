@@ -7,31 +7,31 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/smq.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/smq.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::decode_sud;
-using ost2pst::ltp::kQueueMaxItems;
-using ost2pst::ltp::kSudSize;
-using ost2pst::ltp::read_smq;
-using ost2pst::ltp::SmqReport;
-using ost2pst::ltp::sud_data_fields;
-using ost2pst::ltp::sud_flags_text;
-using ost2pst::ltp::sud_type_name;
-using ost2pst::ltp::Sud;
-using ost2pst::ltp::walk_queue;
-using ost2pst::ndb::FailureLog;
-using ost2pst::test::finish;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
+using openmailstudio::ltp::decode_sud;
+using openmailstudio::ltp::kQueueMaxItems;
+using openmailstudio::ltp::kSudSize;
+using openmailstudio::ltp::read_smq;
+using openmailstudio::ltp::SmqReport;
+using openmailstudio::ltp::sud_data_fields;
+using openmailstudio::ltp::sud_flags_text;
+using openmailstudio::ltp::sud_type_name;
+using openmailstudio::ltp::Sud;
+using openmailstudio::ltp::walk_queue;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::test::finish;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
 
 void put16(std::vector<uint8_t> &out, uint16_t value) {
     out.push_back(static_cast<uint8_t>(value & 0xFF));
@@ -147,7 +147,7 @@ void test_queue() {
     {
         // [MS-PST] 2.4.8.3: nidParent is the byte offset of the head, so the first item is already gone.
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         uint64_t seen = 0;
         Status status = walk_queue(kSudSize, kSudSize, ByteView(block.data(), block.size(), 0x5000),
                                    [&](ByteView item, uint64_t position) {
@@ -172,7 +172,7 @@ void test_queue() {
         ragged.push_back(0xBB);
         ragged.push_back(0xCC);
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         Status status = walk_queue(0, kSudSize, ByteView(ragged.data(), ragged.size(), 0x6000),
                                    [&](ByteView, uint64_t) { return true; }, stats, failures);
         TEST_OK(status, "a ragged queue is walked up to the whole items");
@@ -182,7 +182,7 @@ void test_queue() {
     }
     {
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         Status status = walk_queue(100, kSudSize, ByteView(block.data(), block.size(), 0x7000),
                                    [&](ByteView, uint64_t) { return true; }, stats, failures);
         TEST_OK(status, "a queue whose head is past the end");
@@ -194,7 +194,7 @@ void test_queue() {
     {
         // [MS-PST] 2.4.8.3: when the last item is dequeued nidParent and cbData both go to zero.
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         Status status = walk_queue(block.size(), kSudSize, ByteView(block.data(), block.size(), 0),
                                    [&](ByteView, uint64_t) { return true; }, stats, failures);
         TEST_OK(status, "an emptied queue");
@@ -203,7 +203,7 @@ void test_queue() {
     }
     {
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         Status status = walk_queue(0, kSudSize, ByteView(block.data(), block.size(), 0),
                                    [&](ByteView, uint64_t) { return false; }, stats, failures);
         TEST_OK(status, "a callback that stops the walk");
@@ -212,7 +212,7 @@ void test_queue() {
     }
     {
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         TEST_ERROR(walk_queue(0, 0, ByteView(block.data(), block.size(), 0),
                               [&](ByteView, uint64_t) { return true; }, stats, failures),
                    ErrorKind::kBadField, "queue.itemSize", "a queue with zero-byte items");
@@ -220,7 +220,7 @@ void test_queue() {
     {
         // An OST whose SMQ node has no data block at all is an empty queue, not a broken one.
         FailureLog failures(5);
-        ost2pst::ltp::QueueStats stats;
+        openmailstudio::ltp::QueueStats stats;
         const std::vector<uint8_t> empty;
         Status status = walk_queue(0, kSudSize, ByteView(empty.data(), empty.size(), 0),
                                    [&](ByteView, uint64_t) { return true; }, stats, failures);

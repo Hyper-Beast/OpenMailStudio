@@ -1,8 +1,8 @@
 #pragma once
-#include "ost2pst/archive.h"
-#include "ost2pst/msg/outcome.h"
+#include "openmailstudio/archive.h"
+#include "openmailstudio/msg/outcome.h"
 
-namespace ost2pst::archive {
+namespace openmailstudio::archive {
 struct Origin {
     size_t source;
     uint32_t nid, parent;
@@ -25,4 +25,4 @@ struct Projection {
         const std::function<util::Status(const ltp::LtpReadReport&, ltp::BlockSource&)>& fn) const;
     util::Status report(util::RandomAccessFile&, const msg::OutcomeLedger&) const;
 };
-} // namespace ost2pst::archive
+} // namespace openmailstudio::archive

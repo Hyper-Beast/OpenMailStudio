@@ -1,6 +1,6 @@
 #include "viewer.h"
 #include "native_control_text.h"
-#include "ost2pst/util/mailbox_limits.h"
+#include "openmailstudio/util/mailbox_limits.h"
 
 // clang-format off
 #include <commctrl.h>
@@ -11,7 +11,7 @@
 
 #include "process_host.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using native_controls::caption;
 std::wstring Viewer::date_text(uint64_t value) {
     if (!value)
@@ -397,4 +397,4 @@ void Viewer::show_formatted() {
         return;
     formatted_->show(generation_, snapshot_, selected_nid_);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

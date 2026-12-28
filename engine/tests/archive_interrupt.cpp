@@ -4,9 +4,9 @@
 #include <iterator>
 #include <windows.h>
 
-#include "ost2pst/archive.h"
+#include "openmailstudio/archive.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 int wmain(int argc, wchar_t** argv) {
     if (argc != 4 && argc != 5)
         return 2;

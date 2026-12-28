@@ -1,10 +1,10 @@
-#include "ost2pst/writer/nid.h"
+#include "openmailstudio/writer/nid.h"
 
 #include <algorithm>
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ErrorKind;
 using util::make_error;
@@ -42,4 +42,4 @@ Result<uint32_t> LocalNids::take_at(uint32_t index, uint32_t nid_type) {
     return static_cast<uint32_t>(ltp::make_nid(index, nid_type));
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

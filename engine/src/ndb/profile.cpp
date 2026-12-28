@@ -1,11 +1,11 @@
-#include "ost2pst/ndb/profile.h"
+#include "openmailstudio/ndb/profile.h"
 
 #include <vector>
 
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/crc32.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -61,4 +61,4 @@ Result<FileProfile> detect_profile(const util::FileReader &file, uint64_t bbt_ro
                       "no page layout makes the root BBT page dwCRC match");
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

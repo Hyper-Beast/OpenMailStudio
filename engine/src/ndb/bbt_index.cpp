@@ -1,8 +1,8 @@
-#include "ost2pst/ndb/bbt_index.h"
+#include "openmailstudio/ndb/bbt_index.h"
 
 #include <algorithm>
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 BbtIndex::BbtIndex(const std::unordered_map<uint64_t, BbtEntry>& walked, bool permuted)
     : permuted_(permuted) {
@@ -63,4 +63,4 @@ uint64_t BbtIndex::max_bid() const {
     return sorted_.empty() ? 0 : sorted_.back().bid;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

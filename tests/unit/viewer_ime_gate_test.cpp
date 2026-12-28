@@ -1,7 +1,7 @@
 #include "../../src/gui/search_input.h"
 #include "test_support.h"
 int main() {
-    ost2pst::gui::SearchInputGate gate;
+    openmailstudio::gui::SearchInputGate gate;
     gate.start();
     TEST_CHECK(!gate.enter(false));
     gate.end(true); // keydown preceded IME completion
@@ -17,5 +17,5 @@ int main() {
     gate.start();
     gate.end(false); // candidate accepted with mouse
     TEST_CHECK(gate.enter(false));
-    return ost2pst::test::finish("viewer_ime_gate_test");
+    return openmailstudio::test::finish("viewer_ime_gate_test");
 }

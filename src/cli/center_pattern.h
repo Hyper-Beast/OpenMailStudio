@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // All input comes from the UTF-8 validated source and JSON readers. Use one
 // whole scalar as the transition key, including for supplementary characters.
 class CenterPattern {
@@ -178,4 +178,4 @@ class CenterPattern {
         });
     }
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

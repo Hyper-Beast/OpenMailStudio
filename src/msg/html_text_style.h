@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace ost2pst::msg::html_style {
+namespace openmailstudio::msg::html_style {
 using sv=std::string_view;
 inline sv trim(sv s) {
     constexpr auto ws=" \t\n\r\f";

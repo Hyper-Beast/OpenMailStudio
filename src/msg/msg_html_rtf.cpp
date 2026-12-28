@@ -10,7 +10,7 @@
 
 #include "rtf_html.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using S = std::string_view;
 constexpr S on = "\\htmlrtf ", off = "\\htmlrtf0 ", nl = "\r\n";
@@ -617,4 +617,4 @@ std::optional<MsgHtmlBodies> msg_encapsulate_html(std::span<const uint8_t> html,
     result.rtf = std::move(*packed);
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -10,7 +10,7 @@
 #include "browse_protocol.h"
 #include "viewer_resources.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 inline constexpr UINT kBrowseChanged = WM_APP + 21;
 struct BrowseSnapshot {
     bool running = false;
@@ -31,7 +31,6 @@ class BrowseHost {
     bool close_render(uint64_t generation, const std::string& snapshot, uint64_t token);
     // Recycle only a quiescent worker; otherwise the caller stops the whole job.
     uint64_t unload_if_idle(uint64_t generation, const std::string& snapshot);
-    uint64_t configure(unsigned threads, uint64_t worker_bytes);
     void stop();
     BrowseSnapshot snapshot();
     void memory_limit(uint64_t bytes);
@@ -56,7 +55,6 @@ class BrowseHost {
     std::atomic<bool> notified_{false};
     void notify();
     uint64_t enqueue_locked(browse::Request request);
-    void memory_limit_locked(uint64_t bytes);
     void run(std::wstring worker);
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

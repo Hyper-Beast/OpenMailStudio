@@ -6,7 +6,7 @@
 
 #include "eml_html_charset.h"
 
-namespace ost2pst::msg::eml_html {
+namespace openmailstudio::msg::eml_html {
 inline int hex_digit(char c) {
     return c >= '0' && c <= '9'   ? c - '0'
            : c >= 'a' && c <= 'f' ? c - 'a' + 10
@@ -216,4 +216,4 @@ inline util::Result<std::string> cid_links(std::string_view input,
             return std::string(value);
         }, false); // The body builder already selected and validated the MIME charset.
 }
-} // namespace ost2pst::msg::eml_html
+} // namespace openmailstudio::msg::eml_html

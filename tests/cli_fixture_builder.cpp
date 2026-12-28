@@ -4,10 +4,10 @@
 #include <filesystem>
 #include <fstream>
 
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/writer/content.h"
 #include "unit/ost_fixture.h"
 #include <fstream>
 
@@ -96,7 +96,7 @@ int wmain(int argc, wchar_t** argv) {
                                            : 1;
     if (count < 1 || count > (dense ? 300000 : scale ? 12800 : 2000))
         return 1;
-    namespace writer = ost2pst::writer;
+    namespace writer = openmailstudio::writer;
     writer::StoreRequest request;
     request.named_properties.push_back({u"M7SyntheticProperty"});
     writer::ContentFolder folder;
@@ -163,7 +163,7 @@ int wmain(int argc, wchar_t** argv) {
                                               dense, dense_archive, with_fai);
         if (result.ok())
             return 0;
-        std::fprintf(stderr, "%s\n", ost2pst::util::format_error(result.error()).c_str());
+        std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(result.error()).c_str());
         return 1;
     }
     const auto digits = [](int value, size_t width) {
@@ -579,8 +579,8 @@ int wmain(int argc, wchar_t** argv) {
             f.parent_nid = parent;
             f.messages = std::move(mail);
             request.folders.push_back(std::move(f));
-            return uint32_t(ost2pst::ltp::make_nid(1027 + request.folders.size(),
-                                                   ost2pst::ltp::kNidTypeNormalFolder));
+            return uint32_t(openmailstudio::ltp::make_nid(1027 + request.folders.size(),
+                                                   openmailstudio::ltp::kNidTypeNormalFolder));
         };
         auto a = add(u"Team A", writer::kNidIpmsubtree);
         auto b = add(u"Team B", writer::kNidIpmsubtree);
@@ -641,8 +641,8 @@ int wmain(int argc, wchar_t** argv) {
                 if (depth == 0 || depth == 5 || depth == 10)
                     level.messages.push_back(std::move(samples[depth / 5]));
                 request.folders.push_back(std::move(level));
-                parent = uint32_t(ost2pst::ltp::make_nid(1027 + request.folders.size(),
-                                                         ost2pst::ltp::kNidTypeNormalFolder));
+                parent = uint32_t(openmailstudio::ltp::make_nid(1027 + request.folders.size(),
+                                                         openmailstudio::ltp::kNidTypeNormalFolder));
             }
         }
         writer::ContentFolder empty;
@@ -652,12 +652,12 @@ int wmain(int argc, wchar_t** argv) {
     }
     auto built = writer::build_store(request);
     if (!built.ok()) {
-        std::fprintf(stderr, "%s\n", ost2pst::util::format_error(built.error()).c_str());
+        std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(built.error()).c_str());
         return 1;
     }
     auto image = built.take().image;
     if (archive && std::filesystem::path(argv[1]).extension() == L".ost") {
-        using namespace ost2pst;
+        using namespace openmailstudio;
         auto scratch = util::FileWriter::create_temporary(std::wstring(argv[1]) + L".fixture");
         if (!scratch.ok())
             return 1;
@@ -712,7 +712,7 @@ int wmain(int argc, wchar_t** argv) {
             if (changed != 2)
                 return 1;
             ++restored;
-            const auto crc = ost2pst::util::crc32(ost2pst::util::ByteView(data, block.cb));
+            const auto crc = openmailstudio::util::crc32(openmailstudio::util::ByteView(data, block.cb));
             auto* checksum = data + ((block.cb + 16 + 63) / 64) * 64 - 12;
             for (unsigned i = 0; i < 4; ++i)
                 checksum[i] = static_cast<uint8_t>(crc >> (8 * i));
@@ -729,16 +729,16 @@ int wmain(int argc, wchar_t** argv) {
     if (corrupt) {
         uint64_t bid = 0;
         {
-            auto file = ost2pst::util::FileReader::open(argv[1]);
+            auto file = openmailstudio::util::FileReader::open(argv[1]);
             if (!file.ok())
                 return 1;
-            ost2pst::ltp::LtpReadOptions options;
+            openmailstudio::ltp::LtpReadOptions options;
             options.scan_blocks = false;
             options.build_folders = false;
-            auto read = ost2pst::ltp::read_ltp(file.value(), options);
+            auto read = openmailstudio::ltp::read_ltp(file.value(), options);
             if (!read.ok())
                 return 1;
-            auto manifest = ost2pst::msg::build_mailbox_manifest(read.value());
+            auto manifest = openmailstudio::msg::build_mailbox_manifest(read.value());
             if (!manifest.ok() || manifest.value().items.empty())
                 return 1;
             auto node = read.value().nodes.node(manifest.value().items.front().source_nid);

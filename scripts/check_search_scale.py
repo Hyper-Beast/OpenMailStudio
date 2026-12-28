@@ -16,7 +16,7 @@ def check(count, build):
     with tempfile.TemporaryDirectory(prefix="mail-scale-", dir=build) as folder:
         path = Path(folder) / "synthetic.pst"
         subprocess.run([build / "tests/Release/browse_fixture_builder.exe", path, "--scale", str(count)], check=True)
-        w = Worker(str(build / "Release/ost2pst.exe"), receive_timeout=120)
+        w = Worker(str(build / "Release/openmailstudio-cli.exe"), receive_timeout=120)
         try:
             w.call("hello")
             start = time.perf_counter()

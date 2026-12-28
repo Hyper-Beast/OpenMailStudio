@@ -1,6 +1,9 @@
 OpenMailStudio öffnet lokale Mailarchive unter Windows in einer aus Outlook vertrauten Ansicht: links die Ordner, in der Mitte die Nachrichtenliste und rechts die ausgewählte Nachricht. Durchsuchen Sie OST- und PST-Postfächer oder öffnen Sie einzelne MSG- und EML-Dateien. Dafür müssen Sie weder Outlook installieren noch sich bei einem E-Mail-Konto anmelden oder Dateien hochladen.
 
-In einem einzelnen Postfach sind die Dateinamensuche und die vollständige Liste im Anlagencenter kostenlos.
+Alle Funktionen sind kostenlos, auch die Suche in mehreren OST- und PST-Dateien, Sammelexporte und lokale MCP-Tools. Spenden sind freiwillig.
+
+Kostet ein externer KI-Dienst extra?
+KI ist optional. Externe Anbieter können ein Abo oder den Tokenverbrauch berechnen.
 
 Kombinieren Sie mehrere Dateitypen, eigene Erweiterungsgruppen, Absender, Betreff, Ordner und Datum. Die Suche unterstützt Platzhalter, mehrere Suchwörter und Ausschlüsse. Öffnen Sie unterstützte Anhänge in ihrer Windows-App oder rufen Sie die ursprüngliche Nachricht auf. Speichern Sie eine Auswahl mit eigenen Namen und Ordnern, überspringen Sie inhaltsgleiche Kopien oder exportieren Sie eine CSV-Liste. Bilder im Nachrichtentext werden ausgeblendet.
 
@@ -13,5 +16,5 @@ Im MCP-Bereich richten Sie lokale E-Mail-Suche und Export für Codex, Claude Des
 • Speichern Sie per Rechtsklick eine oder mehrere Nachrichten aus einer OST oder PST jeweils als MSG oder EML. Beim PDF-Export haben Sie die Wahl: eine PDF-Datei pro Nachricht oder eine gemeinsame PDF-Datei für die Auswahl.
 • Exportieren Sie die Nachrichten eines Ordners per Rechtsklick als EML oder MSG. Standardmäßig wird nur der gewählte Ordner exportiert. Unterordner können Sie bei Bedarf einbeziehen.
 • Sehen Sie im Postfach gespeicherte Kontakte, Kontaktgruppen, Termine und Besprechungsdetails ein.
-• Sortieren Sie Nachrichten nach Datum, Größe oder Wichtigkeit und passen Sie die Breite des Lesebereichs an. Für große Postfächer lassen sich Speicher- und CPU-Nutzung des Leseprozesses anpassen. Die Oberfläche ist in 10 Sprachen verfügbar.
+• Sortieren Sie nach Datum, Größe oder Wichtigkeit und passen Sie die Breite des Lesebereichs an. Speicher und CPU werden automatisch verwaltet. Die Oberfläche unterstützt 10 Sprachen.
 • Wählen Sie den Speicherort für die neue PST-Datei. Verfolgen Sie den Fortschritt, stoppen Sie die Konvertierung bei Bedarf und setzen Sie sie später fort. Ein Abschlussbericht zeigt das Ergebnis; vorhandene Zieldateien werden nicht überschrieben.

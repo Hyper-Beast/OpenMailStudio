@@ -6,7 +6,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 // [MS-OXTNEF] 2.1.3.2/2.1.3.4, 2.2.3.1–2: a body-only TNEF alternative.
 // Only the already validated original compressed RTF is encapsulated. There are
 // no recipients, attachments, named properties, rules or source identity changes.
@@ -192,7 +192,7 @@ Part Build::body(const SubsetMessage& m) {
             }
             return out + ']';
         };
-        p.text = "{\"format\":\"ost2pst.source-record.v1\",\"message_class\":\"IPM.Network\","
+        p.text = "{\"format\":\"openmailstudio.source-record.v1\",\"message_class\":\"IPM.Network\","
                  "\"recipient_table_present\":" +
                  std::string(m.recipient_table ? "true" : "false") +
                  ",\"properties\":" + properties(m.values) +
@@ -347,4 +347,4 @@ Part Build::body(const SubsetMessage& m) {
     result.children = std::move(alternatives);
     return result;
 }
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail

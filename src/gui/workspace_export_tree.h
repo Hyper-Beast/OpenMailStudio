@@ -1,11 +1,11 @@
 #pragma once
 #include <memory>
 
-#include "ost2pst/util/output_directory.h"
+#include "openmailstudio/util/output_directory.h"
 
 #include "workspace_attachment.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 class FolderExportTree {
     util::OutputDirectory root;
     std::vector<std::pair<std::filesystem::path, std::shared_ptr<void>>> branch;
@@ -113,4 +113,4 @@ class FolderExportTree {
                branch.back().first.lexically_relative(root.path());
     }
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

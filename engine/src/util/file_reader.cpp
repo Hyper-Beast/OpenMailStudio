@@ -1,4 +1,4 @@
-#include "ost2pst/util/file_reader.h"
+#include "openmailstudio/util/file_reader.h"
 
 #include <cstdio>
 #include <utility>
@@ -12,7 +12,7 @@
 #include <windows.h>
 #endif
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 
 namespace {
 
@@ -224,4 +224,4 @@ Status FileReader::read_at(uint64_t offset, uint8_t* destination, size_t count) 
     return Status();
 }
 
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

@@ -121,7 +121,7 @@ def attachment_recovery(args, work, layout, pristine):
                 part, = message.iter_attachments()
                 recovered.append(part.get_payload(decode=True))
             assert sorted(recovered) == ([b''] if mode == 'empty-data' else []) + [b'Z' * 12000] * 2
-            assert not list(work.glob('.ost2pst-export-*'))
+            assert not list(work.glob('.openmailstudio-export-*'))
         finally:
             worker.close()
         assert damaged.read_bytes() == data

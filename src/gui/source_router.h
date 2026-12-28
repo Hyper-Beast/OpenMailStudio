@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-namespace ost2pst::gui::browse {
+namespace openmailstudio::gui::browse {
 struct SourceRef {
     uint64_t id = 0, generation = 0, worker_generation = 0;
     std::string snapshot;
@@ -78,4 +78,4 @@ class SourceRouter {
             std::erase_if(sources_.at(ref.id).jobs, [&](auto& j) { return j.second.first == id; });
     }
 };
-} // namespace ost2pst::gui::browse
+} // namespace openmailstudio::gui::browse

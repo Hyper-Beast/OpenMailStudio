@@ -4,7 +4,7 @@
 #include "preview_profile.h"
 #include "worker_startup.h"
 #include "workspace_ocr_bitmap.h"
-#include "ost2pst/msg/viewer_limits.h"
+#include "openmailstudio/msg/viewer_limits.h"
 #include <shlobj.h>
 #include <winrt/Windows.ApplicationModel.h>
 #include <winrt/Windows.Management.Deployment.h>
@@ -13,7 +13,7 @@
 #include <mutex>
 #include <numbers>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 namespace {
 namespace vision = winrt::SnippingTool::Vision;
 using Path = std::filesystem::path;
@@ -327,4 +327,4 @@ int runVisionWorker() noexcept try {
 } catch (...) {
     return 1;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

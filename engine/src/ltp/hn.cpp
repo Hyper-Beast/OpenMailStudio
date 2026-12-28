@@ -1,10 +1,10 @@
-#include "ost2pst/ltp/hn.h"
+#include "openmailstudio/ltp/hn.h"
 
 #include <string>
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -323,4 +323,4 @@ Result<ByteView> hn_heap_item(const HnPageMap &map, ByteView block, uint32_t hid
     return hn_allocation(map, block, hid_index(hid, profile));
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

@@ -1,16 +1,16 @@
-#include "ost2pst/ndb/probe.h"
+#include "openmailstudio/ndb/probe.h"
 
 #include <algorithm>
 #include <cstdio>
 #include <string>
 #include <utility>
 
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -515,4 +515,4 @@ Result<ProbeReport> probe_file(const util::FileReader& file, const ProbeOptions&
     return report;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

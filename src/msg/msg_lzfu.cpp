@@ -3,11 +3,11 @@
 #include <memory>
 #include <string>
 
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/util/crc32.h"
 
 #include "msg_html_rtf.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 // [MS-OXRTFCP] 2.1.2.1, 2.2.1.2. Token offsets are 12 bits, lengths 2..17.
 constexpr std::string_view seed =
@@ -153,4 +153,4 @@ std::optional<std::vector<uint8_t>> msg_lzfu_compress(std::string_view raw) {
     u32(12, util::crc32({out.data() + 16, out.size() - 16}));
     return out;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -1,11 +1,11 @@
-#include "ost2pst/util/inflate.h"
+#include "openmailstudio/util/inflate.h"
 
 #include <algorithm>
 #include <array>
 #include <cstring>
 #include <string>
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 
 namespace {
 
@@ -579,4 +579,4 @@ Result<ZlibStream> inflate_zlib(ByteView block, size_t max_output) {
     return result;
 }
 
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

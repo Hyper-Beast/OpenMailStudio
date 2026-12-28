@@ -1,7 +1,7 @@
 #include "../../src/msg/recovery_check.h"
 #include "test_support.h"
 
-using namespace ost2pst::msg;
+using namespace openmailstudio::msg;
 
 int main() {
     SubsetMessage item;
@@ -49,5 +49,5 @@ int main() {
     cell.bytes.push_back(0);
     a.row_values.push_back(cell);
     TEST_CHECK(!attachment_projection(false, a.row_values, 0x3704).from_row);
-    return ost2pst::test::finish("attachment_test");
+    return openmailstudio::test::finish("attachment_test");
 }

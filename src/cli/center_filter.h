@@ -6,12 +6,12 @@
 #endif
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "../gui/browse_protocol.h"
 #include "center_pattern.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 struct CenterFilter {
     using Groups = std::map<std::string, std::set<std::string>>;
     Groups custom;
@@ -156,4 +156,4 @@ struct CenterFilter {
         return match;
     }
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

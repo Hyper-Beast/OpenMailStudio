@@ -9,58 +9,58 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/status.h"
 
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::decode_name_id_record;
-using ost2pst::ltp::enumerate_name_id_strings;
-using ost2pst::ltp::kNameIdRecordSize;
-using ost2pst::ltp::kNpidBase;
-using ost2pst::ltp::kPropNameidBucketBase;
-using ost2pst::ltp::kPropNameidBucketCount;
-using ost2pst::ltp::kPropNameidStreamEntry;
-using ost2pst::ltp::kPropNameidStreamGuid;
-using ost2pst::ltp::kPropNameidStreamString;
-using ost2pst::ltp::name_id_bucket;
-using ost2pst::ltp::name_id_crc;
-using ost2pst::ltp::name_id_guid;
-using ost2pst::ltp::name_id_guid_kind;
-using ost2pst::ltp::name_id_guid_kind_name;
-using ost2pst::ltp::name_id_guid_name;
-using ost2pst::ltp::name_id_guid_text;
-using ost2pst::ltp::name_id_lookup;
-using ost2pst::ltp::name_id_lookup_name_guid;
-using ost2pst::ltp::name_id_lookup_npid;
-using ost2pst::ltp::name_id_npid;
-using ost2pst::ltp::name_id_string_at;
-using ost2pst::ltp::name_id_utf8;
-using ost2pst::ltp::NamedProperty;
-using ost2pst::ltp::NameIdGuidKind;
-using ost2pst::ltp::NameIdMap;
-using ost2pst::ltp::NameIdRecord;
-using ost2pst::ltp::NameIdStats;
-using ost2pst::ltp::PcRecord;
-using ost2pst::ltp::read_name_id_map;
-using ost2pst::ltp::StringName;
-using ost2pst::ltp::ValueSource;
-using ost2pst::ltp::walk_name_id_records;
-using ost2pst::ndb::FailureLog;
-using ost2pst::test::finish;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
+using openmailstudio::ltp::decode_name_id_record;
+using openmailstudio::ltp::enumerate_name_id_strings;
+using openmailstudio::ltp::kNameIdRecordSize;
+using openmailstudio::ltp::kNpidBase;
+using openmailstudio::ltp::kPropNameidBucketBase;
+using openmailstudio::ltp::kPropNameidBucketCount;
+using openmailstudio::ltp::kPropNameidStreamEntry;
+using openmailstudio::ltp::kPropNameidStreamGuid;
+using openmailstudio::ltp::kPropNameidStreamString;
+using openmailstudio::ltp::name_id_bucket;
+using openmailstudio::ltp::name_id_crc;
+using openmailstudio::ltp::name_id_guid;
+using openmailstudio::ltp::name_id_guid_kind;
+using openmailstudio::ltp::name_id_guid_kind_name;
+using openmailstudio::ltp::name_id_guid_name;
+using openmailstudio::ltp::name_id_guid_text;
+using openmailstudio::ltp::name_id_lookup;
+using openmailstudio::ltp::name_id_lookup_name_guid;
+using openmailstudio::ltp::name_id_lookup_npid;
+using openmailstudio::ltp::name_id_npid;
+using openmailstudio::ltp::name_id_string_at;
+using openmailstudio::ltp::name_id_utf8;
+using openmailstudio::ltp::NamedProperty;
+using openmailstudio::ltp::NameIdGuidKind;
+using openmailstudio::ltp::NameIdMap;
+using openmailstudio::ltp::NameIdRecord;
+using openmailstudio::ltp::NameIdStats;
+using openmailstudio::ltp::PcRecord;
+using openmailstudio::ltp::read_name_id_map;
+using openmailstudio::ltp::StringName;
+using openmailstudio::ltp::ValueSource;
+using openmailstudio::ltp::walk_name_id_records;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::test::finish;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
 
 void put16(std::vector<uint8_t>& out, uint16_t value) {
     out.push_back(static_cast<uint8_t>(value & 0xFF));
@@ -369,7 +369,7 @@ void test_map() {
     {
         NameIdStats limited_stats;
         FailureLog limited_failures;
-        ost2pst::util::ByteBudget budget(1);
+        openmailstudio::util::ByteBudget budget(1);
         TEST_ERROR(read_name_id_map(fixture.properties, fixture.values, limited_stats,
                                     limited_failures, &budget),
                    ErrorKind::kUnsupported, "NameID.workspace",
@@ -395,7 +395,7 @@ void test_map() {
                                                stream_property(kPropNameidBucketBase, 0x100)};
         NameIdStats enough_stats;
         FailureLog enough_failures;
-        ost2pst::util::ByteBudget enough(1024 * 1024);
+        openmailstudio::util::ByteBudget enough(1024 * 1024);
         auto carried = read_name_id_map(properties, shared, enough_stats, enough_failures, &enough);
         TEST_OK(carried, "shared name with sufficient construction budget");
         if (carried.ok()) {
@@ -404,7 +404,7 @@ void test_map() {
         }
         NameIdStats small_stats;
         FailureLog small_failures;
-        ost2pst::util::ByteBudget small(12000);
+        openmailstudio::util::ByteBudget small(12000);
         TEST_ERROR(read_name_id_map(properties, shared, small_stats, small_failures, &small),
                    ErrorKind::kUnsupported, "NameID.workspace",
                    "refuse repeated name copies even though stream bytes fit");

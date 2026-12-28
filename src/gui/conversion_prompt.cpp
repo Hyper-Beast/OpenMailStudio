@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <commctrl.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 namespace {
 // Keep confirmation in the native owner. The same dialog is available even without WebView2.
 struct Prompt {
@@ -253,4 +253,4 @@ bool confirm_stop_conversion(HWND owner, const Strings& s) {
                   s.locale()}
         .show(owner);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

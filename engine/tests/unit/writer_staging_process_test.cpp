@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <string>
 
-#include "ost2pst/writer/staging_journal.h"
+#include "openmailstudio/writer/staging_journal.h"
 
 #include "test_support.h"
 #include "windows_process.h"
@@ -13,8 +13,8 @@
 #endif
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
 #ifdef _WIN32
 Sha256Digest key(uint8_t value) {
     Sha256Digest digest{};
@@ -118,11 +118,11 @@ int child(const std::filesystem::path& directory, int phase) {
 }
 
 DWORD launch(const std::filesystem::path& directory, int phase) {
-    return ost2pst::test::run_self({L"--crash", directory.wstring(), std::to_wstring(phase)});
+    return openmailstudio::test::run_self({L"--crash", directory.wstring(), std::to_wstring(phase)});
 }
 
 void check_process_crashes() {
-    const auto stem = "ost2pst_crash_" +
+    const auto stem = "openmailstudio_crash_" +
                       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
     for (int phase = 0; phase < 13; ++phase) {
         const auto directory =
@@ -178,5 +178,5 @@ int wmain(int argc, wchar_t** argv) {
 #else
 int main() {
 #endif
-    return ost2pst::test::finish("writer_staging_process_test");
+    return openmailstudio::test::finish("writer_staging_process_test");
 }

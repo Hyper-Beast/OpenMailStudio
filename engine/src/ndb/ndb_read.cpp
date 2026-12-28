@@ -1,4 +1,4 @@
-#include "ost2pst/ndb/ndb_read.h"
+#include "openmailstudio/ndb/ndb_read.h"
 
 #include <cstdio>
 #include <map>
@@ -6,12 +6,12 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/profile.h"
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/profile.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/crc32.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -201,4 +201,4 @@ Result<NdbReadReport> read_ndb(const util::FileReader &file, const NdbReadOption
     return report;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

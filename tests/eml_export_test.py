@@ -131,10 +131,10 @@ def parse(path, source_kind='smtp'):
         for header in part.values():
             assert not getattr(header, 'defects', []), (header, header.defects)
     if source_kind=='record':
-        assert m['X-OST2PST-Source-Record']=='IPM.Network'
-        assert m['X-OST2PST-Date-Source']=='record-creation-time'
+        assert m['X-OPENMAILSTUDIO-Source-Record']=='IPM.Network'
+        assert m['X-OPENMAILSTUDIO-Date-Source']=='record-creation-time'
         record=json.loads(m.get_payload(decode=True))
-        assert record['format']=='ost2pst.source-record.v1'
+        assert record['format']=='openmailstudio.source-record.v1'
         props={p['id']:p for p in record['properties']}
         assert base64.b64decode(props[0x39]['data_base64'])==bytes(8)
         assert base64.b64decode(props[0xe07]['data_base64'])==bytes([9,0,0,0])
@@ -148,7 +148,7 @@ def parse(path, source_kind='smtp'):
     else:
         assert not m['From'].addresses
         assert m['From'].groups[0].display_name=='合成寄件人'
-        original=json.loads(str(m['X-OST2PST-Source-Address']))
+        original=json.loads(str(m['X-OPENMAILSTUDIO-Source-Address']))
         assert original['role']=='From' and original['name']=='合成寄件人'
         assert original['type']==('EX' if source_kind=='ex' else '')
         assert original['address']==('/o=Synthetic/ou=Offline/cn=Author' if source_kind=='ex' else '')
@@ -172,7 +172,7 @@ def main():
     a.add_argument('--worker', required=True)
     a.add_argument('--fixture-builder', required=True)
     args = a.parse_args()
-    with tempfile.TemporaryDirectory(prefix='ost2pst-eml-') as root:
+    with tempfile.TemporaryDirectory(prefix='openmailstudio-eml-') as root:
         root = pathlib.Path(root)
         source = root / 'synthetic.ost'
         subprocess.run([args.fixture_builder, str(source), '--export'], check=True, timeout=45)
@@ -310,16 +310,16 @@ def main():
             p,m=save(26)
             related=next(p for p in m.walk() if p.get_content_type()=='multipart/related')
             image=related.get_payload(1)
-            assert image['Content-ID']=='<ost2pst-1@cid.invalid>'
-            assert str(image['X-OST2PST-Original-Content-ID'])=='opaque-id'
+            assert image['Content-ID']=='<openmailstudio-1@cid.invalid>'
+            assert str(image['X-OPENMAILSTUDIO-Original-Content-ID'])=='opaque-id'
             assert image.get_payload(decode=True)==b'Z'*12000
             assert related.get_payload(0).get_content()==(
-                "<img alt='cid:literal' src='cid:ost2pst-1@cid.invalid'><p>cid:literal</p>"
+                "<img alt='cid:literal' src='cid:openmailstudio-1@cid.invalid'><p>cid:literal</p>"
                 "<!-- <img src='cid:comment'> --><script>let x='cid:script';</script>"
-                "<img src='cid:ost2pst-1@cid.invalid'><style>p{background:url(cid:ost2pst-1@cid.invalid)}"
+                "<img src='cid:openmailstudio-1@cid.invalid'><style>p{background:url(cid:openmailstudio-1@cid.invalid)}"
                 "p:after{content:'cid:literal'}</style>")
             ex,m=save(27,'ex',('eml_export.address_non_smtp','eml_export.address_resolution_incomplete'))
-            assert m['X-OST2PST-Resolved-Address'] is None, 'partial lookup cannot establish an unambiguous address'
+            assert m['X-OPENMAILSTUDIO-Resolved-Address'] is None, 'partial lookup cannot establish an unambiguous address'
             missing,_=save(28,'missing',('eml_export.address_missing',))
             for offline in (ex, missing):
                 assert w.call('open', path=str(offline))['status'] == 'ok'

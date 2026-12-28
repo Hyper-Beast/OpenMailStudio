@@ -13,7 +13,7 @@ from multi_workspace import Workspace
 
 build,scale=map(lambda p:Path(p).resolve(),sys.argv[1:3])
 driver=build/'tests/Release/workspace_driver.exe'
-exe=build/'Release/ost2pst-workspace.exe'
+exe=build/'Release/openmailstudio-workspace.exe'
 builder=build/'tests/Release/cli_fixture_builder.exe'
 
 

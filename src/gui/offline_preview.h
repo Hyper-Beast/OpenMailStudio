@@ -9,7 +9,8 @@
 #include <objidl.h>
 #include <windows.h>
 
-namespace ost2pst::gui {
+struct ICoreWebView2ContextMenuRequestedEventArgs;
+namespace openmailstudio::gui {
 inline constexpr UINT kPreviewChanged = WM_APP + 22;
 enum class PreviewPhase { idle, loading, shown, unavailable };
 struct PreviewState {
@@ -38,6 +39,8 @@ enum class PreviewSurface { classic, workspace };
 class OfflinePreview {
   public:
     using Send = std::function<uint64_t(browse::Request)>;
+    using CopyMenu = std::function<void(HWND, ICoreWebView2ContextMenuRequestedEventArgs*)>;
+    void set_copy_menu(CopyMenu menu);
     static bool supported();
     static std::shared_ptr<PreviewEnvironmentGroup> environment_group();
     static bool awaiting_exit();
@@ -65,4 +68,4 @@ class OfflinePreview {
     struct Impl;
     std::shared_ptr<Impl> impl_;
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

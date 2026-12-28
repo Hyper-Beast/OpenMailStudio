@@ -1,4 +1,4 @@
-#include "ost2pst/writer/staged_plan.h"
+#include "openmailstudio/writer/staged_plan.h"
 
 #include <algorithm>
 #include <array>
@@ -7,13 +7,13 @@
 #include <type_traits>
 #include <utility>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/crc32.h"
 
 #include "internal/block_index.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 namespace {
 using util::ByteView;
 using util::ErrorKind;
@@ -877,4 +877,4 @@ Result<StoreImage> assemble_staged(const StagingJournal& journal, util::RandomAc
     return result;
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

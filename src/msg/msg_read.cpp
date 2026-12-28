@@ -7,7 +7,7 @@
 #include <wrl/client.h>
 #include <wrl/implements.h>
 
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/standalone_file.h"
 
 #include "group_members.h"
 #include "attachment_bytes.h"
@@ -15,7 +15,7 @@
 
 #include "mapped_storage.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 util::Status read_eml(StandaloneFile&, std::shared_ptr<const uint8_t>, size_t, BrowseCancel);
 namespace {
 using Microsoft::WRL::ComPtr;
@@ -594,4 +594,4 @@ util::Status read_msg(StandaloneFile& file, std::shared_ptr<const uint8_t> input
         file.partial();
     return r.stopped() ? util::Status(invalid("browse.canceled")) : util::Status{};
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

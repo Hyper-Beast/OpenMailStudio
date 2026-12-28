@@ -8,7 +8,7 @@
 #include "../cli/browse_worker.h"
 #include "full_conversion.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // Attachment bytes travel to the desktop or MCP host before the host decides
 // whether they are for an internal scan, external open or save. Keep this pipe
 // private to another instance of the installed executable.
@@ -53,4 +53,4 @@ inline std::optional<int> internal_role(int argc, wchar_t** argv) {
         return 2;
     return cli::run_full(argv[next], argv[next + 1], resume, {}, true, false, compatibility);
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

@@ -49,8 +49,8 @@ def main():
     subprocess.run([fixtures / "cli_fixture_builder.exe", src, fixture,
                     str(args.messages)], check=True, stdout=subprocess.DEVNULL)
     flags = ["--outlook-compatibility"] if args.outlook_compatibility else []
-    subprocess.run([programs / "ost2pst.exe", *flags, src, dst], check=True)
-    subprocess.run([programs / "ost2pst.exe", "--verify", dst], check=True)
+    subprocess.run([programs / "openmailstudio-cli.exe", *flags, src, dst], check=True)
+    subprocess.run([programs / "openmailstudio-cli.exe", "--verify", dst], check=True)
     subprocess.run([programs / "verify_pst_refs.exe", dst], check=True)
     with (folder / "comparison.txt").open("wb") as report:
         subprocess.run([programs / "mapped_content_compare.exe", src, dst, folder],

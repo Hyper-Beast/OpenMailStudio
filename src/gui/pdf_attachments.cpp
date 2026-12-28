@@ -6,9 +6,9 @@
 #include <format>
 #include <numeric>
 
-#include "ost2pst/util/file_suggestion.h"
+#include "openmailstudio/util/file_suggestion.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 namespace {
 // PDF 1.7 reference §§3.4.3–3.4.5. Accept only the single classic xref section
 // produced by WebView2/Skia, never search page or font streams for object markers.
@@ -292,4 +292,4 @@ const char* PdfAttachments::finish() {
                         root + 1, root, info, previous, xref);
     return write(body);
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

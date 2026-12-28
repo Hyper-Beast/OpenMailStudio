@@ -7,7 +7,7 @@
 #include <fstream>
 #include <limits>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 namespace {
 bool valid_utf8(std::string_view s) {
     for (size_t i = 0; i < s.size();) {
@@ -515,4 +515,4 @@ std::string resolve_locale(const std::vector<std::wstring>& preferred) {
     }
     return "en";
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

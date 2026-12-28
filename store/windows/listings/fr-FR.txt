@@ -1,6 +1,9 @@
 OpenMailStudio vous permet de consulter vos archives sur Windows avec une présentation familière aux utilisateurs d’Outlook : les dossiers à gauche, la liste des messages au centre et le contenu à droite. Parcourez des boîtes OST ou PST, ou ouvrez directement un message MSG ou EML. Vous n’avez besoin ni d’installer Outlook, ni de vous connecter à votre messagerie, ni de transférer vos fichiers en ligne.
 
-Pour une seule boîte, la recherche par nom de fichier et la liste complète du Centre des pièces jointes sont gratuites.
+Toutes les fonctions sont gratuites, y compris la recherche dans plusieurs OST et PST, l’export groupé et les outils MCP locaux. Les dons sont facultatifs.
+
+Les services d’IA externes sont-ils payants ?
+L’IA est facultative. Les fournisseurs peuvent facturer un abonnement ou les jetons utilisés.
 
 Combinez plusieurs types de fichiers, vos propres groupes d’extensions, l’expéditeur, l’objet, le dossier et la date. La recherche accepte les caractères génériques, plusieurs mots-clés et les exclusions. Ouvrez une pièce jointe prise en charge dans son application Windows ou accédez au message d’origine. Enregistrez une sélection avec vos noms et dossiers, ignorez les copies identiques ou exportez un inventaire CSV. Les images intégrées au corps du message sont exclues.
 
@@ -13,5 +16,5 @@ Configurez la recherche locale et l’export des messages pour Codex, Claude Des
 • Dans un OST ou un PST, faites un clic droit sur un ou plusieurs messages pour enregistrer chacun au format MSG ou EML. Vous pouvez aussi créer un PDF par message ou réunir la sélection dans un seul PDF.
 • Un clic droit sur un dossier permet d’exporter ses messages en EML ou MSG. Par défaut, seul ce dossier est exporté. Vous pouvez inclure les sous-dossiers.
 • Consultez les contacts, groupes de contacts, rendez-vous et réunions enregistrés dans la boîte.
-• Triez les messages par date, taille ou importance et ajustez la largeur du volet de lecture. Pour les grandes boîtes, réglez les ressources mémoire et processeur consacrées à la lecture. L’interface est disponible en 10 langues.
+• Triez par date, taille ou importance et ajustez le volet de lecture. L’application gère automatiquement la mémoire et le processeur. L’interface est disponible en 10 langues.
 • Choisissez la destination du nouveau PST, suivez la progression, arrêtez puis reprenez la conversion et consultez le rapport final. Les fichiers de destination existants ne sont pas écrasés.

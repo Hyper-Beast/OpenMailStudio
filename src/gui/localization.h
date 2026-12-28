@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "../../resources/gui/strings.h"
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 std::vector<std::wstring> preferred_ui_languages();
 class Strings {
   public:
@@ -21,4 +21,4 @@ class Strings {
     std::wstring product_;
 };
 std::wstring from_utf8(const std::string& text);
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

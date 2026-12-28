@@ -6,28 +6,28 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BthHeader;
-using ost2pst::ltp::BthLeafRecord;
-using ost2pst::ltp::BthStats;
-using ost2pst::ltp::decode_bth_header;
-using ost2pst::ltp::HeapSource;
-using ost2pst::ltp::walk_bth;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
+using openmailstudio::ltp::BthHeader;
+using openmailstudio::ltp::BthLeafRecord;
+using openmailstudio::ltp::BthStats;
+using openmailstudio::ltp::decode_bth_header;
+using openmailstudio::ltp::HeapSource;
+using openmailstudio::ltp::walk_bth;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
 
 // Each heap item gets its own synthetic base so the test can prove every reported offset is absolute.
 constexpr uint64_t kHeapBase = 0x10000;
@@ -400,5 +400,5 @@ int main() {
     check_bad_index_record();
     check_trailing_bytes_and_callback_stop();
     check_unanswerable_heap_id_and_cap();
-    return ost2pst::test::finish("ltp_bth_test");
+    return openmailstudio::test::finish("ltp_bth_test");
 }

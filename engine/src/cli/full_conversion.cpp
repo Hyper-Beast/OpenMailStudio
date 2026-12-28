@@ -24,15 +24,15 @@
 #include <psapi.h>
 // clang-format on
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/msg/item_conversion.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/util/conversion_space.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/writer/staging_workspace.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/msg/item_conversion.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/util/conversion_space.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/writer/staging_workspace.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 using util::ErrorKind;
 using util::Result;
@@ -149,7 +149,7 @@ std::string item_json(const msg::PreparedItem& prepared) {
 }
 
 util::Sha256Digest auxiliary_key(uint64_t kind, uint32_t source, uint32_t output) {
-    const auto text = "ost2pst.m6.aux.v1:" + std::to_string(kind) + ':' + std::to_string(source) +
+    const auto text = "openmailstudio.m6.aux.v1:" + std::to_string(kind) + ':' + std::to_string(source) +
                       ':' + std::to_string(output);
     util::Sha256 hash;
     hash.update(bytes(text));
@@ -726,7 +726,7 @@ Result<int> convert(const std::wstring& input, const std::wstring& output, bool 
     for (auto& byte : id)
         byte = static_cast<uint8_t>(random());
     // Only the standalone product owns the audited predecessor executables.
-#ifdef OST2PST_STANDALONE_RECOVERY
+#ifdef OPENMAILSTUDIO_STANDALONE_RECOVERY
     const auto& compatible = kCompatibleConverters;
 #else
     constexpr std::array<util::Sha256Digest, 0> compatible{};
@@ -1118,9 +1118,9 @@ int run_full(const std::wstring& input, const std::wstring& output, bool resume,
         measured ? "true" : "false", code);
     return code;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli
 
-namespace ost2pst::archive {
+namespace openmailstudio::archive {
 util::Result<int> write(const Plan& plan, size_t index, const std::wstring& output, bool resume,
                         const Access& access, const Check& check, uint64_t* measured) {
     Projection projection{plan, index, access, check, measured};
@@ -1148,4 +1148,4 @@ util::Result<int> write(const Plan& plan, size_t index, const std::wstring& outp
     return cli::convert({}, output, resume, std::chrono::steady_clock::now(), hooks, input, events,
                         false, false, &projection);
 }
-} // namespace ost2pst::archive
+} // namespace openmailstudio::archive

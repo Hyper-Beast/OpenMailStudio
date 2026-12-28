@@ -3,11 +3,11 @@
 #include <map>
 #include <set>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/msg/browse.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 using AttachmentRows = std::map<uint32_t, std::vector<SubsetValue>>;
 
 // MS-PST 2.4.6.1.3, 2.3.4.3-4. Read only the three description columns.
@@ -120,4 +120,4 @@ read_attachment_rows(const ltp::SubnodeRef& ref, ndb::FileProfile profile, ltp::
             return bad;
     return rows;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

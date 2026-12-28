@@ -1,5 +1,5 @@
 #pragma once
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include <algorithm>
 #include <array>
@@ -23,12 +23,12 @@
 #include <objbase.h>
 #include <wrl/client.h>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/crc.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/crc.h"
 
-namespace ost2pst::msg::browse_detail {
+namespace openmailstudio::msg::browse_detail {
 using util::ErrorKind;
 using util::Result;
 using util::Status;
@@ -66,9 +66,9 @@ uint16_t text_property(const std::string& by);
 std::string collate(const std::string& utf8, bool subject);
 BrowseItem::Excerpt snippet(const std::string& t, size_t pos, size_t len, SearchField field,
                             bool possible = false);
-} // namespace ost2pst::msg::browse_detail
+} // namespace openmailstudio::msg::browse_detail
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 using browse_detail::attachment_cid;
 using browse_detail::canceled;
 using browse_detail::collate;
@@ -525,4 +525,4 @@ struct BrowseSession::Impl {
                                  CenterAddresses::Fields* identities = nullptr);
     Result<BrowseItem> summary(uint32_t nid, BrowseCancel cancel, ListKey* cached = nullptr);
 };
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

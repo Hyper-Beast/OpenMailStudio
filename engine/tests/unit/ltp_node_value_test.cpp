@@ -9,35 +9,35 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockSource;
-using ost2pst::ltp::BlockHeapSource;
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::find_subnode;
-using ost2pst::ltp::DataTreeCounters;
-using ost2pst::ltp::kHnHeaderSize;
-using ost2pst::ltp::NodeValueSource;
-using ost2pst::ltp::SubnodeStats;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::test::finish;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
+using openmailstudio::ltp::BlockSource;
+using openmailstudio::ltp::BlockHeapSource;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::find_subnode;
+using openmailstudio::ltp::DataTreeCounters;
+using openmailstudio::ltp::kHnHeaderSize;
+using openmailstudio::ltp::NodeValueSource;
+using openmailstudio::ltp::SubnodeStats;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::test::finish;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
 
 constexpr uint64_t kBlockBase = 0x20000;
 constexpr uint64_t kSubnodeBid = 0x900;
@@ -106,13 +106,13 @@ public:
         }
     }
 
-    Result<ost2pst::ltp::BlockBytes> block(uint64_t bid) override {
+    Result<openmailstudio::ltp::BlockBytes> block(uint64_t bid) override {
         const auto found = blocks_.find(bid);
         if (found == blocks_.end()) {
             return make_error(ErrorKind::kIo, "Blocks.block", bid, bid, "this BID is not in the fixture");
         }
         held_ = found->second;
-        return ost2pst::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid), internal_.count(bid) != 0};
+        return openmailstudio::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid), internal_.count(bid) != 0};
     }
 
 private:
@@ -141,9 +141,9 @@ int main() {
     const std::vector<uint8_t> block = heap_node(payload);
     const ByteView view(block.data(), block.size(), kBlockBase);
 
-    Result<ost2pst::ltp::HnHeader> header = decode_hn_header(view);
+    Result<openmailstudio::ltp::HnHeader> header = decode_hn_header(view);
     TEST_OK(header, "the fixture heap node");
-    Result<ost2pst::ltp::HnPageMap> map = decode_hn_page_map(view, header.value().ib_hnpm);
+    Result<openmailstudio::ltp::HnPageMap> map = decode_hn_page_map(view, header.value().ib_hnpm);
     TEST_OK(map, "the fixture page map");
     BlockHeapSource heap(view, map.value(), kProfile, 0);
 

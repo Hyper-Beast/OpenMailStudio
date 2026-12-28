@@ -504,7 +504,7 @@ def repair_interruption(root,exe,builder):
             j=client.call('repair_pst',source=str(src),output=str(dest),requestId='repair-'+mode)
         # An existing destination at submission tests a different path.
         deadline=time.monotonic()+45
-        while not any(out.glob('.ost2pst-export-*.tmp')):
+        while not any(out.glob('.openmailstudio-export-*.tmp')):
             assert not dest.exists() and time.monotonic()<deadline,j
             time.sleep(.002)
         return j,out,dest

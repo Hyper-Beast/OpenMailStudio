@@ -1,9 +1,9 @@
 #pragma once
 
-#include "ost2pst/msg/message_export.h"
-#include "ost2pst/util/byte_budget.h"
+#include "openmailstudio/msg/message_export.h"
+#include "openmailstudio/util/byte_budget.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 inline constexpr unsigned kExportEmbeddedDepth = 4;
 inline uint64_t object_payload_size(const SubsetAttachment& attachment) {
     return attachment.object_source ? attachment.object_source->size()
@@ -19,4 +19,4 @@ class ExportContentBudget {
   private:
     util::ByteBudget budget_{kExportContentBytes};
 };
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

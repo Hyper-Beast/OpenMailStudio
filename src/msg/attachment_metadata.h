@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "ost2pst/msg/subset.h"
+#include "openmailstudio/msg/subset.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 inline const SubsetValue* attachment_property(const std::vector<SubsetValue>& values, uint16_t id) {
     auto it =
         std::find_if(values.begin(), values.end(), [id](const auto& v) { return v.prop_id == id; });
@@ -48,4 +48,4 @@ inline bool binary_attachment_read(const SubsetAttachment& a, const SubsetValue*
     return a.pc_read && !a.object_form && data && data->prop_type == 0x0102 &&
            (data->absent ? data->byte_count() == 0 : (data->readable && a.payload_read));
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

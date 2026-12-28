@@ -1,12 +1,12 @@
-#include "ost2pst/writer/publication.h"
+#include "openmailstudio/writer/publication.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <vector>
 
-#include "ost2pst/util/directory_pin.h"
+#include "openmailstudio/util/directory_pin.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 namespace {
 using util::ByteView;
 using util::ErrorKind;
@@ -349,4 +349,4 @@ Status Publication::finish() {
     committed_marker_length_ = kHeaderBytes + kReadyBytes + kCompleteBytes;
     return {};
 }
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

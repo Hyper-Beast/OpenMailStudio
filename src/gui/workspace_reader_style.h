@@ -3,7 +3,7 @@
 #include <string_view>
 #include <vector>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 inline void style_reader_copy(std::vector<uint8_t>& bytes) {
     // Preserve the document mode and html/head attributes. A trailing stylesheet would
     // become visible mail text in a document ending in an HTML plaintext element.
@@ -41,8 +41,8 @@ inline void style_reader_copy(std::vector<uint8_t>& bytes) {
     }
     static constexpr std::string_view css=R"CSS(<style>
 :root{color-scheme:only light!important;--reader-link:#0563c1;--reader-thumb:#b9bec4}
-::highlight(ost2pst-search){background-color:#fff15a;color:#181818}
-@media(forced-colors:active){::highlight(ost2pst-search){background-color:Highlight;color:HighlightText}}
+::highlight(openmailstudio-search){background-color:#fff15a;color:#181818}
+@media(forced-colors:active){::highlight(openmailstudio-search){background-color:Highlight;color:HighlightText}}
 @media(forced-colors:none){html,body,*{scrollbar-width:thin!important;scrollbar-color:var(--reader-thumb) transparent!important}
 a[href],a[href] *{color:var(--reader-link)!important;text-decoration:underline!important}}
 a[href]{overflow-wrap:anywhere;white-space:normal}

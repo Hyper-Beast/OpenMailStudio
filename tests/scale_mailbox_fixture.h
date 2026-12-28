@@ -4,12 +4,12 @@
 #include <cstring>
 #include <filesystem>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/writer/content.h"
 
 namespace scale_fixture {
-using namespace ost2pst;
+using namespace openmailstudio;
 constexpr uint32_t payload_bytes = 4u << 20;
 
 // Counter-based data: every message and every aligned 8-byte word has its own seed.

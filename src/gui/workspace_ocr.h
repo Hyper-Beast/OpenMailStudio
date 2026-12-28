@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 struct OcrBox {
     // UTF-16 offsets match DOM text offsets. Coordinates refer to the decoded bitmap.
     uint32_t start, length, x, y, width, height;
@@ -24,4 +24,4 @@ using PictureRecognizer = std::function<OcrResult(const std::vector<uint8_t>&)>;
 PictureRecognizer previewRecognizer();
 void stopPreviewRecognizer();
 int runVisionWorker() noexcept;
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

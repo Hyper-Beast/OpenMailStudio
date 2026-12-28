@@ -1,7 +1,7 @@
 #include "../../src/gui/localization.h"
 #include "test_support.h"
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 int main() {
     for (const auto& catalog : kCatalogs) {
         Strings strings({from_utf8(std::string(catalog.locale))});
@@ -11,5 +11,5 @@ int main() {
         const auto title = strings.format(Text::viewer_title, L"product{1}");
         TEST_CHECK(title.find(L"product{1}") != title.npos);
     }
-    return ost2pst::test::finish("gui_localization_test");
+    return openmailstudio::test::finish("gui_localization_test");
 }

@@ -3,7 +3,7 @@
 #include "group_members.h"
 #include "structured_item.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Status BrowseSession::Impl::structured_detail(BrowseItem& item, uint32_t cp, uint32_t day,
                                               BrowseCancel cancel) {
     if (item.item_kind == "meetingOther")
@@ -502,4 +502,4 @@ Result<BrowseResource> BrowseSession::resource(uint32_t nid, uint16_t property, 
         return status.error();
     return resource;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

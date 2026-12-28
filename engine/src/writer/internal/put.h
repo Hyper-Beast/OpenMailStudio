@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 // The write-side counterpart of util::ByteView's little-endian reads: every PST field is
 // little-endian (DEVELOPMENT.md). Offsets are unchecked because every caller
@@ -25,4 +25,4 @@ inline void put_u64(std::vector<uint8_t> &bytes, uint64_t offset, uint64_t value
     }
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

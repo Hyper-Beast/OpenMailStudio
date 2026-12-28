@@ -5,8 +5,8 @@
 #include <windows.h>
 
 #include "../src/gui/browse_protocol.h"
-namespace wire = ost2pst::gui::browse;
-using ost2pst::gui::Json;
+namespace wire = openmailstudio::gui::browse;
+using openmailstudio::gui::Json;
 void emit(const Json& j) {
     std::cout << wire::encode(j) << '\n' << std::flush;
 }

@@ -1,8 +1,8 @@
-#include "ost2pst/ltp/prop_type.h"
+#include "openmailstudio/ltp/prop_type.h"
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 PropTypeInfo prop_type_info(uint16_t prop_type) {
     // [MS-OXCDATA] 2.11.1: the multi-valued forms share the base type's id with the 0x1000 flag set.
@@ -62,4 +62,4 @@ bool prop_type_is_tc_inline(uint16_t prop_type) {
     return !info.variable_size && info.fixed_size >= 1 && info.fixed_size <= 8;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

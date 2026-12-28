@@ -1,9 +1,9 @@
 #pragma once
 #include <cstring>
 
-#include "ost2pst/util/value_spool.h"
+#include "openmailstudio/util/value_spool.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 class AttachmentBytes final : public util::ByteSource {
   public:
     using Read = std::function<util::Status(size_t, uint8_t*, size_t)>;
@@ -30,4 +30,4 @@ inline util::SharedBytes owned_part(std::vector<uint8_t> bytes) {
     auto v = std::make_shared<std::vector<uint8_t>>(std::move(bytes));
     return memory_part({v, v->data()}, v->size());
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -9,14 +9,14 @@
 #include <wincrypt.h>
 #endif
 
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/standalone_file.h"
 
 #include "source_text.h"
 #include "attachment_bytes.h"
 #include "inline_images.h"
 #include "mime_base64.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using S = std::string_view;
 using Bytes = std::vector<uint8_t>;
@@ -920,4 +920,4 @@ util::Status read_eml(StandaloneFile& f, std::shared_ptr<const uint8_t> source, 
         f.rich = {"plain", Bytes(f.record.body.begin(), f.record.body.end()), 65001};
     return {};
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

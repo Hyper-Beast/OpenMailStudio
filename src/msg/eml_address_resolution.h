@@ -5,12 +5,12 @@
 #include <map>
 #include <set>
 
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::msg::eml_address {
+namespace openmailstudio::msg::eml_address {
 inline std::string lower(std::string s) {
     for (auto& c : s)
         if (c >= 'A' && c <= 'Z')
@@ -169,4 +169,4 @@ inline util::Status resolve(ltp::LtpReadReport& index, ltp::BlockSource& blocks,
             view.resolved_addresses.push_back(address);
     return {};
 }
-} // namespace ost2pst::msg::eml_address
+} // namespace openmailstudio::msg::eml_address

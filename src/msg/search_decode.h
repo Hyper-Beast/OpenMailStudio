@@ -1,5 +1,5 @@
 #pragma once
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -8,7 +8,7 @@
 #include <mutex>
 #include <thread>
 
-namespace ost2pst::msg::search_decode {
+namespace openmailstudio::msg::search_decode {
 using util::Result;
 struct Part {
     BodyKind kind=BodyKind::plain;

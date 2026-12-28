@@ -10,11 +10,11 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 
 #include "test_paths.h"
 
-namespace ost2pst::test {
+namespace openmailstudio::test {
 
 inline int& failure_count() {
     static int count = 0;
@@ -70,11 +70,11 @@ inline int finish(const char* name) {
 }
 
 inline std::string fixture_path(const char* name) {
-    return std::string(OST2PST_FIXTURE_DIR) + "/" + name;
+    return std::string(OPENMAILSTUDIO_FIXTURE_DIR) + "/" + name;
 }
 
 inline std::string golden_path(const char* name) {
-    return std::string(OST2PST_GOLDEN_DIR) + "/" + name;
+    return std::string(OPENMAILSTUDIO_GOLDEN_DIR) + "/" + name;
 }
 
 inline std::vector<uint8_t> read_bytes(const std::string& path) {
@@ -141,21 +141,21 @@ inline uint64_t golden_number(const std::string& text, const std::string& key) {
     return static_cast<uint64_t>(std::strtoull(value->c_str(), nullptr, 0));
 }
 
-} // namespace ost2pst::test
+} // namespace openmailstudio::test
 
 #define TEST_CHECK(condition)                                                                      \
-    ::ost2pst::test::check(static_cast<bool>(condition), __FILE__, __LINE__,                       \
+    ::openmailstudio::test::check(static_cast<bool>(condition), __FILE__, __LINE__,                       \
                            "check failed: " #condition)
 
 // TEST_CHECK takes one argument; a check that wants to name itself needs this one.
 #define TEST_CHECK_MSG(condition, label)                                                           \
-    ::ost2pst::test::check(static_cast<bool>(condition), __FILE__, __LINE__, label)
+    ::openmailstudio::test::check(static_cast<bool>(condition), __FILE__, __LINE__, label)
 
 #define TEST_EQ(actual, expected, label)                                                           \
     do {                                                                                           \
         const auto test_actual = static_cast<unsigned long long>(actual);                          \
         const auto test_expected = static_cast<unsigned long long>(expected);                      \
-        ::ost2pst::test::equal(test_actual, test_expected, __FILE__, __LINE__, label);             \
+        ::openmailstudio::test::equal(test_actual, test_expected, __FILE__, __LINE__, label);             \
     } while (false)
 
 #define TEST_STR(actual, expected, label)                                                          \
@@ -163,7 +163,7 @@ inline uint64_t golden_number(const std::string& text, const std::string& key) {
         const std::string test_actual = (actual);                                                  \
         const std::string test_expected = (expected);                                              \
         if (test_actual != test_expected) {                                                        \
-            ::ost2pst::test::report_failure(__FILE__, __LINE__,                                    \
+            ::openmailstudio::test::report_failure(__FILE__, __LINE__,                                    \
                                             std::string(label) + " text mismatch: actual=\"" +     \
                                                 test_actual + "\" expected=\"" + test_expected +   \
                                                 "\"");                                             \
@@ -174,10 +174,10 @@ inline uint64_t golden_number(const std::string& text, const std::string& key) {
     do {                                                                                           \
         const auto& test_result = (result);                                                        \
         if (!test_result.ok()) {                                                                   \
-            ::ost2pst::test::report_failure(                                                       \
+            ::openmailstudio::test::report_failure(                                                       \
                 __FILE__, __LINE__,                                                                \
                 std::string(label) + " unexpectedly failed: " +                                    \
-                    ::ost2pst::util::format_error(test_result.error()));                           \
+                    ::openmailstudio::util::format_error(test_result.error()));                           \
         }                                                                                          \
     } while (false)
 
@@ -187,15 +187,15 @@ inline uint64_t golden_number(const std::string& text, const std::string& key) {
     do {                                                                                           \
         const auto& test_result = (expression);                                                    \
         if (test_result.ok()) {                                                                    \
-            ::ost2pst::test::report_failure(__FILE__, __LINE__,                                    \
+            ::openmailstudio::test::report_failure(__FILE__, __LINE__,                                    \
                                             std::string(label) + " unexpectedly ok");              \
         } else if (test_result.error().kind != (expected_kind)) {                                  \
-            ::ost2pst::test::report_failure(                                                       \
+            ::openmailstudio::test::report_failure(                                                       \
                 __FILE__, __LINE__,                                                                \
                 std::string(label) +                                                               \
-                    " wrong kind: " + ::ost2pst::util::error_kind_name(test_result.error().kind)); \
+                    " wrong kind: " + ::openmailstudio::util::error_kind_name(test_result.error().kind)); \
         } else if (test_result.error().field != (expected_field)) {                                \
-            ::ost2pst::test::report_failure(__FILE__, __LINE__,                                    \
+            ::openmailstudio::test::report_failure(__FILE__, __LINE__,                                    \
                                             std::string(label) +                                   \
                                                 " wrong field: " + test_result.error().field);     \
         }                                                                                          \
@@ -205,10 +205,10 @@ inline uint64_t golden_number(const std::string& text, const std::string& key) {
     do {                                                                                           \
         const auto& test_result = (expression);                                                    \
         if (test_result.ok()) {                                                                    \
-            ::ost2pst::test::report_failure(__FILE__, __LINE__,                                    \
+            ::openmailstudio::test::report_failure(__FILE__, __LINE__,                                    \
                                             std::string(label) + " unexpectedly ok");              \
         } else if (test_result.error().offset != static_cast<uint64_t>(expected_offset)) {         \
-            ::ost2pst::test::report_mismatch(                                                      \
+            ::openmailstudio::test::report_mismatch(                                                      \
                 __FILE__, __LINE__, std::string(label) + " error offset",                          \
                 test_result.error().offset, static_cast<uint64_t>(expected_offset));               \
         }                                                                                          \

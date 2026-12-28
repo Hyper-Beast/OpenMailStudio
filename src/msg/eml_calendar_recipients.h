@@ -2,9 +2,9 @@
 
 #include <set>
 
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::msg::eml_calendar {
+namespace openmailstudio::msg::eml_calendar {
 // MS-OXOCAL 2.2.1.25/2.2.4.10: AppointmentUnsendableRecipients.
 // Persisted RecipientRowStream layout: Microsoft MFCMAPI
 // feaf5df84d02466ef6c5b9e85fe6e05fbeb9e4bc, RecipientRowStream,
@@ -79,4 +79,4 @@ inline util::Result<std::vector<std::vector<SubsetValue>>> recipients(util::Byte
         return error();
     return rows;
 }
-} // namespace ost2pst::msg::eml_calendar
+} // namespace openmailstudio::msg::eml_calendar

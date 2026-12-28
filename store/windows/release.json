@@ -1,12 +1,12 @@
 {
-  "zh-CN": "OpenMailStudio 1.0.0 整合了邮件转换引擎。跨邮箱搜索、邮件导出、附件批量保存和本地 MCP 功能全部免费。",
-  "zh-TW": "OpenMailStudio 1.0.0 整合郵件轉換引擎。跨信箱搜尋、郵件匯出、附件批次儲存和本機 MCP 功能全部免費。",
-  "en-US": "OpenMailStudio 1.0.0 integrates the mail conversion engine. Search across mailboxes, export messages, save attachments in batches and use local MCP tools for free.",
-  "de-DE": "OpenMailStudio 1.0.0 integriert die E-Mail-Konvertierung. Postfachübergreifende Suche, Nachrichtenexport, das Speichern mehrerer Anhänge und lokale MCP-Tools sind kostenlos.",
-  "es-ES": "OpenMailStudio 1.0.0 integra el motor de conversión. Busca en varios buzones, exporta mensajes, guarda adjuntos en lote y usa las herramientas MCP locales gratis.",
-  "fr-FR": "OpenMailStudio 1.0.0 intègre le moteur de conversion. La recherche dans plusieurs boîtes, l’export des messages, l’enregistrement groupé des pièces jointes et les outils MCP locaux sont gratuits.",
-  "it-IT": "OpenMailStudio 1.0.0 integra il motore di conversione. Cerca in più caselle, esporta messaggi, salva più allegati e usa gli strumenti MCP locali gratuitamente.",
-  "ja-JP": "OpenMailStudio 1.0.0 にメール変換エンジンを統合しました。複数のメールボックスの横断検索、メールの書き出し、添付ファイルの一括保存、ローカル MCP ツールを無料で利用できます。",
-  "ko-KR": "OpenMailStudio 1.0.0에 메일 변환 엔진을 통합했습니다. 여러 사서함 검색, 메일 내보내기, 첨부 파일 일괄 저장 및 로컬 MCP 도구를 모두 무료로 사용할 수 있습니다.",
-  "pt-BR": "O OpenMailStudio 1.0.0 integra o mecanismo de conversão. Pesquise em várias caixas de correio, exporte mensagens, salve anexos em lote e use as ferramentas MCP locais gratuitamente."
+  "zh-CN": "OpenMailStudio 整合了邮件转换引擎。跨邮箱搜索、邮件导出、附件批量保存和本地 MCP 功能全部免费。",
+  "zh-TW": "OpenMailStudio 整合郵件轉換引擎。跨信箱搜尋、郵件匯出、附件批次儲存和本機 MCP 功能全部免費。",
+  "en-US": "OpenMailStudio integrates the mail conversion engine. Search across mailboxes, export messages, save attachments in batches and use local MCP tools for free.",
+  "de-DE": "OpenMailStudio integriert die E-Mail-Konvertierung. Postfachübergreifende Suche, Nachrichtenexport, das Speichern mehrerer Anhänge und lokale MCP-Tools sind kostenlos.",
+  "es-ES": "OpenMailStudio integra el motor de conversión. Busca en varios buzones, exporta mensajes, guarda adjuntos en lote y usa las herramientas MCP locales gratis.",
+  "fr-FR": "OpenMailStudio intègre le moteur de conversion. La recherche dans plusieurs boîtes, l’export des messages, l’enregistrement groupé des pièces jointes et les outils MCP locaux sont gratuits.",
+  "it-IT": "OpenMailStudio integra il motore di conversione. Cerca in più caselle, esporta messaggi, salva più allegati e usa gli strumenti MCP locali gratuitamente.",
+  "ja-JP": "OpenMailStudio にメール変換エンジンを統合しました。複数のメールボックスの横断検索、メールの書き出し、添付ファイルの一括保存、ローカル MCP ツールを無料で利用できます。",
+  "ko-KR": "OpenMailStudio에 메일 변환 엔진을 통합했습니다. 여러 사서함 검색, 메일 내보내기, 첨부 파일 일괄 저장 및 로컬 MCP 도구를 모두 무료로 사용할 수 있습니다.",
+  "pt-BR": "O OpenMailStudio integra o mecanismo de conversão. Pesquise em várias caixas de correio, exporte mensagens, salve anexos em lote e use as ferramentas MCP locais gratuitamente."
 }

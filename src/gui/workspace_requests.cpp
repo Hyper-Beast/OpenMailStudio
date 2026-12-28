@@ -1,8 +1,8 @@
 #include "workspace_searches.h"
 #include "workspace_session.h"
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/win32_path.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 void Session::receive(const Json& j, HKEY settings) {
     auto id = j.uint_at("id").value_or(0);
     auto op = j.string_at("op");
@@ -16,8 +16,8 @@ void Session::receive(const Json& j, HKEY settings) {
         const bool ok = column_layout(j, widths);
         return reply(id, ok ? "ok" : "error", std::move(widths));
     }
-    if ((dashboard || previewHit.id) && op != "resource_settings" &&
-        op != "resource_info" && !op.starts_with("preset_") && !op.starts_with("center_preset_"))
+    if ((dashboard || previewHit.id) && !op.starts_with("preset_") &&
+        !op.starts_with("center_preset_"))
         return reply(id, "busy");
     if (workspaceSource && (op == "pick" || op == "recent_open" || op == "open_rebuilt"))
         return reply(id, "busy");
@@ -99,7 +99,7 @@ void Session::receive(const Json& j, HKEY settings) {
              (op != "item" && op != "recipients" && op != "body_rect" && op != "body_detach" &&
               op != "body_highlight" && op != "body_tables" && op != "open_attachment" &&
               op != "save_attachment" && op != "body_ocr" &&
-              op != "attachment_menu" && op != "save_all" && op != "save_mail")))
+              op != "save_all" && op != "save_mail")))
             return reply(id, "stale");
     } else if (op == "recovery_open" || op == "recovery_failed" || op == "recovery_current") {
         const auto lang = j.string_at("lang");
@@ -136,37 +136,6 @@ void Session::receive(const Json& j, HKEY settings) {
         return reply(id, openReader && openReader(itemNid, lang, terms ? *terms : wire::array())
                              ? "ok"
                              : "busy");
-    }
-    if (op == "resource_info" && j.object.size() == 2) {
-        return reply(id, "ok", resource_info());
-    }
-    if (op == "resource_settings") {
-        auto memory = j.uint_at("memory_percent"), cpu = j.uint_at("cpu_percent");
-        auto valid = [](const auto& n) { return n && valid_resource_share(*n); };
-        if (j.object.size() != 4 || !valid(memory) || !valid(cpu))
-            return reply(id, "error");
-        if (opening || picking || resource_request)
-            return reply(id, "busy");
-        auto next = viewer_resources(available_memory(), logical_processors(),
-                                     static_cast<unsigned>(*memory), static_cast<unsigned>(*cpu));
-        if (generation) {
-            resource_request = host.configure(next.threads, next.memory);
-            if (!resource_request)
-                return reply(id, "busy");
-            resource_client = id;
-        }
-        memory_percent = static_cast<unsigned>(*memory);
-        cpu_percent = static_cast<unsigned>(*cpu);
-        resources = next;
-        if (dashboard) {
-            multi.resize(next);
-            return reply(id, "ok", resource_info());
-        }
-        if (!generation) {
-            host.memory_limit(resources.memory);
-            return reply(id, "ok", resource_info());
-        }
-        return;
     }
     if (op == "center" && !boundNid && !recoveryWindow) {
         auto p = j.at("args");
@@ -445,27 +414,14 @@ void Session::receive(const Json& j, HKEY settings) {
         cancel_mail_export();
         return reply(id, "ok");
     }
-    if (op == "attachment_menu" || op == "open_attachment" || op == "save_attachment" ||
+    if (op == "open_attachment" || op == "save_attachment" ||
         op == "save_all") {
         auto child = j.uint_at("attachment");
         if (!generation || j.uint_at("session") != epoch || j.uint_at("nid") != itemNid || !child ||
             !visibleIds.count(*child))
             return reply(id, "stale");
-        if (fileBusy() || menu.id)
+        if (fileBusy())
             return reply(id, "busy");
-        if (op == "attachment_menu") {
-            auto x = j.uint_at("x"), y = j.uint_at("y");
-            auto one = wide(j.string_at("one")), all = wide(j.string_at("all"));
-            if (j.object.size() != 9 || !x || !y || *x > INT32_MAX || *y > INT32_MAX ||
-                one.empty() || all.empty() || one.size() > 80 || all.size() > 80)
-                return reply(id, "error");
-            menu = {id, *child, {LONG(*x), LONG(*y)}, std::move(one), std::move(all)};
-            if (!PostMessageW(window, attachment_popup, WPARAM(id), 0)) {
-                menu = {};
-                reply(id, "error");
-            }
-            return;
-        }
         if (j.object.size() != 5 || fileNames.empty() ||
             (op != "save_all" && !fileNames.count(*child)))
             return reply(id, "error");
@@ -692,4 +648,4 @@ void Session::receive(const Json& j, HKEY settings) {
         r.keep_transfer = fileBusy();
     send(id, r);
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

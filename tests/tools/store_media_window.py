@@ -18,7 +18,7 @@ def run(pid, action, kind, args):
     owned = []
     def collect(h, _):
         if (win32process.GetWindowThreadProcessId(h)[1] == pid and g.IsWindowVisible(h)
-                and g.GetClassName(h) == 'OST2PSTWorkspace'):
+                and g.GetClassName(h) == 'OpenMailStudioWorkspace'):
             owned.append(h)
     g.EnumWindows(collect, None)
     main, = [h for h in owned if not g.GetWindow(h, c.GW_OWNER)]
@@ -44,7 +44,7 @@ def run(pid, action, kind, args):
     if action == 'body':
         panels = []
         def panel(h, _):
-            if g.GetClassName(h) == 'OST2PSTWorkspaceBody' and g.IsWindowVisible(h):
+            if g.GetClassName(h) == 'OpenMailStudioWorkspaceBody' and g.IsWindowVisible(h):
                 panels.append(rect(h))
         g.EnumChildWindows(selected, panel, None)
         info['panel'], = panels

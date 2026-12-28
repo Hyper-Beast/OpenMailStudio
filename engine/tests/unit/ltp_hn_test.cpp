@@ -4,24 +4,24 @@
 #include <cstdint>
 #include <vector>
 
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::HnPageMap;
-using ost2pst::ltp::hn_allocation;
-using ost2pst::ltp::hn_heap_item;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::HnPageMap;
+using openmailstudio::ltp::hn_allocation;
+using openmailstudio::ltp::hn_heap_item;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
 
 constexpr uint64_t kBlockBase = 0x4000;
 constexpr uint64_t kBlockSize = 512;
@@ -70,10 +70,10 @@ void check_hn_header() {
     TEST_EQ(header.value().b_sig, 0xEC, "bSig");
     TEST_EQ(header.value().b_client_sig, 0xBC, "bClientSig");
     TEST_EQ(header.value().hid_user_root, 0x20, "hidUserRoot");
-    TEST_STR(ost2pst::ltp::client_sig_name(0xBC), "PC", "bClientSig name");
-    TEST_STR(ost2pst::ltp::client_sig_name(0x7C), "TC", "bClientSig name for a table context");
-    TEST_STR(ost2pst::ltp::client_sig_name(0xB5), "BTH", "bClientSig name for a bare tree");
-    TEST_STR(ost2pst::ltp::client_sig_name(0x00), "unknown", "an undefined bClientSig is reported, not guessed");
+    TEST_STR(openmailstudio::ltp::client_sig_name(0xBC), "PC", "bClientSig name");
+    TEST_STR(openmailstudio::ltp::client_sig_name(0x7C), "TC", "bClientSig name for a table context");
+    TEST_STR(openmailstudio::ltp::client_sig_name(0xB5), "BTH", "bClientSig name for a bare tree");
+    TEST_STR(openmailstudio::ltp::client_sig_name(0x00), "unknown", "an undefined bClientSig is reported, not guessed");
 
     std::vector<uint8_t> not_an_hn = make_block();
     not_an_hn[2] = 0x00;
@@ -260,18 +260,18 @@ void check_page_map_in_the_fullest_measured_block() {
 void check_hid_arithmetic() {
     // [MS-PST] 2.3.1.1 as written: hidType(5) | hidIndex(11) | hidBlockIndex(16).
     constexpr FileProfile k512 = FileProfile::kPst;
-    TEST_EQ(ost2pst::ltp::hid_index(0x20, k512), 1, "HID 0x20 is allocation 1");
-    TEST_EQ(ost2pst::ltp::hid_index(0x40, k512), 2, "HID 0x40 is allocation 2");
-    TEST_EQ(ost2pst::ltp::hid_block_index(0x20, k512), 0, "HID 0x20 lives in data block 0");
-    TEST_EQ(ost2pst::ltp::hid_block_index(0x00030020, k512), 3,
+    TEST_EQ(openmailstudio::ltp::hid_index(0x20, k512), 1, "HID 0x20 is allocation 1");
+    TEST_EQ(openmailstudio::ltp::hid_index(0x40, k512), 2, "HID 0x40 is allocation 2");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(0x20, k512), 0, "HID 0x20 lives in data block 0");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(0x00030020, k512), 3,
             "the top 16 bits are the data block index");
-    TEST_EQ(ost2pst::ltp::hid_index(0x00030020, k512), 1, "the allocation index survives a block index");
-    TEST_EQ(ost2pst::ltp::hid_type(0x20), 0, "hidType 0 is a heap id");
-    TEST_EQ(ost2pst::ltp::hid_type(0x21), 1, "hidType 1 is a node id");
-    TEST_CHECK(ost2pst::ltp::hid_is_valid(0x20, k512));
-    TEST_CHECK(!ost2pst::ltp::hid_is_valid(0x00, k512));
-    TEST_CHECK(!ost2pst::ltp::hid_is_valid(0x21, k512));
-    TEST_CHECK(!ost2pst::ltp::hid_is_valid(0x1F, k512));
+    TEST_EQ(openmailstudio::ltp::hid_index(0x00030020, k512), 1, "the allocation index survives a block index");
+    TEST_EQ(openmailstudio::ltp::hid_type(0x20), 0, "hidType 0 is a heap id");
+    TEST_EQ(openmailstudio::ltp::hid_type(0x21), 1, "hidType 1 is a node id");
+    TEST_CHECK(openmailstudio::ltp::hid_is_valid(0x20, k512));
+    TEST_CHECK(!openmailstudio::ltp::hid_is_valid(0x00, k512));
+    TEST_CHECK(!openmailstudio::ltp::hid_is_valid(0x21, k512));
+    TEST_CHECK(!openmailstudio::ltp::hid_is_valid(0x1F, k512));
 
     // The 4 KiB profile widens the same two fields to 14 and 13 bits (libpff "64-bit 4k page table value
     // reference" :1558-1559). A HID is (allocation << 5) | hidType, so allocation 2048 is HID 0x10000:
@@ -279,19 +279,19 @@ void check_hid_arithmetic() {
     constexpr FileProfile k4k = FileProfile::kOst;
     const uint32_t alloc_2047 = 2047u << 5;
     const uint32_t alloc_2048 = 2048u << 5;
-    TEST_EQ(ost2pst::ltp::hid_index(alloc_2047, k512), 2047, "allocation 2047 fits the 11-bit field");
-    TEST_EQ(ost2pst::ltp::hid_index(alloc_2048, k512), 0, "allocation 2048 wraps under the 11-bit field");
-    TEST_EQ(ost2pst::ltp::hid_block_index(alloc_2048, k512), 1,
+    TEST_EQ(openmailstudio::ltp::hid_index(alloc_2047, k512), 2047, "allocation 2047 fits the 11-bit field");
+    TEST_EQ(openmailstudio::ltp::hid_index(alloc_2048, k512), 0, "allocation 2048 wraps under the 11-bit field");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(alloc_2048, k512), 1,
             "and the 512 profile reads the overflow as data block 1");
-    TEST_CHECK(!ost2pst::ltp::hid_is_valid(alloc_2048, k512));
-    TEST_EQ(ost2pst::ltp::hid_index(alloc_2048, k4k), 2048, "the 14-bit field reads allocation 2048");
-    TEST_EQ(ost2pst::ltp::hid_block_index(alloc_2048, k4k), 0, "and it stays in block 0");
-    TEST_CHECK(ost2pst::ltp::hid_is_valid(alloc_2048, k4k));
-    TEST_EQ(ost2pst::ltp::hid_index(0x3FFFu << 5, k4k), 0x3FFF,
+    TEST_CHECK(!openmailstudio::ltp::hid_is_valid(alloc_2048, k512));
+    TEST_EQ(openmailstudio::ltp::hid_index(alloc_2048, k4k), 2048, "the 14-bit field reads allocation 2048");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(alloc_2048, k4k), 0, "and it stays in block 0");
+    TEST_CHECK(openmailstudio::ltp::hid_is_valid(alloc_2048, k4k));
+    TEST_EQ(openmailstudio::ltp::hid_index(0x3FFFu << 5, k4k), 0x3FFF,
             "the 14-bit allocation field tops out at 16383");
-    TEST_EQ(ost2pst::ltp::hid_index(0x4000u << 5, k4k), 0,
+    TEST_EQ(openmailstudio::ltp::hid_index(0x4000u << 5, k4k), 0,
             "one bit past the 14-bit field is not an allocation");
-    TEST_EQ(ost2pst::ltp::hid_block_index(0x4000u << 5, k4k), 1, "it becomes the first block bit");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(0x4000u << 5, k4k), 1, "it becomes the first block bit");
 
     // The same bytes name different things under the two profiles. 0x00701A80 is the RowIndex BTH root of
     // the sample OST's Inbox: under the 4 KiB widths it is allocation 212 of data block 14, which is the
@@ -299,19 +299,19 @@ void check_hid_arithmetic() {
     // (it fits the narrower field) but the block index is 8 times too big -- the discrepancy the withdrawn
     // "hidBlockIndex counts 8,192-byte units" note was papering over.
     const uint32_t inbox_root = 0x00701A80;
-    TEST_EQ(ost2pst::ltp::hid_block_index(inbox_root, k4k), 14, "4k: block = hid >> 19");
-    TEST_EQ(ost2pst::ltp::hid_index(inbox_root, k4k), 212, "4k: allocation = (hid >> 5) & 0x3FFF");
-    TEST_EQ(ost2pst::ltp::hid_block_index(inbox_root, k512), 112, "512 widths name block 112 instead");
-    TEST_EQ(ost2pst::ltp::hid_index(inbox_root, k512), 212, "while the allocation stays 212");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(inbox_root, k4k), 14, "4k: block = hid >> 19");
+    TEST_EQ(openmailstudio::ltp::hid_index(inbox_root, k4k), 212, "4k: allocation = (hid >> 5) & 0x3FFF");
+    TEST_EQ(openmailstudio::ltp::hid_block_index(inbox_root, k512), 112, "512 widths name block 112 instead");
+    TEST_EQ(openmailstudio::ltp::hid_index(inbox_root, k512), 212, "while the allocation stays 212");
 
     // 13 block bits: 8191 is the last data block a 4 KiB HID can name, and a non-zero block index has to
     // survive the split intact.
-    TEST_EQ(ost2pst::ltp::hid_block_index(0x20 | (8191u << 19), k4k), 8191,
+    TEST_EQ(openmailstudio::ltp::hid_block_index(0x20 | (8191u << 19), k4k), 8191,
             "the 13-bit block field tops out at 8191");
-    TEST_EQ(ost2pst::ltp::hid_block_index(0x20 | (5u << 19), k4k), 5, "a non-zero block index survives");
-    TEST_EQ(ost2pst::ltp::hid_index(0x20 | (5u << 19), k4k), 1, "and does not eat the allocation index");
-    TEST_CHECK(!ost2pst::ltp::hid_is_valid(0x21 | (5u << 19), k4k));
-    TEST_CHECK(ost2pst::ltp::hid_is_valid(0x20 | (5u << 19), k4k));
+    TEST_EQ(openmailstudio::ltp::hid_block_index(0x20 | (5u << 19), k4k), 5, "a non-zero block index survives");
+    TEST_EQ(openmailstudio::ltp::hid_index(0x20 | (5u << 19), k4k), 1, "and does not eat the allocation index");
+    TEST_CHECK(!openmailstudio::ltp::hid_is_valid(0x21 | (5u << 19), k4k));
+    TEST_CHECK(openmailstudio::ltp::hid_is_valid(0x20 | (5u << 19), k4k));
 }
 
 } // namespace
@@ -322,5 +322,5 @@ int main() {
     check_page_map_rejects_nonsense();
     check_page_map_in_the_fullest_measured_block();
     check_hid_arithmetic();
-    return ost2pst::test::finish("ltp_hn_test");
+    return openmailstudio::test::finish("ltp_hn_test");
 }

@@ -2,9 +2,9 @@
 #include <deque>
 #include <map>
 #include "browse_reply.h"
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/standalone_file.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 class BrowsePreview {
     struct RenderContext {
         uint32_t nid = 0;
@@ -36,4 +36,4 @@ class BrowsePreview {
     void resource(const gui::browse::Request& r, msg::BrowseSession* session,
                   msg::StandaloneFile* single, const msg::BrowseCancel& cancel, BrowseReply& reply);
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

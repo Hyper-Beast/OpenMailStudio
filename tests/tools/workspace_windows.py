@@ -25,7 +25,7 @@ def visit(hwnd, _):
     if owner.value == pid and u.IsWindowVisible(hwnd):
         name = c.create_unicode_buffer(128)
         u.GetClassNameW(hwnd, name, len(name))
-        if name.value == "OST2PSTWorkspace":
+        if name.value == "OpenMailStudioWorkspace":
             child = bool(u.GetWindow(hwnd, 4))
             if len(sys.argv) == 4 and not child:
                 u.ShowWindow(hwnd, 9)

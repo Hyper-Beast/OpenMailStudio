@@ -10,14 +10,14 @@
 #include <string_view>
 #include <vector>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ltp/tc.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ltp/tc.h"
 
-using namespace ost2pst;
-using namespace ost2pst::ltp;
+using namespace openmailstudio;
+using namespace openmailstudio::ltp;
 
 namespace {
 

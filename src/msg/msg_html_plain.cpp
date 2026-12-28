@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using S = std::string_view;
 bool space(char c) {
@@ -330,4 +330,4 @@ std::optional<std::string> msg_html_plain(std::string_view html, bool allow_fina
     t.flush();
     return std::move(t.out);
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

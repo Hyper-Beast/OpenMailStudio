@@ -8,7 +8,7 @@
 #include "msg_html_rtf.h"
 #include "rtf_html.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // MS-OXRTFEX 2.2.3: the HTMLTAG destination is not rendered by an RTF
 // reader, whereas the htmlrtf run is. This small renderer is for the file
 // provider's meeting fallback only. Unknown controls and fields fail closed.
@@ -170,4 +170,4 @@ std::optional<std::vector<uint8_t>> msg_meeting_plain(std::span<const uint8_t> p
     auto b = reinterpret_cast<const uint8_t*>(wide.data());
     return std::vector<uint8_t>(b, b + wide.size() * sizeof(wchar_t));
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

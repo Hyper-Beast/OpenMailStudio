@@ -8,7 +8,7 @@
 #include "../../src/cli/msg_account_supplement.h"
 #include "test_support.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using Bytes = std::vector<uint8_t>;
 int main() {
     wchar_t dir[MAX_PATH]{}, file[MAX_PATH]{};
@@ -18,7 +18,7 @@ int main() {
         const wchar_t* path;
         ~Cleanup() { DeleteFileW(path); }
     } cleanup{file};
-    const std::string marker = "OST2PST-ACCOUNT\x01", snapshot(64, 'a');
+    const std::string marker = "OPENMAILSTUDIO-ACCOUNT\x01", snapshot(64, 'a');
     constexpr uint32_t nid = 0x200024;
     const uint32_t tags[] = {0x65e20102, 0x300b0102, 0x1035001f,
                              0x00710102, 0x8580001f, 0x8581001f};

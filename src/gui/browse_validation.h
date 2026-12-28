@@ -2,7 +2,7 @@
 #include <algorithm>
 #include "browse_protocol.h"
 
-namespace ost2pst::gui::browse::validation {
+namespace openmailstudio::gui::browse::validation {
 inline bool text(const Json& j, std::string_view key, size_t cap) {
     const auto* p = j.at(key);
     return p && p->kind == Json::Kind::kString && p->text.size() <= cap &&
@@ -17,4 +17,4 @@ inline bool digest(const std::string& s) {
                return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
            });
 }
-} // namespace ost2pst::gui::browse::validation
+} // namespace openmailstudio::gui::browse::validation

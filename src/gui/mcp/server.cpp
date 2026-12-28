@@ -10,8 +10,8 @@
 #include "config.h"
 #include "history.h"
 #include "mcp-version.h"
-#include "ost2pst/util/sha256.h"
-namespace ost2pst::gui::mcp {
+#include "openmailstudio/util/sha256.h"
+namespace openmailstudio::gui::mcp {
 void QueuedPaths::capture(const J& args) {
     auto remember = [&](const S& raw) {
         if (raw.find(':') == S::npos || files.contains(raw))
@@ -700,4 +700,4 @@ int serve(int argc, wchar_t** argv, bool packaged, bool development) {
         return 1;
     }
 }
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

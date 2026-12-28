@@ -17,59 +17,59 @@
 #include <psapi.h>
 // clang-format on
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/subtree_dump.h"
-#include "ost2pst/msg/inventory.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/msg/node_class.h"
-#include "ost2pst/msg/subset.h"
-#include "ost2pst/ndb/header.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/ndb_read.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/subtree_dump.h"
+#include "openmailstudio/msg/inventory.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/msg/node_class.h"
+#include "openmailstudio/msg/subset.h"
+#include "openmailstudio/ndb/header.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/ndb_read.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/status.h"
 
 #include "read_only.h"
 
 namespace {
 
-using ost2pst::cli::parse_count;
-using ost2pst::cli::parse_nid;
-using ost2pst::cli::to_utf8;
-using ost2pst::ltp::DataTreeCounters;
-using ost2pst::ltp::FolderWalkStats;
-using ost2pst::ltp::LtpFolder;
-using ost2pst::ltp::LtpHeapCounters;
-using ost2pst::ltp::LtpNodeDump;
-using ost2pst::ltp::LtpPcCounters;
-using ost2pst::ltp::LtpPropertyValue;
-using ost2pst::ltp::LtpReadOptions;
-using ost2pst::ltp::LtpReadReport;
-using ost2pst::ltp::LtpTcCounters;
-using ost2pst::ltp::SubnodeStats;
-using ost2pst::ndb::AMapBitOrder;
-using ost2pst::ndb::AMapCounters;
-using ost2pst::ndb::BlockCounters;
-using ost2pst::ndb::BlockReadCounters;
-using ost2pst::ndb::BTreeStats;
-using ost2pst::ndb::CrcVariantTally;
-using ost2pst::ndb::Header;
-using ost2pst::ndb::HeaderCrcReport;
-using ost2pst::ndb::NdbReadCounters;
-using ost2pst::ndb::NdbReadOptions;
-using ost2pst::ndb::NdbReadReport;
-using ost2pst::ndb::PageGridCounters;
-using ost2pst::ndb::ProbeCounters;
-using ost2pst::ndb::ProbeOptions;
-using ost2pst::ndb::ProbeReport;
-using ost2pst::ndb::Root;
-using ost2pst::util::FileReader;
+using openmailstudio::cli::parse_count;
+using openmailstudio::cli::parse_nid;
+using openmailstudio::cli::to_utf8;
+using openmailstudio::ltp::DataTreeCounters;
+using openmailstudio::ltp::FolderWalkStats;
+using openmailstudio::ltp::LtpFolder;
+using openmailstudio::ltp::LtpHeapCounters;
+using openmailstudio::ltp::LtpNodeDump;
+using openmailstudio::ltp::LtpPcCounters;
+using openmailstudio::ltp::LtpPropertyValue;
+using openmailstudio::ltp::LtpReadOptions;
+using openmailstudio::ltp::LtpReadReport;
+using openmailstudio::ltp::LtpTcCounters;
+using openmailstudio::ltp::SubnodeStats;
+using openmailstudio::ndb::AMapBitOrder;
+using openmailstudio::ndb::AMapCounters;
+using openmailstudio::ndb::BlockCounters;
+using openmailstudio::ndb::BlockReadCounters;
+using openmailstudio::ndb::BTreeStats;
+using openmailstudio::ndb::CrcVariantTally;
+using openmailstudio::ndb::Header;
+using openmailstudio::ndb::HeaderCrcReport;
+using openmailstudio::ndb::NdbReadCounters;
+using openmailstudio::ndb::NdbReadOptions;
+using openmailstudio::ndb::NdbReadReport;
+using openmailstudio::ndb::PageGridCounters;
+using openmailstudio::ndb::ProbeCounters;
+using openmailstudio::ndb::ProbeOptions;
+using openmailstudio::ndb::ProbeReport;
+using openmailstudio::ndb::Root;
+using openmailstudio::util::FileReader;
 
 // Exit codes are part of the CLI contract: scripts/verify.sh reads them.
 enum ExitCode {
@@ -155,8 +155,8 @@ void print_usage() {
 ParseResult parse_options(int argc, wchar_t** argv, std::wstring& path, Action& action,
                           ProbeOptions& options, NdbReadOptions& ndb_options,
                           LtpReadOptions& ltp_options,
-                          ost2pst::msg::InventoryOptions& inventory_options,
-                          ost2pst::msg::SubsetOptions& subset_options, uint64_t& subtree_nid,
+                          openmailstudio::msg::InventoryOptions& inventory_options,
+                          openmailstudio::msg::SubsetOptions& subset_options, uint64_t& subtree_nid,
                           uint64_t& subset_nid) {
     bool action_chosen = false;
     // Options may precede the action. Require every option to apply to the chosen read.
@@ -296,7 +296,7 @@ ParseResult parse_options(int argc, wchar_t** argv, std::wstring& path, Action& 
 void print_header(const Header& header) {
     printf("HEADER\n");
     printf("  dwMagic           0x%08X\n", header.dw_magic);
-    printf("  wMagicClient      %s\n", ost2pst::ndb::magic_client_text(header).c_str());
+    printf("  wMagicClient      %s\n", openmailstudio::ndb::magic_client_text(header).c_str());
     printf("  wVer              %u\n", static_cast<unsigned>(header.w_ver));
     printf("  wVerClient        %u\n", static_cast<unsigned>(header.w_ver_client));
     printf("  bPlatform         create 0x%02X access 0x%02X\n",
@@ -336,12 +336,12 @@ void print_header_crcs(const HeaderCrcReport& crcs) {
            crcs.computed_full, crcs.full_ok ? "OK" : "MISMATCH");
 }
 
-void print_blocks(const BlockCounters& blocks, ost2pst::ndb::FileProfile profile,
+void print_blocks(const BlockCounters& blocks, openmailstudio::ndb::FileProfile profile,
                   const ProbeOptions& options) {
     printf("BLOCKS (granularity %llu, trailer %llu, max cb %u)\n",
-           static_cast<unsigned long long>(ost2pst::ndb::block_granularity(profile)),
-           static_cast<unsigned long long>(ost2pst::ndb::block_trailer_size(profile)),
-           static_cast<unsigned>(ost2pst::ndb::block_max_cb(profile)));
+           static_cast<unsigned long long>(openmailstudio::ndb::block_granularity(profile)),
+           static_cast<unsigned long long>(openmailstudio::ndb::block_trailer_size(profile)),
+           static_cast<unsigned>(openmailstudio::ndb::block_max_cb(profile)));
     printf("  indexed           %llu, verified %llu%s\n",
            static_cast<unsigned long long>(blocks.indexed),
            static_cast<unsigned long long>(blocks.verified),
@@ -358,7 +358,7 @@ void print_blocks(const BlockCounters& blocks, ost2pst::ndb::FileProfile profile
     printf("  CRC over cb     %llu ok, %llu failed\n",
            static_cast<unsigned long long>(blocks.crc_ok),
            static_cast<unsigned long long>(blocks.crc_failed));
-    if (profile == ost2pst::ndb::FileProfile::kOst) {
+    if (profile == openmailstudio::ndb::FileProfile::kOst) {
         printf("  OST trailer     type=block %llu, other %llu; uncompressed cb agrees %llu, "
                "mismatches %llu\n",
                static_cast<unsigned long long>(blocks.type_block),
@@ -375,12 +375,12 @@ void print_blocks(const BlockCounters& blocks, ost2pst::ndb::FileProfile profile
     printf("  out of range      %llu\n", static_cast<unsigned long long>(blocks.out_of_range));
 }
 
-void print_amap(const AMapCounters& amap, ost2pst::ndb::FileProfile profile,
+void print_amap(const AMapCounters& amap, openmailstudio::ndb::FileProfile profile,
                 const ProbeOptions& options) {
     printf("AMAP (bit order %s, interval %llu, units per region %llu)\n",
-           ost2pst::ndb::amap_bit_order_name(options.amap_bit_order),
-           static_cast<unsigned long long>(ost2pst::ndb::amap_interval(profile)),
-           static_cast<unsigned long long>(ost2pst::ndb::amap_units(profile)));
+           openmailstudio::ndb::amap_bit_order_name(options.amap_bit_order),
+           static_cast<unsigned long long>(openmailstudio::ndb::amap_interval(profile)),
+           static_cast<unsigned long long>(openmailstudio::ndb::amap_units(profile)));
     printf("  regions           %llu scanned, %llu fully valid, self-mapping byte OK on %llu\n",
            static_cast<unsigned long long>(amap.regions),
            static_cast<unsigned long long>(amap.regions_valid),
@@ -397,10 +397,10 @@ void print_amap(const AMapCounters& amap, ost2pst::ndb::FileProfile profile,
            static_cast<unsigned long long>(amap.misses_indexed));
 }
 
-void print_grid(const PageGridCounters& grid, ost2pst::ndb::FileProfile profile) {
+void print_grid(const PageGridCounters& grid, openmailstudio::ndb::FileProfile profile) {
     printf("PAGE GRID (page %llu, trailer at +%llu)\n",
-           static_cast<unsigned long long>(ost2pst::ndb::page_size(profile)),
-           static_cast<unsigned long long>(ost2pst::ndb::bt_trailer_offset(profile)));
+           static_cast<unsigned long long>(openmailstudio::ndb::page_size(profile)),
+           static_cast<unsigned long long>(openmailstudio::ndb::bt_trailer_offset(profile)));
     printf("  slots             %llu, trailer-shaped %llu, CRC and wSig both valid %llu\n",
            static_cast<unsigned long long>(grid.slots),
            static_cast<unsigned long long>(grid.candidates),
@@ -408,11 +408,11 @@ void print_grid(const PageGridCounters& grid, ost2pst::ndb::FileProfile profile)
     printf("  failures          %llu CRC, %llu wSig\n",
            static_cast<unsigned long long>(grid.crc_failed),
            static_cast<unsigned long long>(grid.sig_failed));
-    for (uint8_t ptype = ost2pst::ndb::kFirstPageType; ptype <= ost2pst::ndb::kLastPageType;
+    for (uint8_t ptype = openmailstudio::ndb::kFirstPageType; ptype <= openmailstudio::ndb::kLastPageType;
          ++ptype) {
-        const size_t slot = ptype - ost2pst::ndb::kFirstPageType;
+        const size_t slot = ptype - openmailstudio::ndb::kFirstPageType;
         printf("  %-6s pages     %6llu candidates, %6llu valid\n",
-               ost2pst::ndb::page_type_name(ptype),
+               openmailstudio::ndb::page_type_name(ptype),
                static_cast<unsigned long long>(grid.by_ptype[slot]),
                static_cast<unsigned long long>(grid.accepted_by_ptype[slot]));
     }
@@ -448,11 +448,11 @@ void print_tally(const char* label, const CrcVariantTally& tally) {
            static_cast<unsigned long long>(tally.match_seed_ones_complement));
 }
 
-void print_failures(uint64_t total, const std::vector<ost2pst::ndb::ProbeFailure>& failures) {
+void print_failures(uint64_t total, const std::vector<openmailstudio::ndb::ProbeFailure>& failures) {
     printf("FINDINGS\n");
     printf("  total             %llu (%zu shown)\n", static_cast<unsigned long long>(total),
            failures.size());
-    for (const ost2pst::ndb::ProbeFailure& failure : failures) {
+    for (const openmailstudio::ndb::ProbeFailure& failure : failures) {
         printf("  0x%08llX %-22s value 0x%llX %s\n",
                static_cast<unsigned long long>(failure.offset), failure.field.c_str(),
                static_cast<unsigned long long>(failure.value), failure.detail.c_str());
@@ -542,7 +542,7 @@ void print_ndb_nbt(const NdbReadReport& report) {
            static_cast<unsigned long long>(counters.nbt_bid_data_missing),
            static_cast<unsigned long long>(counters.nbt_bid_sub_missing));
     printf("  per nidType       %-24s %8s %8s %8s\n", "type", "entries", "bidData", "bidSub");
-    for (const ost2pst::ndb::NidTypeCount& count : report.nid_types) {
+    for (const openmailstudio::ndb::NidTypeCount& count : report.nid_types) {
         printf("                    0x%02X %-21s %8llu %8llu %8llu\n", count.nid_type,
                nid_type_name(count.nid_type), static_cast<unsigned long long>(count.entries),
                static_cast<unsigned long long>(count.with_bid_data),
@@ -577,7 +577,7 @@ void print_ndb_coverage(const NdbReadReport& report, uint64_t peak_bytes, double
     printf("  regions           %llu scanned, %llu valid\n",
            static_cast<unsigned long long>(counters.amap_regions),
            static_cast<unsigned long long>(counters.amap_regions_valid));
-    const uint64_t mapped = counters.amap_regions * ost2pst::ndb::amap_units(report.profile);
+    const uint64_t mapped = counters.amap_regions * openmailstudio::ndb::amap_units(report.profile);
     printf("  allocated units   %llu of %llu mapped by the chain\n",
            static_cast<unsigned long long>(counters.amap_units_allocated),
            static_cast<unsigned long long>(mapped));
@@ -653,7 +653,7 @@ void print_ltp_heap(const LtpHeapCounters& heap) {
     printf("  bClientSig        %-14s %8s\n", "value", "nodes");
     for (const auto& item : heap.client_sigs) {
         printf("                    0x%02X %-13s %8llu\n", static_cast<unsigned>(item.first),
-               ost2pst::ltp::client_sig_name(static_cast<uint8_t>(item.first)),
+               openmailstudio::ltp::client_sig_name(static_cast<uint8_t>(item.first)),
                static_cast<unsigned long long>(item.second));
     }
 }
@@ -719,7 +719,7 @@ void print_ltp_pcs(const LtpPcCounters& pcs) {
     printf("  property types    %-24s %8s\n", "type", "records");
     for (const auto& item : pcs.prop_types) {
         printf("                    0x%04X %-21s %8llu\n", static_cast<unsigned>(item.first),
-               ost2pst::ltp::prop_type_info(item.first).name,
+               openmailstudio::ltp::prop_type_info(item.first).name,
                static_cast<unsigned long long>(item.second));
     }
 }
@@ -749,7 +749,7 @@ void print_ltp_npm(const LtpReadReport& report) {
         printf("  read              no Property Context behind that NID\n");
         return;
     }
-    const ost2pst::ltp::NameIdStats& npm = report.npm;
+    const openmailstudio::ltp::NameIdStats& npm = report.npm;
     printf("  named properties  %llu (%llu string names, %llu numeric names)\n",
            static_cast<unsigned long long>(report.named_properties),
            static_cast<unsigned long long>(npm.entries_string),
@@ -802,7 +802,7 @@ void print_ltp_smq(const LtpReadReport& report) {
         printf("  present           no NBT entry carries this NID\n");
         return;
     }
-    const ost2pst::ltp::QueueStats& queue = report.smq;
+    const openmailstudio::ltp::QueueStats& queue = report.smq;
     if (queue.bytes == 0) {
         printf("  queue             drained: the node names no data block\n");
     }
@@ -823,7 +823,7 @@ void print_ltp_smq(const LtpReadReport& report) {
         printf("(none)");
     }
     for (const auto& item : report.sud_types) {
-        printf("0x%04X %s=%llu ", item.first, ost2pst::ltp::sud_type_name(item.first),
+        printf("0x%04X %s=%llu ", item.first, openmailstudio::ltp::sud_type_name(item.first),
                static_cast<unsigned long long>(item.second));
     }
     printf("\n");
@@ -888,21 +888,21 @@ void print_ltp_dump(const LtpReadReport& report) {
     }
     printf("NODE DUMP\n");
     if (report.dump_error) {
-        printf("  %s\n", ost2pst::util::format_error(*report.dump_error).c_str());
+        printf("  %s\n", openmailstudio::util::format_error(*report.dump_error).c_str());
         return;
     }
     const LtpNodeDump& dump = *report.dump;
     printf("  nid               0x%08llX nidType 0x%02X %s\n",
            static_cast<unsigned long long>(dump.nid),
-           static_cast<unsigned>(ost2pst::ltp::nid_type(dump.nid)),
-           nid_type_name(static_cast<uint8_t>(ost2pst::ltp::nid_type(dump.nid))));
+           static_cast<unsigned>(openmailstudio::ltp::nid_type(dump.nid)),
+           nid_type_name(static_cast<uint8_t>(openmailstudio::ltp::nid_type(dump.nid))));
     printf("  bidData           %llu, bidSub %llu, nidParent 0x%llX\n",
            static_cast<unsigned long long>(dump.bid_data),
            static_cast<unsigned long long>(dump.bid_sub),
            static_cast<unsigned long long>(dump.nid_parent));
     printf("  heap node         bClientSig 0x%02X %s, %llu bytes, %llu allocations\n",
            static_cast<unsigned>(dump.client_sig),
-           ost2pst::ltp::client_sig_name(static_cast<uint8_t>(dump.client_sig)),
+           openmailstudio::ltp::client_sig_name(static_cast<uint8_t>(dump.client_sig)),
            static_cast<unsigned long long>(dump.heap_bytes),
            static_cast<unsigned long long>(dump.allocations));
     printf("  entries           %llu, %llu values answered, %llu unresolved\n", dump.values.size(),
@@ -920,7 +920,7 @@ void print_ltp_dump(const LtpReadReport& report) {
            static_cast<unsigned long long>(dump.named_unresolved));
     for (const LtpPropertyValue& item : dump.values) {
         printf("    tag 0x%08X %-22s %s\n", item.tag,
-               ost2pst::ltp::prop_type_info(ost2pst::ltp::tc_prop_type_of_tag(item.tag)).name,
+               openmailstudio::ltp::prop_type_info(openmailstudio::ltp::tc_prop_type_of_tag(item.tag)).name,
                one_line(item.value).c_str());
         if (!item.named) {
             continue;
@@ -929,13 +929,13 @@ void print_ltp_dump(const LtpReadReport& report) {
         // property IS; the tag alone cannot tell two same-named properties in different property
         // sets apart.
         printf("      identity        wGuid %u %s", static_cast<unsigned>(item.guid_index),
-               ost2pst::ltp::name_id_guid_kind_name(item.guid_kind));
+               openmailstudio::ltp::name_id_guid_kind_name(item.guid_kind));
         if (item.guid_resolved) {
             const char* origin = item.guid_from_file ? "(from the file)" : "(reference value)";
-            printf(" %s %s", ost2pst::ltp::name_id_guid_text(item.guid).c_str(), origin);
+            printf(" %s %s", openmailstudio::ltp::name_id_guid_text(item.guid).c_str(), origin);
         }
         if (item.name_resolved) {
-            printf(" N == 1 name \"%s\"", one_line(ost2pst::ltp::name_id_utf8(item.name)).c_str());
+            printf(" N == 1 name \"%s\"", one_line(openmailstudio::ltp::name_id_utf8(item.name)).c_str());
         } else if (item.name_is_string) {
             printf(" N == 1 name the String Stream does not hold");
         } else {
@@ -947,21 +947,21 @@ void print_ltp_dump(const LtpReadReport& report) {
 
 // The subnode dump prints what ltp::dump_subtree measured. Every number here came through the
 // production seams, so this section is evidence about the reader's own answer, not a second decode.
-const char* node_open_name(ost2pst::ltp::NodeOpen opened) {
+const char* node_open_name(openmailstudio::ltp::NodeOpen opened) {
     switch (opened) {
-    case ost2pst::ltp::NodeOpen::kOk:
+    case openmailstudio::ltp::NodeOpen::kOk:
         return "opened";
-    case ost2pst::ltp::NodeOpen::kNotHeapNode:
+    case openmailstudio::ltp::NodeOpen::kNotHeapNode:
         return "no HNHDR";
-    case ost2pst::ltp::NodeOpen::kUnreadable:
+    case openmailstudio::ltp::NodeOpen::kUnreadable:
         return "unreadable";
-    case ost2pst::ltp::NodeOpen::kDataTreeFailed:
+    case openmailstudio::ltp::NodeOpen::kDataTreeFailed:
         return "data tree failed";
     }
     return "unknown";
 }
 
-const char* pc_value_kind(const ost2pst::ltp::DumpPcValue& value) {
+const char* pc_value_kind(const openmailstudio::ltp::DumpPcValue& value) {
     if (value.absent) {
         return "absent";
     }
@@ -977,10 +977,10 @@ const char* pc_value_kind(const ost2pst::ltp::DumpPcValue& value) {
     return "unanswered";
 }
 
-void print_dump_node(const ost2pst::ltp::DumpNode& node, const char* label) {
+void print_dump_node(const openmailstudio::ltp::DumpNode& node, const char* label) {
     printf("%s 0x%08llX nidType 0x%02X %s\n", label,
            static_cast<unsigned long long>(node.local_nid), static_cast<unsigned>(node.nid_type),
-           ost2pst::ltp::nid_type_name(static_cast<uint32_t>(node.nid_type)));
+           openmailstudio::ltp::nid_type_name(static_cast<uint32_t>(node.nid_type)));
     if (node.has_parent) {
         printf("   depth %llu, named by subnode 0x%08llX's list\n",
                static_cast<unsigned long long>(node.depth),
@@ -996,7 +996,7 @@ void print_dump_node(const ost2pst::ltp::DumpNode& node, const char* label) {
            static_cast<unsigned long long>(node.bid_sub), node.sub_internal ? " (internal)" : "");
     printf("   block %s, bClientSig 0x%02X %s, heap %llu bytes, %llu allocations\n",
            node_open_name(node.opened), static_cast<unsigned>(node.client_sig),
-           ost2pst::ltp::client_sig_name(static_cast<uint8_t>(node.client_sig)),
+           openmailstudio::ltp::client_sig_name(static_cast<uint8_t>(node.client_sig)),
            static_cast<unsigned long long>(node.heap_bytes),
            static_cast<unsigned long long>(node.allocations));
     if (node.data_blocks != 0) {
@@ -1008,9 +1008,9 @@ void print_dump_node(const ost2pst::ltp::DumpNode& node, const char* label) {
         printf("   Property Context %llu records, %llu listed\n",
                static_cast<unsigned long long>(node.pc_records),
                static_cast<unsigned long long>(node.pc.size()));
-        for (const ost2pst::ltp::DumpPcValue& item : node.pc) {
+        for (const openmailstudio::ltp::DumpPcValue& item : node.pc) {
             printf("     tag 0x%08X %-22s hnid 0x%08X %-18s %llu bytes\n", item.tag,
-                   ost2pst::ltp::prop_type_info(ost2pst::ltp::tc_prop_type_of_tag(item.tag)).name,
+                   openmailstudio::ltp::prop_type_info(openmailstudio::ltp::tc_prop_type_of_tag(item.tag)).name,
                    item.hnid, pc_value_kind(item), static_cast<unsigned long long>(item.bytes));
         }
     }
@@ -1027,7 +1027,7 @@ void print_dump_node(const ost2pst::ltp::DumpNode& node, const char* label) {
                where, static_cast<unsigned long long>(node.tc.matrix_bytes),
                static_cast<unsigned long long>(node.tc.matrix_stored_bytes),
                static_cast<unsigned long long>(node.tc.matrix_blocks));
-        for (const ost2pst::ltp::TcColumn& column : node.tc.column_list) {
+        for (const openmailstudio::ltp::TcColumn& column : node.tc.column_list) {
             printf("     column tag 0x%08X ibData %u cbData %u iBit %u\n", column.tag,
                    static_cast<unsigned>(column.ib_data), static_cast<unsigned>(column.cb_data),
                    static_cast<unsigned>(column.i_bit));
@@ -1045,16 +1045,16 @@ void print_dump_node(const ost2pst::ltp::DumpNode& node, const char* label) {
     }
 }
 
-void print_subtree(const ost2pst::ltp::SubtreeDump& dump,
-                   const ost2pst::ndb::BlockReadCounters& blocks) {
+void print_subtree(const openmailstudio::ltp::SubtreeDump& dump,
+                   const openmailstudio::ndb::BlockReadCounters& blocks) {
     printf("SUBTREE DUMP\n");
     print_dump_node(dump.root, "node");
     printf("SUBNODES  %llu listed%s\n", static_cast<unsigned long long>(dump.subnodes.size()),
            dump.capped ? " (a work cap cut the dump short)" : "");
-    for (const ost2pst::ltp::DumpNode& node : dump.subnodes) {
+    for (const openmailstudio::ltp::DumpNode& node : dump.subnodes) {
         print_dump_node(node, "  subnode");
     }
-    const ost2pst::ltp::SubnodeStats& stats = dump.stats;
+    const openmailstudio::ltp::SubnodeStats& stats = dump.stats;
     printf("SUBNODE WALK\n");
     printf("  searches          %llu, entries found %llu, blocks read %llu\n",
            static_cast<unsigned long long>(stats.searches),
@@ -1072,7 +1072,7 @@ void print_subtree(const ost2pst::ltp::SubtreeDump& dump,
     printf("  widest            %llu entries in one block, %llu levels deep, stopped short %s\n",
            static_cast<unsigned long long>(stats.max_entries),
            static_cast<unsigned long long>(stats.max_depth), stats.stopped_early ? "yes" : "no");
-    print_ltp_data_trees(dump.trees, ost2pst::ltp::SubnodeStats{});
+    print_ltp_data_trees(dump.trees, openmailstudio::ltp::SubnodeStats{});
     printf("BLOCKS THIS DUMP OPENED\n");
     printf("  requested         %llu, read %llu, not indexed %llu, out of range %llu, %llu bytes\n",
            static_cast<unsigned long long>(blocks.requested),
@@ -1087,7 +1087,7 @@ void print_subtree(const ost2pst::ltp::SubtreeDump& dump,
 // is a node the spec says holds an array, a queue or a BLOB instead of a heap node; an unsupported
 // structure is one the literature names but this reader does not decode; a decode failure is a node
 // whose bytes contradict its own metadata. Only the last one makes the read not clean.
-void print_ltp_findings(const ost2pst::ltp::LtpFindingTally& findings) {
+void print_ltp_findings(const openmailstudio::ltp::LtpFindingTally& findings) {
     if (findings.total == 0) {
         return;
     }
@@ -1098,12 +1098,12 @@ void print_ltp_findings(const ost2pst::ltp::LtpFindingTally& findings) {
            static_cast<unsigned long long>(findings.unsupported));
     printf("  decode failures           %8llu\n",
            static_cast<unsigned long long>(findings.decode_failures));
-    for (const ost2pst::ltp::LtpFinding& finding : findings.items) {
+    for (const openmailstudio::ltp::LtpFinding& finding : findings.items) {
         printf("  %-24s nid 0x%08llX nidType 0x%02X %-22s bid 0x%llX %s: %s\n",
-               ost2pst::ltp::ltp_finding_kind_name(finding.kind),
+               openmailstudio::ltp::ltp_finding_kind_name(finding.kind),
                static_cast<unsigned long long>(finding.nid),
                static_cast<unsigned>(finding.nid_type),
-               ost2pst::ltp::nid_type_name(finding.nid_type),
+               openmailstudio::ltp::nid_type_name(finding.nid_type),
                static_cast<unsigned long long>(finding.bid), finding.field.c_str(),
                one_line(finding.detail).c_str());
     }
@@ -1127,16 +1127,16 @@ void print_ltp_errors(const std::map<std::string, uint64_t>& errors) {
 
 // The M3 inventory report. Every section names what the source contains and, in the completeness
 // section, what it does not -- a count of absent things is never filled in with an invented value.
-void print_inventory(const ost2pst::msg::InventoryReport& report) {
+void print_inventory(const openmailstudio::msg::InventoryReport& report) {
     auto u64 = [](uint64_t value) { return static_cast<unsigned long long>(value); };
 
     printf("INVENTORY: NODE TYPES (nidType, what the two opened sources say, what this run did)\n");
     printf("  NBT entries       %llu\n", u64(report.nid_entries));
     for (const auto& item : report.node_types) {
-        const ost2pst::msg::NodeClassCount& count = item.second;
+        const openmailstudio::msg::NodeClassCount& count = item.second;
         printf("  0x%02X %-18s nodes %8llu subnodes %8llu opened %8llu read %8llu not-read %8llu\n",
                static_cast<unsigned>(item.first),
-               ost2pst::msg::node_disposition_name(count.disposition), u64(count.nodes),
+               openmailstudio::msg::node_disposition_name(count.disposition), u64(count.nodes),
                u64(count.subnode_entries), u64(count.opened), u64(count.read), u64(count.not_read));
         printf("       [MS-PST] %s | libpff: %s\n",
                count.ms_pst_name.empty() ? "(no row)" : count.ms_pst_name.c_str(),
@@ -1144,7 +1144,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
         printf("       why: %s\n", one_line(count.reason).c_str());
     }
 
-    const auto print_messages = [&](const char* label, const ost2pst::msg::MessageStats& stats) {
+    const auto print_messages = [&](const char* label, const openmailstudio::msg::MessageStats& stats) {
         printf("INVENTORY: %s\n", label);
         printf("  scanned           %llu Message objects (%llu left out by a cap)\n",
                u64(stats.nodes), u64(stats.stopped_early));
@@ -1198,7 +1198,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
     };
 
     const auto print_attachments = [&](const char* label,
-                                       const ost2pst::msg::AttachmentStats& stats) {
+                                       const openmailstudio::msg::AttachmentStats& stats) {
         printf("INVENTORY: %s\n", label);
         printf(
             "  attachment objects %llu named by a subnode, %llu opened by a table row, %llu not a"
@@ -1285,7 +1285,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
     printf("INVENTORY: FOLDERS (items attributed by nidParent, [MS-PST] 2.4.5.2)\n");
     printf("  folders           %llu\n", u64(report.folders.size()));
     // The bytes column is what those attachments declare (0x0E20), not what their payloads hold.
-    for (const ost2pst::msg::FolderCounts& folder : report.folders) {
+    for (const openmailstudio::msg::FolderCounts& folder : report.folders) {
         const int indent = static_cast<int>(folder.depth > 30 ? 30 : folder.depth) * 2;
         std::string name = "(no PidTagDisplayName)";
         if (folder.name_present) {
@@ -1296,7 +1296,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
                u64(folder.attachments), u64(folder.attachment_bytes), name.c_str());
     }
 
-    const ost2pst::msg::CompletenessReport& c = report.completeness;
+    const openmailstudio::msg::CompletenessReport& c = report.completeness;
     printf("COMPLETENESS (what the source does not contain)\n");
     printf(
         "  %llu messages with no body form, %llu with no subnode, %llu with no Recipient Table\n",
@@ -1350,7 +1350,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
         }
     }
 
-    const ost2pst::msg::InventoryStatus& s = report.status;
+    const openmailstudio::msg::InventoryStatus& s = report.status;
     printf("STATUS (whether this run read everything it counted)\n");
     printf("  decode failures      %8llu\n", u64(s.decode_failures));
     printf("  logged findings      %8llu\n", u64(s.logged_findings));
@@ -1367,7 +1367,7 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
 
     printf("HEAP (what the seams the inventory used counted)\n");
     print_ltp_heap(report.heap);
-    print_ltp_data_trees(report.data_trees, ost2pst::ltp::SubnodeStats{});
+    print_ltp_data_trees(report.data_trees, openmailstudio::ltp::SubnodeStats{});
     if (!report.errors.empty()) {
         print_ltp_errors(report.errors);
     }
@@ -1376,14 +1376,14 @@ void print_inventory(const ost2pst::msg::InventoryReport& report) {
 // What one folder's conversion would carry. Every number here came through the same seams the
 // production reader uses (open_node, read_pc, read_tc, walk_subnode_entries), so what the source
 // does not hold shows up as a count with a reason instead of disappearing from the report.
-void print_subset(const ost2pst::msg::SubsetReport& report,
-                  const ost2pst::ndb::BlockReadCounters& blocks,
-                  const ost2pst::msg::SubsetOptions& options) {
+void print_subset(const openmailstudio::msg::SubsetReport& report,
+                  const openmailstudio::ndb::BlockReadCounters& blocks,
+                  const openmailstudio::msg::SubsetOptions& options) {
     auto u64 = [](uint64_t value) { return static_cast<unsigned long long>(value); };
 
     uint64_t subnodes_complete = 0;
     uint64_t subnodes_short = 0;
-    for (const ost2pst::msg::SubsetMessage& message : report.messages) {
+    for (const openmailstudio::msg::SubsetMessage& message : report.messages) {
         if (message.subnodes_complete) {
             ++subnodes_complete;
         } else {
@@ -1454,7 +1454,7 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
                                            : "every one fits in a single data block");
 
     // What the source has and this reader could not read. These are the counters the converter
-    // turns into a shortfall and a nonzero exit (src/cli/ost2pst.cpp), so the diagnostic view
+    // turns into a shortfall and a nonzero exit (src/cli/converter.cpp), so the diagnostic view
     // prints them too: a walk that stopped partway must not read as a folder that has fewer items.
     printf("SUBSET: EXTRACTION FAILURES\n");
     printf("  Property Context  %llu Message objects did not read their own\n",
@@ -1477,9 +1477,9 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
            u64(report.unreadable_values), u64(report.object_values));
     printf("                    allocations it read ([MS-PST] 2.3.3.5)\n");
 
-    std::map<uint16_t, const ost2pst::msg::SubsetValue*> named;
-    for (const ost2pst::msg::SubsetMessage& message : report.messages) {
-        for (const ost2pst::msg::SubsetValue& value : message.values) {
+    std::map<uint16_t, const openmailstudio::msg::SubsetValue*> named;
+    for (const openmailstudio::msg::SubsetMessage& message : report.messages) {
+        for (const openmailstudio::msg::SubsetValue& value : message.values) {
             if (value.named) {
                 named.emplace(value.prop_id, &value);
             }
@@ -1494,7 +1494,7 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
             printf("  ...               %llu more not printed\n", u64(named.size() - shown));
             break;
         }
-        const ost2pst::msg::SubsetValue& value = *item.second;
+        const openmailstudio::msg::SubsetValue& value = *item.second;
         std::string guid;
         for (const uint8_t byte : value.guid) {
             char buffer[4];
@@ -1505,7 +1505,7 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
         // name it is instead of being called unresolved.
         const bool name_known = value.name_is_string ? value.name_resolved : true;
         const std::string name = value.name_is_string
-                                     ? ost2pst::ltp::name_id_utf8(value.name)
+                                     ? openmailstudio::ltp::name_id_utf8(value.name)
                                      : "numeric " + std::to_string(value.numeric_name);
         printf("  0x%04X            %-28s set %u %s guid %s\n",
                static_cast<unsigned>(value.prop_id),
@@ -1517,12 +1517,12 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
     }
 
     printf("SUBSET: EVERY MESSAGE THIS RUN READ\n");
-    for (const ost2pst::msg::SubsetMessage& message : report.messages) {
+    for (const openmailstudio::msg::SubsetMessage& message : report.messages) {
         uint64_t carried = 0;
         uint64_t none = 0;
         uint64_t unreadable = 0;
         std::string bodies;
-        for (const ost2pst::msg::SubsetValue& value : message.values) {
+        for (const openmailstudio::msg::SubsetValue& value : message.values) {
             if (value.readable) {
                 ++carried;
             } else if (value.absent) {
@@ -1550,7 +1550,7 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
         if (!message.note.empty()) {
             printf("                    %s\n", one_line(message.note).c_str());
         }
-        for (const ost2pst::msg::SubsetAttachment& attachment : message.attachments) {
+        for (const openmailstudio::msg::SubsetAttachment& attachment : message.attachments) {
             printf(
                 "      row 0x%08X names subnode 0x%016llX: PC %s, declared %llu B, read %llu B\n",
                 static_cast<unsigned>(attachment.row_id), u64(attachment.subnode_nid),
@@ -1584,22 +1584,22 @@ void print_subset(const ost2pst::msg::SubsetReport& report,
 
 int run_probe(const FileReader& file, const std::string& shown_path,
               const ProbeOptions& probe_options) {
-    ost2pst::util::Result<ProbeReport> probed = ost2pst::ndb::probe_file(file, probe_options);
+    openmailstudio::util::Result<ProbeReport> probed = openmailstudio::ndb::probe_file(file, probe_options);
     if (!probed.ok()) {
         std::fprintf(stderr, "probe failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(probed.error()).c_str());
-        return ost2pst::cli::input_error_exit(probed.error());
+                     openmailstudio::util::format_error(probed.error()).c_str());
+        return openmailstudio::cli::input_error_exit(probed.error());
     }
     const ProbeReport& report = probed.value();
     print_header(report.header);
     print_root(report.header.root, file.size());
     print_header_crcs(report.header_crcs);
     if (report.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*report.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*report.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(report.profile));
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(report.profile));
     printf("  evidence          %s\n", report.profile_evidence.c_str());
     print_blocks(report.counters.blocks, report.profile, probe_options);
     print_amap(report.counters.amap, report.profile, probe_options);
@@ -1629,44 +1629,44 @@ int run_probe(const FileReader& file, const std::string& shown_path,
 
 int run_inventory(const FileReader& file, const std::string& shown_path,
                   const LtpReadOptions& ltp_options,
-                  const ost2pst::msg::InventoryOptions& inventory_options) {
+                  const openmailstudio::msg::InventoryOptions& inventory_options) {
     // The inventory is a layer above the census: it reads the file once through read_ltp, then
     // opens only the nodes a Message object's bidSub names, resolving them through the BBT
     // index the census already built.
     const auto started = std::chrono::steady_clock::now();
-    ost2pst::util::Result<LtpReadReport> read = ost2pst::ltp::read_ltp(file, ltp_options);
+    openmailstudio::util::Result<LtpReadReport> read = openmailstudio::ltp::read_ltp(file, ltp_options);
     if (!read.ok()) {
         std::fprintf(stderr, "ltp read failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(read.error()).c_str());
-        return ost2pst::cli::input_error_exit(read.error());
+                     openmailstudio::util::format_error(read.error()).c_str());
+        return openmailstudio::cli::input_error_exit(read.error());
     }
     const LtpReadReport& census = read.value();
     print_header(census.header);
     print_root(census.header.root, file.size());
     if (census.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*census.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*census.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    ost2pst::ndb::BlockReadCounters block_counters;
-    ost2pst::ndb::FailureLog block_failures(ltp_options.max_failures - census.failures.size());
-    ost2pst::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
+    openmailstudio::ndb::BlockReadCounters block_counters;
+    openmailstudio::ndb::FailureLog block_failures(ltp_options.max_failures - census.failures.size());
+    openmailstudio::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
                                          block_failures);
     // The block source and the failure log belong to this seam, and the inventory reads through
     // them. Handing over references is what lets the verdict below see a block the file itself
     // could not supply instead of only the ones the inventory noticed while opening nodes.
-    const ost2pst::msg::InventoryUpstream upstream{&block_counters, &block_failures};
-    ost2pst::util::Result<ost2pst::msg::InventoryReport> built =
-        ost2pst::msg::build_inventory(census, blocks, inventory_options, upstream);
+    const openmailstudio::msg::InventoryUpstream upstream{&block_counters, &block_failures};
+    openmailstudio::util::Result<openmailstudio::msg::InventoryReport> built =
+        openmailstudio::msg::build_inventory(census, blocks, inventory_options, upstream);
     const double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (!built.ok()) {
         std::fprintf(stderr, "inventory failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(built.error()).c_str());
-        return ost2pst::cli::input_error_exit(built.error());
+                     openmailstudio::util::format_error(built.error()).c_str());
+        return openmailstudio::cli::input_error_exit(built.error());
     }
-    const ost2pst::msg::InventoryReport& report = built.value();
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(census.profile));
+    const openmailstudio::msg::InventoryReport& report = built.value();
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(census.profile));
     printf("  evidence          %s\n", census.profile_evidence.c_str());
     print_inventory(report);
     print_ltp_findings(census.findings);
@@ -1687,7 +1687,7 @@ int run_inventory(const FileReader& file, const std::string& shown_path,
     // red. A decode failure, a walk that came back short, a block the file could not supply, a
     // cap that stopped a scan, or a value a record named that this reader could not get always
     // does.
-    const ost2pst::msg::InventoryStatus& status = report.status;
+    const openmailstudio::msg::InventoryStatus& status = report.status;
     printf("\nRESULT: %s (%llu decode failures, %llu logged findings, %llu unreadable blocks,"
            " %llu incomplete walks, %llu scans capped, %llu unreadable content, %llu messages,"
            " %llu attached messages, %llu FAI entries, %llu attachments, %llu folders)\n",
@@ -1707,11 +1707,11 @@ int run_inventory(const FileReader& file, const std::string& shown_path,
 }
 
 bool report_index_findings(const LtpReadReport& census) {
-    const auto index = ost2pst::msg::validate_mailbox_index(census);
+    const auto index = openmailstudio::msg::validate_mailbox_index(census);
     if (index.ok())
         return false;
     print_failures(census.failure_total, census.failures);
-    std::fprintf(stderr, "%s\n", ost2pst::util::format_error(index.error()).c_str());
+    std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(index.error()).c_str());
     return true;
 }
 
@@ -1729,14 +1729,14 @@ int missing_index_entry(const LtpReadReport& census, uint64_t nid) {
 
 // Targeted reads happen after the index pass. A damaged block may still be decodable.
 bool report_block_findings(const BlockReadCounters& counters,
-                           const ost2pst::ndb::FailureLog& failures) {
+                           const openmailstudio::ndb::FailureLog& failures) {
     if (failures.total())
         print_failures(failures.total(), failures.failures());
     return failures.total() || counters.not_indexed || counters.out_of_range;
 }
 
 int run_subset(const FileReader& file, const std::string& shown_path,
-               const LtpReadOptions& ltp_options, const ost2pst::msg::SubsetOptions& subset_options,
+               const LtpReadOptions& ltp_options, const openmailstudio::msg::SubsetOptions& subset_options,
                uint64_t subset_nid) {
     // A folder conversion needs the NID map and the BBT index the LTP read builds, but not the
     // census of every data block or the folder walk: the extractor opens only the nodes this
@@ -1746,21 +1746,21 @@ int run_subset(const FileReader& file, const std::string& shown_path,
     options.build_folders = false;
     options.dump_requested = false;
     const auto started = std::chrono::steady_clock::now();
-    ost2pst::util::Result<LtpReadReport> read = ost2pst::ltp::read_ltp(file, options);
+    openmailstudio::util::Result<LtpReadReport> read = openmailstudio::ltp::read_ltp(file, options);
     if (!read.ok()) {
         std::fprintf(stderr, "ltp read failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(read.error()).c_str());
-        return ost2pst::cli::input_error_exit(read.error());
+                     openmailstudio::util::format_error(read.error()).c_str());
+        return openmailstudio::cli::input_error_exit(read.error());
     }
     const LtpReadReport& census = read.value();
     print_header(census.header);
     print_root(census.header.root, file.size());
     if (census.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*census.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*census.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(census.profile));
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(census.profile));
     printf("  evidence          %s\n", census.profile_evidence.c_str());
     printf("NBT               %llu entries indexed\n",
            static_cast<unsigned long long>(census.nodes.size()));
@@ -1770,32 +1770,32 @@ int run_subset(const FileReader& file, const std::string& shown_path,
 
     if (!census.nodes.node(subset_nid).ok())
         return missing_index_entry(census, subset_nid);
-    if (ost2pst::ltp::nid_type(subset_nid) != ost2pst::ltp::kNidTypeNormalFolder) {
+    if (openmailstudio::ltp::nid_type(subset_nid) != openmailstudio::ltp::kNidTypeNormalFolder) {
         std::fprintf(stderr, "no normal folder with NID 0x%llX\n",
                      static_cast<unsigned long long>(subset_nid));
         return kExitUsage;
     }
 
-    ost2pst::ndb::BlockReadCounters block_counters;
-    ost2pst::ndb::FailureLog block_failures(options.max_failures);
-    ost2pst::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
+    openmailstudio::ndb::BlockReadCounters block_counters;
+    openmailstudio::ndb::FailureLog block_failures(options.max_failures);
+    openmailstudio::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
                                          block_failures);
-    const ost2pst::util::Result<ost2pst::msg::SubsetReport> built =
-        ost2pst::msg::build_subset(census, blocks, subset_nid, subset_options);
+    const openmailstudio::util::Result<openmailstudio::msg::SubsetReport> built =
+        openmailstudio::msg::build_subset(census, blocks, subset_nid, subset_options);
     const double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (!built.ok()) {
         std::fprintf(stderr, "subset read failed on %s folder 0x%llX: %s\n", shown_path.c_str(),
                      static_cast<unsigned long long>(subset_nid),
-                     ost2pst::util::format_error(built.error()).c_str());
-        return ost2pst::cli::input_error_exit(built.error());
+                     openmailstudio::util::format_error(built.error()).c_str());
+        return openmailstudio::cli::input_error_exit(built.error());
     }
-    const ost2pst::msg::SubsetReport& report = built.value();
+    const openmailstudio::msg::SubsetReport& report = built.value();
     print_subset(report, block_counters, subset_options);
     if (report.fatal_io)
-        return ost2pst::cli::report_input_error(*report.fatal_io);
+        return openmailstudio::cli::report_input_error(*report.fatal_io);
     if (report.workspace_error)
-        return ost2pst::cli::report_input_error(*report.workspace_error);
+        return openmailstudio::cli::report_input_error(*report.workspace_error);
     const bool index_findings = report_index_findings(census);
     const bool block_findings = report_block_findings(block_counters, block_failures);
     printf("RESOURCES\n");
@@ -1857,44 +1857,44 @@ int run_subtree(const FileReader& file, const std::string& shown_path,
     options.build_folders = false;
     options.dump_requested = false;
     const auto started = std::chrono::steady_clock::now();
-    ost2pst::util::Result<LtpReadReport> read = ost2pst::ltp::read_ltp(file, options);
+    openmailstudio::util::Result<LtpReadReport> read = openmailstudio::ltp::read_ltp(file, options);
     if (!read.ok()) {
         std::fprintf(stderr, "ltp read failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(read.error()).c_str());
-        return ost2pst::cli::input_error_exit(read.error());
+                     openmailstudio::util::format_error(read.error()).c_str());
+        return openmailstudio::cli::input_error_exit(read.error());
     }
     const LtpReadReport& census = read.value();
     print_header(census.header);
     print_root(census.header.root, file.size());
     if (census.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*census.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*census.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(census.profile));
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(census.profile));
     printf("  evidence          %s\n", census.profile_evidence.c_str());
     printf("NBT               %llu entries indexed\n",
            static_cast<unsigned long long>(census.nodes.size()));
 
-    ost2pst::ndb::BlockReadCounters block_counters;
-    ost2pst::ndb::FailureLog block_failures(options.max_failures);
-    ost2pst::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
+    openmailstudio::ndb::BlockReadCounters block_counters;
+    openmailstudio::ndb::FailureLog block_failures(options.max_failures);
+    openmailstudio::ltp::FileBlockSource blocks(file, census.profile, census.bbt_index, block_counters,
                                          block_failures);
     if (!census.nodes.node(subtree_nid).ok())
         return missing_index_entry(census, subtree_nid);
-    ost2pst::ltp::SubtreeDumpOptions dump_options;
+    openmailstudio::ltp::SubtreeDumpOptions dump_options;
     dump_options.max_failures = options.max_failures;
-    const ost2pst::util::Result<ost2pst::ltp::SubtreeDump> dumped =
-        ost2pst::ltp::dump_subtree(census.nodes, blocks, census.profile, subtree_nid, dump_options);
+    const openmailstudio::util::Result<openmailstudio::ltp::SubtreeDump> dumped =
+        openmailstudio::ltp::dump_subtree(census.nodes, blocks, census.profile, subtree_nid, dump_options);
     const double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (!dumped.ok()) {
         std::fprintf(stderr, "subtree dump failed on %s nid 0x%llX: %s\n", shown_path.c_str(),
                      static_cast<unsigned long long>(subtree_nid),
-                     ost2pst::util::format_error(dumped.error()).c_str());
-        return ost2pst::cli::input_error_exit(dumped.error());
+                     openmailstudio::util::format_error(dumped.error()).c_str());
+        return openmailstudio::cli::input_error_exit(dumped.error());
     }
-    const ost2pst::ltp::SubtreeDump& dump = dumped.value();
+    const openmailstudio::ltp::SubtreeDump& dump = dumped.value();
     print_subtree(dump, block_counters);
     const bool index_findings = report_index_findings(census);
     const bool block_findings = report_block_findings(block_counters, block_failures);
@@ -1924,23 +1924,23 @@ int run_subtree(const FileReader& file, const std::string& shown_path,
 int run_ltp(const FileReader& file, const std::string& shown_path,
             const LtpReadOptions& ltp_options) {
     const auto started = std::chrono::steady_clock::now();
-    ost2pst::util::Result<LtpReadReport> read = ost2pst::ltp::read_ltp(file, ltp_options);
+    openmailstudio::util::Result<LtpReadReport> read = openmailstudio::ltp::read_ltp(file, ltp_options);
     const double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (!read.ok()) {
         std::fprintf(stderr, "ltp read failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(read.error()).c_str());
-        return ost2pst::cli::input_error_exit(read.error());
+                     openmailstudio::util::format_error(read.error()).c_str());
+        return openmailstudio::cli::input_error_exit(read.error());
     }
     const LtpReadReport& report = read.value();
     print_header(report.header);
     print_root(report.header.root, file.size());
     if (report.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*report.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*report.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(report.profile));
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(report.profile));
     printf("  evidence          %s\n", report.profile_evidence.c_str());
     if (ltp_options.dump_requested && !report.dump && !report.failure_total &&
         !report.findings.decode_failures)
@@ -1993,24 +1993,24 @@ int run_ndb(const FileReader& file, const std::string& shown_path,
     // M1 exit criteria are a wall-clock budget and a peak-RSS budget, so both are measured around
     // the read itself rather than inferred afterwards.
     const auto started = std::chrono::steady_clock::now();
-    ost2pst::util::Result<NdbReadReport> read = ost2pst::ndb::read_ndb(file, ndb_options);
+    openmailstudio::util::Result<NdbReadReport> read = openmailstudio::ndb::read_ndb(file, ndb_options);
     const double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (!read.ok()) {
         std::fprintf(stderr, "ndb read failed on %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(read.error()).c_str());
-        return ost2pst::cli::input_error_exit(read.error());
+                     openmailstudio::util::format_error(read.error()).c_str());
+        return openmailstudio::cli::input_error_exit(read.error());
     }
     const NdbReadReport& report = read.value();
     print_header(report.header);
     print_root(report.header.root, file.size());
     print_header_crcs(report.header_crcs);
     if (report.refusal) {
-        printf("REFUSAL\n  %s\n", ost2pst::util::format_error(*report.refusal).c_str());
+        printf("REFUSAL\n  %s\n", openmailstudio::util::format_error(*report.refusal).c_str());
         printf("\nRESULT: refused\n");
         return kExitRefusal;
     }
-    printf("PROFILE\n  detected          %s\n", ost2pst::ndb::file_profile_name(report.profile));
+    printf("PROFILE\n  detected          %s\n", openmailstudio::ndb::file_profile_name(report.profile));
     printf("  evidence          %s\n", report.profile_evidence.c_str());
     print_btree("BBT", report.bbt);
     print_ndb_index(report);
@@ -2027,8 +2027,8 @@ int wmain(int argc, wchar_t** argv) {
     ProbeOptions probe_options;
     NdbReadOptions ndb_options;
     LtpReadOptions ltp_options;
-    ost2pst::msg::InventoryOptions inventory_options;
-    ost2pst::msg::SubsetOptions subset_options;
+    openmailstudio::msg::InventoryOptions inventory_options;
+    openmailstudio::msg::SubsetOptions subset_options;
     uint64_t subtree_nid = 0;
     uint64_t subset_nid = 0;
     Action action = kActionProbe;
@@ -2046,16 +2046,16 @@ int wmain(int argc, wchar_t** argv) {
     }
 
     const std::string shown_path = to_utf8(path);
-    ost2pst::util::Result<FileReader> opened = FileReader::open_stable(path);
+    openmailstudio::util::Result<FileReader> opened = FileReader::open_stable(path);
     if (!opened.ok()) {
         std::fprintf(stderr, "cannot open %s: %s\n", shown_path.c_str(),
-                     ost2pst::util::format_error(opened.error()).c_str());
-        return ost2pst::cli::input_error_exit(opened.error());
+                     openmailstudio::util::format_error(opened.error()).c_str());
+        return openmailstudio::cli::input_error_exit(opened.error());
     }
     const FileReader& file = opened.value();
-    const auto valid = ost2pst::cli::validate_input(file);
+    const auto valid = openmailstudio::cli::validate_input(file);
     if (!valid.ok())
-        return ost2pst::cli::report_input_error(valid.error());
+        return openmailstudio::cli::report_input_error(valid.error());
 
     printf("%s %s\n", action == kActionProbe ? "probing" : "reading", shown_path.c_str());
     printf("  file size         %llu bytes\n", static_cast<unsigned long long>(file.size()));

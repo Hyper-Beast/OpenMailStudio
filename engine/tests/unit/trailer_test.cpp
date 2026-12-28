@@ -7,31 +7,31 @@
 #include <initializer_list>
 #include <vector>
 
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/sig.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ndb::decode_block_trailer;
-using ost2pst::ndb::decode_page_trailer;
-using ost2pst::ndb::FileProfile;
-using ost2pst::ndb::is_page_type;
-using ost2pst::ndb::looks_like_page_trailer;
-using ost2pst::ndb::page_type_name;
-using ost2pst::ndb::page_type_uses_zero_sig;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::compute_sig;
+using openmailstudio::ndb::decode_block_trailer;
+using openmailstudio::ndb::decode_page_trailer;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::ndb::is_page_type;
+using openmailstudio::ndb::looks_like_page_trailer;
+using openmailstudio::ndb::page_type_name;
+using openmailstudio::ndb::page_type_uses_zero_sig;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::compute_sig;
 
 constexpr uint64_t kTrailerBase = 0x22000 + 4072;
 
 // A little-endian trailer window built from the spec's field order, sized for the profile.
 std::vector<uint8_t> trailer_bytes(FileProfile profile, uint8_t ptype, uint8_t ptype_repeat,
                                    uint16_t w_sig, uint32_t dw_crc, uint64_t bid) {
-    std::vector<uint8_t> bytes(ost2pst::ndb::page_trailer_size(profile), 0);
+    std::vector<uint8_t> bytes(openmailstudio::ndb::page_trailer_size(profile), 0);
     bytes[0] = ptype;
     bytes[1] = ptype_repeat;
     bytes[2] = static_cast<uint8_t>(w_sig & 0xFF);
@@ -131,7 +131,7 @@ void check_block_trailer() {
 
     // [MS-PST] 2.2.2.8: cb is bounded by the profile's capacity, which is 8176 for a PST and 65512
     // for an OST.
-    for (uint16_t cb : std::initializer_list<uint16_t>{1, 64, 4096, static_cast<int>(ost2pst::ndb::kPstBlockMaxCb)}) {
+    for (uint16_t cb : std::initializer_list<uint16_t>{1, 64, 4096, static_cast<int>(openmailstudio::ndb::kPstBlockMaxCb)}) {
         const auto decoded = decode_block_trailer(
             trailer_view(block_trailer_bytes(FileProfile::kPst, cb, 0xCFAE, 0x12345678, 0x4A20C4), base),
             FileProfile::kPst);
@@ -143,7 +143,7 @@ void check_block_trailer() {
             TEST_EQ(decoded.value().bid, 0x4A20C4ULL, "PST BLOCKTRAILER.bid");
         }
     }
-    for (uint16_t cb : std::initializer_list<uint16_t>{1, 8177, 40000, static_cast<int>(ost2pst::ndb::kOstBlockMaxCb)}) {
+    for (uint16_t cb : std::initializer_list<uint16_t>{1, 8177, 40000, static_cast<int>(openmailstudio::ndb::kOstBlockMaxCb)}) {
         const auto decoded = decode_block_trailer(
             trailer_view(block_trailer_bytes(FileProfile::kOst, cb, 0xCFAE, 0x12345678, 0x4A20C4, 2, 8910),
                          base),
@@ -233,5 +233,5 @@ int main() {
     check_block_trailer();
     check_structural_helpers();
     check_signature_matches_trailer();
-    return ost2pst::test::finish("trailer_test");
+    return openmailstudio::test::finish("trailer_test");
 }

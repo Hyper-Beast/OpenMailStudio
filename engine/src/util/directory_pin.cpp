@@ -1,5 +1,5 @@
-#include "ost2pst/util/directory_pin.h"
-#include "ost2pst/util/windows_filename.h"
+#include "openmailstudio/util/directory_pin.h"
+#include "openmailstudio/util/windows_filename.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -12,7 +12,7 @@
 #include <windows.h>
 #endif
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 namespace {
 DataError bad_path(const char* field) {
     return make_error(ErrorKind::kBadField, field, 0, 0, "invalid output or work path");
@@ -185,4 +185,4 @@ Result<OutputLocation> output_location(const std::wstring& output) {
     return unsupported();
 #endif
 }
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

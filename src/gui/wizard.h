@@ -5,7 +5,7 @@
 #include "localization.h"
 #include "process_host.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 class Viewer;
 // Stable control IDs also allow native interaction tests without production command-line hooks.
 enum ControlId {
@@ -89,4 +89,4 @@ class Wizard {
     void set_note(Text text);
     void open_path(const std::wstring& path, Text on_error = Text::open_error);
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

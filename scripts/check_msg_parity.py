@@ -1,4 +1,4 @@
-"""Compare two independent Outlook Unicode MSG exports, optionally with an OST2PST candidate.
+"""Compare two independent Outlook Unicode MSG exports, optionally with an OpenMailStudio candidate.
 
 Record the exact classic Outlook build. From the same unmodified test message in the
 original store, save twice as "Outlook Message Format - Unicode", using the same file

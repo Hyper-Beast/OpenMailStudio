@@ -6,17 +6,17 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
-#include "ost2pst/writer/store.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
+#include "openmailstudio/writer/store.h"
 
 #include "test_support.h"
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
-namespace ndb = ost2pst::ndb;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
+namespace ndb = openmailstudio::ndb;
 
 class GeneratedBlocks final : public StoreBlockSource {
   public:
@@ -346,5 +346,5 @@ int main(int argc, char** argv) {
         check_large_offsets();
     if (argc == 2 && std::string(argv[1]) == "--100gib")
         check_100_gib();
-    return ost2pst::test::finish("writer_streaming_test");
+    return openmailstudio::test::finish("writer_streaming_test");
 }

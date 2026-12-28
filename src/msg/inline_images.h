@@ -5,10 +5,10 @@
 #include <optional>
 #include <set>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/msg/mail_search.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/msg/mail_search.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // A filename is common on inline images. An explicit attachment disposition
 // still takes precedence over a reference in the body.
 inline bool inline_image_candidate(const std::string& name, const std::string& mime,
@@ -95,4 +95,4 @@ std::optional<std::set<uint32_t>> inline_image_ids(const MailDocument& doc, cons
         }
     return hidden;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

@@ -3,7 +3,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 util::DataError refusal(const char* field) {
     return util::make_error(util::ErrorKind::kUnsupported, field, 0);
 }
@@ -205,7 +205,7 @@ Status wire_message(const SubsetValue& v, const ExportCancel& cancel,
                     if (!c || c >= 128 || c == '\n' || line.size() >= 998)
                         return refusal("eml_export.rfc822_wire");
                     line.push_back(static_cast<char>(c));
-                    if (line == "--=_ost2pst-")
+                    if (line == "--=_openmailstudio-")
                         return refusal("eml_export.rfc822_boundary");
                 }
             }
@@ -272,7 +272,7 @@ Status emit(const Part& part, const util::ByteConsumer& output, const ExportCanc
         header += "\r\nContent-Transfer-Encoding: 7bit";
     else if (!part.children.empty()) {
         // RFC 2046 5.1.1: '-' cannot occur in the base64 leaf bodies; unique per container.
-        boundary = "=_ost2pst-" + std::to_string(++token);
+        boundary = "=_openmailstudio-" + std::to_string(++token);
         header += ";\r\n boundary=\"" + boundary + "\"";
         if (part.mime == "multipart/related")
             header += "; type=\"text/html\"";
@@ -285,15 +285,15 @@ Status emit(const Part& part, const util::ByteConsumer& output, const ExportCanc
     if (!part.cid.empty())
         header += "\r\nContent-ID: <" + part.cid + ">";
     if (!part.original_cid.empty())
-        header += "\r\nX-OST2PST-Original-Content-ID: " + words(part.original_cid);
+        header += "\r\nX-OPENMAILSTUDIO-Original-Content-ID: " + words(part.original_cid);
     if (!part.original_mime.empty())
-        header += "\r\nX-OST2PST-Original-Content-Type: " + words(part.original_mime);
+        header += "\r\nX-OPENMAILSTUDIO-Original-Content-Type: " + words(part.original_mime);
     for (const auto& alias : part.aliases)
-        header += "\r\nX-OST2PST-Inline-Resource-Alias: " + words(alias);
+        header += "\r\nX-OPENMAILSTUDIO-Inline-Resource-Alias: " + words(alias);
     if (!part.location.empty())
         header += "\r\nContent-Location: " + part.location;
     if (!part.original_location.empty())
-        header += "\r\nX-OST2PST-Original-Content-Location: " + words(part.original_location);
+        header += "\r\nX-OPENMAILSTUDIO-Original-Content-Location: " + words(part.original_location);
     auto status = put(header + "\r\n\r\n");
     if (!status.ok())
         return status;
@@ -353,9 +353,9 @@ Status emit(const Part& part, const util::ByteConsumer& output, const ExportCanc
     }
     return {};
 }
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 using namespace eml_detail;
 Status serialize_eml(const MessageExportView& view, const util::ByteConsumer& output,
                      ExportCancel cancel, std::vector<std::string>* notices) {
@@ -379,7 +379,7 @@ Status serialize_eml(const MessageExportView& view, const util::ByteConsumer& ou
     if (b.error)
         return *b.error;
     for (const auto& notice : b.notices)
-        headers += "X-OST2PST-Export-Notice: " + notice + "\r\n";
+        headers += "X-OPENMAILSTUDIO-Export-Notice: " + notice + "\r\n";
     if (headers.size() > 1024 * 1024)
         return refusal("eml_export.header_limit");
     if (cancel && cancel())
@@ -394,4 +394,4 @@ Status serialize_eml(const MessageExportView& view, const util::ByteConsumer& ou
         notices->assign(b.notices.begin(), b.notices.end());
     return status;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

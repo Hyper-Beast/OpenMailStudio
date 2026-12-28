@@ -1,6 +1,6 @@
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // A result preview borrows the parked reader without switching the main
 // WebView to single-mailbox mode. Resume only after the child has detached.
 void Session::finishWorkspacePreview() {
@@ -76,7 +76,7 @@ void Session::workspaceRequest(uint64_t id, const Json& j) {
     auto action = j.string_at("action");
     if (action == "query" && j.at("scope") && j.at("scope")->array.size() > multi.queryLimit)
         return reply(id, "workspace.resource_limit");
-    if (workspacePicker || picking || opening || fileBusy() || resource_client || j.at("path") ||
+    if (workspacePicker || picking || opening || fileBusy() || j.at("path") ||
         j.at("paths") || j.at("directory"))
         return reply(id, "busy");
     try {
@@ -197,4 +197,4 @@ void Session::previewAttachment(uint64_t id, uint64_t job) {
     centerPending.insert(id);
     pending.emplace(req, id);
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

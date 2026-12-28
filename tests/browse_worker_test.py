@@ -60,7 +60,7 @@ class Worker:
 
 
 def run(args):
-    with tempfile.TemporaryDirectory(prefix='ost2pst-browse-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='openmailstudio-browse-') as tmp:
         source = Path(tmp)/'合成 mail.ost'
         subprocess.run([args.fixture_builder, str(source)], check=True)
         digest = hashlib.sha256(source.read_bytes()).hexdigest()

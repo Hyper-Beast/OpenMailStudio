@@ -2,13 +2,13 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/writer/staging_manifest.h"
+#include "openmailstudio/writer/staging_manifest.h"
 
 #include "test_support.h"
 
 namespace {
-using namespace ost2pst::writer;
-using namespace ost2pst::util;
+using namespace openmailstudio::writer;
+using namespace openmailstudio::util;
 
 StagingManifest example() {
     StagingManifest manifest;
@@ -32,7 +32,7 @@ void rehash(std::vector<uint8_t>& bytes) {
 }
 
 void check_manifest() {
-    for (const auto profile : {ost2pst::ndb::FileProfile::kOst, ost2pst::ndb::FileProfile::kPst}) {
+    for (const auto profile : {openmailstudio::ndb::FileProfile::kOst, openmailstudio::ndb::FileProfile::kPst}) {
         auto manifest = example();
         manifest.conversion.source_profile = staging_profile_tag(profile);
         auto encoded = encode_staging_manifest(manifest);
@@ -117,5 +117,5 @@ void check_manifest() {
 
 int main() {
     check_manifest();
-    return ost2pst::test::finish("writer_staging_manifest_test");
+    return openmailstudio::test::finish("writer_staging_manifest_test");
 }

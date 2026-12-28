@@ -7,7 +7,7 @@ import tempfile
 from browse_worker_test import Worker
 
 def run(args):
-    with tempfile.TemporaryDirectory(prefix='ost2pst-search-') as directory:
+    with tempfile.TemporaryDirectory(prefix='openmailstudio-search-') as directory:
         source = Path(directory) / 'synthetic.ost'
         subprocess.run([args.fixture_builder, str(source), '--search'], check=True)
         digest = hashlib.sha256(source.read_bytes()).hexdigest()

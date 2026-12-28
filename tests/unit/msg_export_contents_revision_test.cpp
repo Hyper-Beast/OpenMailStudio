@@ -1,9 +1,9 @@
-#include "ost2pst/writer/tc.h"
+#include "openmailstudio/writer/tc.h"
 
 #include "../../src/msg/msg_contents_revision.h"
 #include "test_support.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 namespace {
 struct Blocks final : ltp::BlockSource {
     std::vector<uint8_t> table;
@@ -135,5 +135,5 @@ int main() {
     entries.front() = identity;
     index.npm.names_unresolved = 1;
     TEST_CHECK(!lookup());
-    return ost2pst::test::finish("msg_export_contents_revision_test");
+    return openmailstudio::test::finish("msg_export_contents_revision_test");
 }

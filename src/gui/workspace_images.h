@@ -1,5 +1,5 @@
 #pragma once
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // Host-only script. Normal link activation works even with page script and
 // WebMessage disabled. The host cancels the navigation before any request.
 inline constexpr char workspace_images_script[] = R"JS((url,base)=>{
@@ -21,4 +21,4 @@ inline constexpr char workspace_images_script[] = R"JS((url,base)=>{
   }
   return [...ids].join(',');
 })JS";
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

@@ -1,4 +1,4 @@
-// W3 is about what `ost2pst --empty` does to a path that already holds something. The writer builds
+// W3 is about what `openmailstudio-cli --empty` does to a path that already holds something. The writer builds
 // the whole image in memory, so the only way it can destroy a file is the open it uses to write it,
 // and a mistyped output path pointing at a real mailbox is the way that happens. This runs the
 // built executable and checks the file left behind, not just its exit code.
@@ -12,25 +12,25 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/msg/subset.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/status.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/msg/subset.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/status.h"
+#include "openmailstudio/writer/content.h"
 
 #include "test_support.h"
 
 namespace {
 
-namespace ndb = ost2pst::ndb;
-namespace writer = ost2pst::writer;
+namespace ndb = openmailstudio::ndb;
+namespace writer = openmailstudio::writer;
 
-// src/cli/ost2pst.cpp: kExitOk 0, kExitUsage/kExitIo 1, kExitFindings 3.
+// src/cli/converter.cpp: kExitOk 0, kExitUsage/kExitIo 1, kExitFindings 3.
 constexpr int kExitOk = 0;
 constexpr int kExitIo = 1;
 constexpr int kExitFindings = 3; // a conversion shortfall or an unclean re-read
@@ -45,10 +45,10 @@ Run run_cli(const std::string& arguments) {
     // cmd /c consumes the outer quotes. Keep the executable quoted inside them.
     const std::string tail = " " + arguments + " > " + log + " 2>&1";
     const std::wstring command =
-        L"\"\"" OST2PST_OST2PST_EXE L"\"" + std::wstring(tail.begin(), tail.end()) + L"\"";
+        L"\"\"" OPENMAILSTUDIO_CLI_EXE L"\"" + std::wstring(tail.begin(), tail.end()) + L"\"";
     Run run;
     run.code = _wsystem(command.c_str());
-    run.output = ost2pst::test::read_text(log);
+    run.output = openmailstudio::test::read_text(log);
     std::remove(log.c_str());
     return run;
 }
@@ -86,7 +86,7 @@ unsigned long long reported_image_size(const Run& run) {
 
 void expect_text(const Run& run, const char* needle) {
     if (run.output.find(needle) == std::string::npos) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       std::string("the CLI report has no: ") + needle);
     }
 }
@@ -141,7 +141,7 @@ void test_usage_errors_write_nothing() {
     const Run no_output = run_cli("--empty");
     TEST_EQ(static_cast<unsigned long long>(no_output.code),
             static_cast<unsigned long long>(kExitIo), "--empty without a destination exits 1");
-    expect_text(no_output, "ost2pst --empty <file>");
+    expect_text(no_output, "openmailstudio-cli --empty <file>");
     TEST_CHECK(!exists("writer_cli_run.pst"));
 
     const Run unknown = run_cli("--empty writer_cli_run.pst --wat");
@@ -293,7 +293,7 @@ void test_a_recipient_table_that_cannot_read_exits_nonzero() {
     std::remove(clean_out.c_str());
     std::remove(broken_out.c_str());
 
-    ost2pst::util::Result<writer::StoreOutcome> built =
+    openmailstudio::util::Result<writer::StoreOutcome> built =
         writer::build_store(one_recipient_request());
     TEST_OK(built, "build_store wrote a folder with one recipient");
     writer::StoreOutcome outcome = built.take();
@@ -337,8 +337,8 @@ void test_a_recipient_table_that_cannot_read_exits_nonzero() {
         ndb::FileProfile::kPst, table->cb + ndb::block_trailer_size(ndb::FileProfile::kPst));
     const uint64_t trailer_at =
         table->ib + footprint - ndb::block_trailer_size(ndb::FileProfile::kPst);
-    const uint32_t crc = ost2pst::util::crc32(
-        ost2pst::util::ByteView(outcome.image.bytes.data() + table->ib, table->cb, table->ib));
+    const uint32_t crc = openmailstudio::util::crc32(
+        openmailstudio::util::ByteView(outcome.image.bytes.data() + table->ib, table->cb, table->ib));
     for (size_t index = 0; index < 4; ++index) {
         outcome.image.bytes[trailer_at + ndb::kBlockTrailerCrcOffset + index] =
             static_cast<uint8_t>((crc >> (8 * index)) & 0xFFu);
@@ -370,7 +370,7 @@ void test_a_recipient_table_that_cannot_read_exits_nonzero() {
 
 // A present but unreadable binary payload is a failed conversion, unlike a genuinely absent
 // payload. Exercise both through the CLI so matching partial reader/writer counts cannot pass.
-ost2pst::msg::SubsetReport read_subset(const std::string& path, uint32_t folder_nid = 0x8082);
+openmailstudio::msg::SubsetReport read_subset(const std::string& path, uint32_t folder_nid = 0x8082);
 
 void test_attachment_payload_failure_and_absence() {
     for (const auto [method, empty_object] :
@@ -427,23 +427,23 @@ void test_attachment_payload_failure_and_absence() {
                 TEST_CHECK(object.object_data == blob(empty_object ? 0 : 57, 0x5A));
                 // The Outlook IStorage fixture has a separate OLE subnode. The size also
                 // counts the three Integer32 properties (size, method and rendering position).
-                TEST_EQ(ost2pst::ltp::nid_type(object.object_nid), 0x09, "Outlook OLE storage");
+                TEST_EQ(openmailstudio::ltp::nid_type(object.object_nid), 0x09, "Outlook OLE storage");
                 TEST_EQ(object.object_ul_size, object.object_data.size(), "object byte count");
                 TEST_EQ(object.declared_bytes, object.object_data.size() + 12,
                         "OLE attachment size");
-                TEST_OK(ost2pst::msg::verify_attachment_metadata(converted),
+                TEST_OK(openmailstudio::msg::verify_attachment_metadata(converted),
                         "OLE projected metadata");
                 ++object.declared_bytes;
-                auto stale = ost2pst::msg::verify_attachment_metadata(converted);
+                auto stale = openmailstudio::msg::verify_attachment_metadata(converted);
                 TEST_CHECK(!stale.ok() && stale.error().field == "attachment.size");
                 --object.declared_bytes;
                 ++object.object_ul_size;
-                auto wrong_length = ost2pst::msg::verify_attachment_metadata(converted);
+                auto wrong_length = openmailstudio::msg::verify_attachment_metadata(converted);
                 TEST_CHECK(!wrong_length.ok() && wrong_length.error().field == "PtypObject.ulSize");
                 --object.object_ul_size;
                 object.object_nid =
-                    static_cast<uint32_t>(ost2pst::ltp::make_nid(1, ost2pst::ltp::kNidTypeLtp));
-                auto invalid = ost2pst::msg::verify_attachment_metadata(converted);
+                    static_cast<uint32_t>(openmailstudio::ltp::make_nid(1, openmailstudio::ltp::kNidTypeLtp));
+                auto invalid = openmailstudio::msg::verify_attachment_metadata(converted);
                 TEST_CHECK(!invalid.ok() && invalid.error().field == "attachment.ole_nid");
             }
             TEST_EQ(run_cli("--verify " + output).code, kExitOk, "valid OLE reference");
@@ -470,7 +470,7 @@ void test_attachment_payload_failure_and_absence() {
                     block.cb + ndb::block_trailer_size(ndb::FileProfile::kPst));
                 const uint64_t trailer =
                     block.ib + footprint - ndb::block_trailer_size(ndb::FileProfile::kPst);
-                const auto crc = le32_bytes(ost2pst::util::crc32(ost2pst::util::ByteView(
+                const auto crc = le32_bytes(openmailstudio::util::crc32(openmailstudio::util::ByteView(
                     outcome.image.bytes.data() + block.ib, block.cb, block.ib)));
                 std::memcpy(outcome.image.bytes.data() + trailer + ndb::kBlockTrailerCrcOffset,
                             crc.data(), crc.size());
@@ -492,36 +492,36 @@ void test_attachment_payload_failure_and_absence() {
     }
 }
 
-ost2pst::msg::SubsetReport read_subset(const std::string& path, uint32_t folder_nid) {
-    auto file = ost2pst::util::FileReader::open(std::wstring(path.begin(), path.end()));
+openmailstudio::msg::SubsetReport read_subset(const std::string& path, uint32_t folder_nid) {
+    auto file = openmailstudio::util::FileReader::open(std::wstring(path.begin(), path.end()));
     TEST_OK(file, "open named-table fixture");
     if (!file.ok())
         return {};
-    ost2pst::ltp::LtpReadOptions options;
+    openmailstudio::ltp::LtpReadOptions options;
     options.scan_blocks = false;
     options.build_folders = false;
-    auto census = ost2pst::ltp::read_ltp(file.value(), options);
+    auto census = openmailstudio::ltp::read_ltp(file.value(), options);
     TEST_OK(census, "read fixture indices and named map");
     if (!census.ok())
         return {};
     ndb::BlockReadCounters counters;
     ndb::FailureLog failures(20);
-    ost2pst::ltp::FileBlockSource blocks(file.value(), census.value().profile,
+    openmailstudio::ltp::FileBlockSource blocks(file.value(), census.value().profile,
                                          census.value().bbt_index, counters, failures);
     if (folder_nid == 0) {
         for (const auto& node : census.value().nodes.entries())
-            if (ost2pst::ltp::nid_type(node.nid) == ost2pst::ltp::kNidTypeNormalMessage) {
+            if (openmailstudio::ltp::nid_type(node.nid) == openmailstudio::ltp::kNidTypeNormalMessage) {
                 folder_nid = node.nid_parent;
                 break;
             }
     }
-    auto subset = ost2pst::msg::build_subset(census.value(), blocks, folder_nid,
-                                             ost2pst::msg::SubsetOptions());
+    auto subset = openmailstudio::msg::build_subset(census.value(), blocks, folder_nid,
+                                             openmailstudio::msg::SubsetOptions());
     TEST_OK(subset, "read named table cells through the production extractor");
-    return subset.ok() ? subset.take() : ost2pst::msg::SubsetReport{};
+    return subset.ok() ? subset.take() : openmailstudio::msg::SubsetReport{};
 }
 
-void check_named_cell(const std::vector<ost2pst::msg::SubsetValue>& values, uint32_t identity,
+void check_named_cell(const std::vector<openmailstudio::msg::SubsetValue>& values, uint32_t identity,
                       uint32_t expected_value) {
     size_t found = 0;
     for (const auto& value : values) {
@@ -647,8 +647,8 @@ void test_named_table_identity_roundtrip() {
                 ndb::FileProfile::kPst, block.cb + ndb::block_trailer_size(ndb::FileProfile::kPst));
             const auto trailer =
                 block.ib + footprint - ndb::block_trailer_size(ndb::FileProfile::kPst);
-            const auto crc = le32_bytes(ost2pst::util::crc32(
-                ost2pst::util::ByteView(image.bytes.data() + block.ib, block.cb, block.ib)));
+            const auto crc = le32_bytes(openmailstudio::util::crc32(
+                openmailstudio::util::ByteView(image.bytes.data() + block.ib, block.cb, block.ib)));
             std::memcpy(image.bytes.data() + trailer + ndb::kBlockTrailerCrcOffset, crc.data(), 4);
         }
         TEST_EQ(mutations, size_t{2}, "only the intended TC tags changed");
@@ -686,15 +686,15 @@ void test_missing_attachment_table_data_reaches_full_cli() {
     const std::string source = "writer_cli_attachment_table_data.pst";
     write_bytes(source, outcome.image.bytes);
     {
-        auto file = ost2pst::util::FileReader::open(std::wstring(source.begin(), source.end()));
+        auto file = openmailstudio::util::FileReader::open(std::wstring(source.begin(), source.end()));
         TEST_OK(file, "open source for parsed subnode mutation");
         if (!file.ok())
             return;
-        auto census = ost2pst::ltp::read_ltp(file.value(), {});
+        auto census = openmailstudio::ltp::read_ltp(file.value(), {});
         TEST_OK(census, "source census for subnode mutation");
         if (!census.ok())
             return;
-        auto manifest = ost2pst::msg::build_mailbox_manifest(census.value());
+        auto manifest = openmailstudio::msg::build_mailbox_manifest(census.value());
         TEST_OK(manifest, "no-GUID map accepted by planning");
         if (!manifest.ok() || manifest.value().items.empty())
             return;
@@ -704,17 +704,17 @@ void test_missing_attachment_table_data_reaches_full_cli() {
             return;
         ndb::BlockReadCounters counters;
         ndb::FailureLog failures;
-        ost2pst::ltp::FileBlockSource blocks(file.value(), census.value().profile,
+        openmailstudio::ltp::FileBlockSource blocks(file.value(), census.value().profile,
                                              census.value().bbt_index, counters, failures);
-        ost2pst::ltp::SubnodeStats stats;
+        openmailstudio::ltp::SubnodeStats stats;
         auto entries =
-            ost2pst::ltp::walk_subnode_entries(node.value().bid_sub, blocks, stats, failures);
+            openmailstudio::ltp::walk_subnode_entries(node.value().bid_sub, blocks, stats, failures);
         TEST_OK(entries, "locate Attachment Table SLENTRY through the parser");
         if (!entries.ok())
             return;
         size_t mutations = 0;
         for (const auto& entry : entries.value()) {
-            if (ost2pst::ltp::subnode_nid_key(entry.nid) != 0x671)
+            if (openmailstudio::ltp::subnode_nid_key(entry.nid) != 0x671)
                 continue;
             const auto* block = census.value().bbt_index.lookup(entry.block_bid);
             TEST_CHECK(block != nullptr);
@@ -731,7 +731,7 @@ void test_missing_attachment_table_data_reaches_full_cli() {
                                       block->cb + ndb::block_trailer_size(ndb::FileProfile::kPst));
             const auto trailer =
                 block->ib + footprint - ndb::block_trailer_size(ndb::FileProfile::kPst);
-            const auto crc = le32_bytes(ost2pst::util::crc32(ost2pst::util::ByteView(
+            const auto crc = le32_bytes(openmailstudio::util::crc32(openmailstudio::util::ByteView(
                 outcome.image.bytes.data() + block->ib, block->cb, block->ib)));
             std::memcpy(outcome.image.bytes.data() + trailer + ndb::kBlockTrailerCrcOffset,
                         crc.data(), crc.size());
@@ -753,11 +753,11 @@ void test_missing_attachment_table_data_reaches_full_cli() {
         const auto result = run_cli((events ? "--events-json " : "") + source + " " + output);
         TEST_EQ(result.code, kExitFindings,
                 "unreadable attachment table makes full conversion incomplete");
-        const auto report = ost2pst::test::read_text(output + ".report.json");
+        const auto report = openmailstudio::test::read_text(output + ".report.json");
         TEST_CHECK(report.find("\"status\":\"incomplete\"") != std::string::npos);
         TEST_CHECK(report.find("\"converted_normal\":1") != std::string::npos);
         TEST_CHECK(report.find("\"skipped_corrupt\":1") != std::string::npos);
-        const auto ledger = ost2pst::test::read_text(output + ".items.jsonl");
+        const auto ledger = openmailstudio::test::read_text(output + ".items.jsonl");
         TEST_CHECK(ledger.find("source.attachment_table_failure") != std::string::npos);
         const auto reread = read_subset(output, 0);
         TEST_EQ(reread.messages.size(), size_t{1}, "healthy neighbour survives");
@@ -819,8 +819,8 @@ void test_full_conversion_and_resume() {
     TEST_CHECK(exists(output) && exists(output + ".report.json") &&
                exists(output + ".items.jsonl"));
     const auto original = read_bytes(output);
-    const auto report = ost2pst::test::read_text(output + ".report.json");
-    const auto items = ost2pst::test::read_text(output + ".items.jsonl");
+    const auto report = openmailstudio::test::read_text(output + ".report.json");
+    const auto items = openmailstudio::test::read_text(output + ".items.jsonl");
     TEST_CHECK(report.find("\"converted_normal\":2") != std::string::npos);
     TEST_CHECK(report.find("\"block_sharing\":{") != std::string::npos);
     TEST_CHECK(report.find("\"shared_references\":0") == std::string::npos);
@@ -836,8 +836,8 @@ void test_full_conversion_and_resume() {
     TEST_EQ(completed.code, kExitOk, "completed full conversion resumes idempotently");
     expect_text(completed, "recovered=2 attempted_normal=0 attempted_fai=0");
     TEST_CHECK(read_bytes(output) == original);
-    TEST_CHECK(ost2pst::test::read_text(output + ".report.json") == report);
-    TEST_CHECK(ost2pst::test::read_text(output + ".items.jsonl") == items);
+    TEST_CHECK(openmailstudio::test::read_text(output + ".report.json") == report);
+    TEST_CHECK(openmailstudio::test::read_text(output + ".items.jsonl") == items);
     const auto collision = run_cli(source + " " + output);
     TEST_EQ(collision.code, kExitIo, "new full conversion refuses owned existing output");
     TEST_CHECK(read_bytes(output) == original);
@@ -884,24 +884,24 @@ void test_full_corrupt_neighbour_isolation() {
     write_bytes(source, image.bytes);
     uint64_t failed_bid = 0;
     {
-        auto file = ost2pst::util::FileReader::open(std::wstring(source.begin(), source.end()));
+        auto file = openmailstudio::util::FileReader::open(std::wstring(source.begin(), source.end()));
         TEST_OK(file, "open corrupt-neighbour fixture");
         if (!file.ok())
             return;
-        ost2pst::ltp::LtpReadOptions options;
+        openmailstudio::ltp::LtpReadOptions options;
         options.scan_blocks = false;
         options.build_folders = false;
-        auto census = ost2pst::ltp::read_ltp(file.value(), options);
+        auto census = openmailstudio::ltp::read_ltp(file.value(), options);
         TEST_OK(census, "read neighbour fixture index");
         if (!census.ok())
             return;
-        auto manifest = ost2pst::msg::build_mailbox_manifest(census.value());
+        auto manifest = openmailstudio::msg::build_mailbox_manifest(census.value());
         TEST_OK(manifest, "reserve neighbour identities");
         if (!manifest.ok() || manifest.value().items.size() != 3)
             return;
         ndb::BlockReadCounters counters;
         ndb::FailureLog failures;
-        ost2pst::ltp::FileBlockSource blocks(file.value(), census.value().profile,
+        openmailstudio::ltp::FileBlockSource blocks(file.value(), census.value().profile,
                                              census.value().bbt_index, counters, failures);
         auto node = census.value().nodes.node(manifest.value().items[1].source_nid);
         TEST_OK(node, "middle item reference");
@@ -916,8 +916,8 @@ void test_full_corrupt_neighbour_isolation() {
         const auto footprint = ndb::align_allocation(
             ndb::FileProfile::kPst, block.cb + ndb::block_trailer_size(ndb::FileProfile::kPst));
         const auto trailer = block.ib + footprint - ndb::block_trailer_size(ndb::FileProfile::kPst);
-        const auto crc = le32_bytes(ost2pst::util::crc32(
-            ost2pst::util::ByteView(image.bytes.data() + block.ib, block.cb, block.ib)));
+        const auto crc = le32_bytes(openmailstudio::util::crc32(
+            openmailstudio::util::ByteView(image.bytes.data() + block.ib, block.cb, block.ib)));
         std::memcpy(image.bytes.data() + trailer + ndb::kBlockTrailerCrcOffset, crc.data(),
                     crc.size());
         changed = true;
@@ -929,7 +929,7 @@ void test_full_corrupt_neighbour_isolation() {
         std::fprintf(stderr, "%s", converted.output.c_str());
     TEST_EQ(converted.code, kExitFindings, "corrupt middle item yields verified salvage output");
     expect_text(converted, "CONVERSION RESULT: incomplete");
-    const auto report = ost2pst::test::read_text(output + ".report.json");
+    const auto report = openmailstudio::test::read_text(output + ".report.json");
     TEST_CHECK(report.find("\"converted_normal\":2") != std::string::npos);
     TEST_CHECK(report.find("\"skipped_corrupt\":1") != std::string::npos);
     const auto original = read_bytes(output);
@@ -954,5 +954,5 @@ int main() {
     test_missing_attachment_table_data_reaches_full_cli();
     test_full_conversion_and_resume();
     test_full_corrupt_neighbour_isolation();
-    return ost2pst::test::finish("writer_cli_test");
+    return openmailstudio::test::finish("writer_cli_test");
 }

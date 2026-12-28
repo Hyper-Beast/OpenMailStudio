@@ -4,7 +4,7 @@ Windows x64 版通过本地标准输入输出连接客户端。启用前请查�
 
 ## 第一次使用
 
-1. 从源码[构建](../README.md#构建和测试)后，运行 `build\OpenMailStudio\Release\OpenMailStudio.exe`。若使用便携包，先完整解压到固定目录。界面需要 Microsoft Edge WebView2 Runtime。
+1. 从源码[构建](../README.md#build-and-test)后，运行 `build\OpenMailStudio\Release\OpenMailStudio.exe`。若使用便携包，先完整解压到固定目录。界面需要 Microsoft Edge WebView2 Runtime。
 2. 不必先打开邮箱。点击左侧的插头图标 **MCP 服务**，阅读使用须知，点击「继续进入」。默认每次进入都会提示。勾选「我已知晓，下次不再显示」并继续后，本机会记住选择。取消或按 Esc 会留在原页面。进入后，在左栏选择可信的应用并单独确认授权。点「使用指南」可复制示例，按需替换路径、人名和日期。
 3. 在客户端中启用 `openmailstudio`。若提示确认命令，核对程序路径和参数。成功握手后窗口才显示「已连接」。可在客户端查看 19 个工具，先用下方只读示例。
 4. **配置完成后，你可以直接在 AI 客户端里查邮件，无需打开 OpenMailStudio 主窗口。** 客户端会自动启动本机 MCP 服务。关闭 OpenMailStudio 主窗口不会断开连接。退出 AI 客户端后连接结束，新会话需重新搜索。

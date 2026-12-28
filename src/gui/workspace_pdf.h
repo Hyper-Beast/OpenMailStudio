@@ -3,14 +3,14 @@
 #include <functional>
 #include <wrl/client.h>
 
-#include "ost2pst/util/output_directory.h"
+#include "openmailstudio/util/output_directory.h"
 
 #include "pdf_attachments.h"
 #include "preview_image_budget.h"
 #include "workspace_attachment.h"
 #include "workspace_shell_files.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 inline constexpr UINT pdf_dialog = WM_APP + 48, pdf_copy_step = WM_APP + 49;
 inline constexpr wchar_t pdfSettings[] = L"Software\\OpenMailStudio";
 inline constexpr wchar_t pdfAcknowledged[] = L"PdfAttachmentsAcknowledged";

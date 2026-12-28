@@ -68,4 +68,14 @@ def check(root,builder,exe):
     assert digest==sha256(path.read_bytes()).digest()
 
 if __name__=='__main__':
-    with tempfile.TemporaryDirectory() as tmp:check(Path(tmp),*sys.argv[1:])
+    # The 180-character attachment name can push cleanup beyond Windows MAX_PATH.
+    # Give tempfile an extended path while exercising the worker with a normal path.
+    base = Path(tempfile.gettempdir()).resolve()
+    cleanup_base = base
+    if sys.platform == 'win32' and not str(base).startswith('\\\\?\\'):
+        if base.drive.startswith('\\\\'):
+            cleanup_base = Path('\\\\?\\UNC\\' + str(base)[2:])
+        else:
+            cleanup_base = Path('\\\\?\\' + str(base))
+    with tempfile.TemporaryDirectory(dir=cleanup_base) as tmp:
+        check(base / Path(tmp).name, *sys.argv[1:])

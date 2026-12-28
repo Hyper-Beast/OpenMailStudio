@@ -1,9 +1,9 @@
-#include "ost2pst/writer/staging_manifest.h"
+#include "openmailstudio/writer/staging_manifest.h"
 
 #include <algorithm>
 #include <limits>
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 namespace {
 using namespace util;
 // Private manifest v1: M6 research/staging-workspace-format.md.
@@ -142,4 +142,4 @@ util::Result<StagingManifest> decode_staging_manifest(ByteView bytes) {
         return canonical.error();
     return result;
 }
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

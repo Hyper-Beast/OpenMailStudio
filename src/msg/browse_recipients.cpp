@@ -1,7 +1,7 @@
 #include "browse_impl.h"
 #include "eml_address_resolution.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Select names/addresses from the Recipient Table, never attachment PCs or payloads.
 Status BrowseSession::Impl::recipient_fields(uint32_t nid, uint32_t cp, Hits* hits, Roster* detail,
                                              bool& complete, BrowseCancel cancel) {
@@ -434,4 +434,4 @@ Status BrowseSession::Impl::search_headers(uint32_t nid, Hits& hits, bool& compl
         return headers;
     return recipient_fields(nid, cp, &hits, nullptr, complete, cancel);
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

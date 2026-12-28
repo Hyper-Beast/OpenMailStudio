@@ -71,7 +71,7 @@ void CALLBACK answer_dialogs(HWND, UINT, UINT_PTR, DWORD) {
 struct Fixture {
     std::shared_ptr<Window> root = std::make_shared<Window>();
     explicit Fixture(bool withWebView = true) {
-        require(CreateWindowW(L"OST2PSTWorkspace", L"Workspace lifecycle regression",
+        require(CreateWindowW(L"OpenMailStudioWorkspace", L"Workspace lifecycle regression",
                               WS_OVERLAPPEDWINDOW, 0, 0, 800, 600, nullptr, nullptr,
                               GetModuleHandleW(nullptr), root.get()) != nullptr,
                 "create root window");
@@ -112,6 +112,41 @@ struct Fixture {
         root->finish();
     }
 };
+
+void caption_layout() {
+    Fixture fixture;
+    const auto& root = *fixture.root;
+    const auto hwnd = root.hwnd;
+    const auto px = [hwnd](int dip) { return MulDiv(dip, GetDpiForWindow(hwnd), 96); };
+    const auto check = [&] {
+        RECT client{}, view{};
+        GetClientRect(hwnd, &client);
+        require(SUCCEEDED(root.controller->get_Bounds(&view)), "read shell bounds");
+        const auto height = root.caption.height(hwnd);
+        require(view.top == height && view.bottom == client.bottom && view.right == client.right,
+                "shell occupies full area below caption");
+        require(root.session.viewportTop() == height, "reader and shell origins match");
+        if (!height)
+            return; // System caption in high contrast.
+        const auto hit = [hwnd](int x, int y) {
+            POINT p{x, y};
+            ClientToScreen(hwnd, &p);
+            return SendMessageW(hwnd, WM_NCHITTEST, 0, MAKELPARAM(p.x, p.y));
+        };
+        const auto y = height / 2;
+        require(hit(px(18), y) == HTSYSMENU && hit(px(80), y) == HTCAPTION, "menu and drag");
+        require(hit(client.right - px(115), y) == HTMINBUTTON, "minimize");
+        require(hit(client.right - px(69), y) == HTMAXBUTTON, "maximize and snap target");
+        require(hit(client.right - px(23), y) == HTCLOSE, "close");
+        if (!IsZoomed(hwnd))
+            require(hit(px(90), 1) == HTTOP, "top resizing edge");
+    };
+    check();
+    ShowWindow(hwnd, SW_MAXIMIZE);
+    check();
+    ShowWindow(hwnd, SW_RESTORE);
+    check();
+}
 
 // Use the real window procedure, session and worker, with a synchronous test
 // client in place of the WebView. Each newline requests one complete cycle.
@@ -469,9 +504,9 @@ void desktop_storage(const std::filesystem::path& root, const std::filesystem::p
                 SUCCEEDED(stream->Seek({}, STREAM_SEEK_SET, nullptr)) &&
                 !late.beginCopy(stream.Get()) && !late.step(),
             "stage PDF before disconnect");
-    struct Switch final : ost2pst::util::ByteSource {
+    struct Switch final : openmailstudio::util::ByteSource {
         uint64_t size() const override { return 4; }
-        ost2pst::util::Status read_at(uint64_t offset, uint8_t* out, size_t count) const override {
+        openmailstudio::util::Status read_at(uint64_t offset, uint8_t* out, size_t count) const override {
             require(offset == 0 && count == size(), "bounded attachment read");
             std::puts("ready");
             std::fflush(stdout);
@@ -480,7 +515,7 @@ void desktop_storage(const std::filesystem::path& root, const std::filesystem::p
             return {};
         }
     } payload;
-    ost2pst::util::OutputDirectory batch;
+    openmailstudio::util::OutputDirectory batch;
     require(batch.open(root.wstring(), true), "choose attachment destination");
     auto file = ws::write_attachment((root / L"one.bin").c_str(), payload);
     require(!ws::save_batch_entry(batch, L"next.bin", payload), "refuse batch after drive change");
@@ -507,7 +542,7 @@ void desktop_storage(const std::filesystem::path& root, const std::filesystem::p
 }
 
 void stalled_archive(const std::wstring& exe, bool closeHost) {
-    ost2pst::gui::WorkerHandle process;
+    openmailstudio::gui::WorkerHandle process;
     {
         ws::ArchiveHost host;
         auto command = browse::object(), options = browse::object();
@@ -657,7 +692,7 @@ int wmain(int argc, wchar_t** argv) {
     // The workspace starts this executable for browsing too. Never let a
     // child process fall through to the GUI fixture and launch it recursively.
     if (argc == 2 && std::wstring_view(argv[1]) == L"--browse-worker")
-        return ost2pst::gui::ws::private_browse_pipe() ? ost2pst::cli::run_browse_worker() : 5;
+        return openmailstudio::gui::ws::private_browse_pipe() ? openmailstudio::cli::run_browse_worker() : 5;
     if (argc == 2 && std::wstring_view(argv[1]) == L"--archive-worker") {
         char line[2048];
         if (!std::fgets(line, sizeof line, stdin))
@@ -686,7 +721,8 @@ int wmain(int argc, wchar_t** argv) {
     const bool embedded = argc == 4 && std::wstring_view(argv[1]) == L"--test-embedded";
     const bool storage = argc == 4 && std::wstring_view(argv[1]) == L"--test-storage";
     const bool cycles = argc == 3 && std::wstring_view(argv[1]) == L"--test-session-cycles";
-    if (argc != 1 && !preview && !pdf && !embedded && !storage && !cycles)
+    const bool caption = argc == 2 && std::wstring_view(argv[1]) == L"--test-caption";
+    if (argc != 1 && !preview && !pdf && !embedded && !storage && !cycles && !caption)
         return 2;
     if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED)))
         return 1;
@@ -696,10 +732,12 @@ int wmain(int argc, wchar_t** argv) {
         require(timer != 0, "start dialog response timer");
         WNDCLASSEXW type{sizeof(type)};
         type.hInstance = GetModuleHandleW(nullptr);
-        type.lpszClassName = L"OST2PSTWorkspace";
+        type.lpszClassName = L"OpenMailStudioWorkspace";
         type.lpfnWndProc = proc;
         require(RegisterClassExW(&type) != 0, "register production window procedure");
-        if (cycles) {
+        if (caption) {
+            caption_layout();
+        } else if (cycles) {
             session_cycles(argv[0], argv[2]);
         } else if (storage) {
             desktop_storage(argv[2], argv[3], argv[0]);

@@ -1,9 +1,9 @@
 #pragma once
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 #include <algorithm>
 #include "text_encoding.h"
 
-namespace ost2pst::msg::body_detail {
+namespace openmailstudio::msg::body_detail {
 using util::ByteView;
 using util::Result;
 inline util::DataError bad(const char* field, uint64_t offset = 0) {
@@ -84,4 +84,4 @@ struct Output {
     }
 };
 Result<BodyText> html_text(std::string_view input, BodyCancel cancel, bool search);
-} // namespace ost2pst::msg::body_detail
+} // namespace openmailstudio::msg::body_detail

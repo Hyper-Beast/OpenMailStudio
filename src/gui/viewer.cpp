@@ -3,7 +3,7 @@
 #include <memory>
 #include <wrl/client.h>
 
-#include "ost2pst/util/mailbox_limits.h"
+#include "openmailstudio/util/mailbox_limits.h"
 
 // clang-format off
 #include <commctrl.h>
@@ -16,7 +16,7 @@
 
 #include "process_host.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using native_controls::caption;
 namespace {
 LRESULT CALLBACK pane_proc(HWND w, UINT m, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR ref) {
@@ -87,7 +87,7 @@ bool Viewer::create(HWND owner, const std::wstring& source) {
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = GetSysColorBrush(COLOR_BTNFACE);
-    wc.lpszClassName = L"OST2PST.ReadOnlyViewer";
+    wc.lpszClassName = L"OpenMailStudio.ReadOnlyViewer";
     RegisterClassExW(&wc);
     INITCOMMONCONTROLSEX common{sizeof(common), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES};
     InitCommonControlsEx(&common);
@@ -613,4 +613,4 @@ LRESULT Viewer::message(UINT m, WPARAM wp, LPARAM lp) {
     }
     return DefWindowProcW(window_, m, wp, lp);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

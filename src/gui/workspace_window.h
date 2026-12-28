@@ -14,10 +14,11 @@
 #include <wrl.h>
 
 #include "workspace_conversion.h"
+#include "workspace_caption.h"
 
-namespace ost2pst::gui::workspace_ui {
+namespace openmailstudio::gui::workspace_ui {
 using Microsoft::WRL::ComPtr;
-inline constexpr wchar_t origin[] = L"https://workspace.ost2pst.invalid/";
+inline constexpr wchar_t origin[] = L"https://workspace.openmailstudio.invalid/";
 inline constexpr UINT workspaceFailed = WM_APP + 60;
 inline constexpr UINT archiveDialog = WM_APP + 71;
 inline const std::wstring entry = std::wstring(origin) + L"index.html";
@@ -31,6 +32,7 @@ struct Window : std::enable_shared_from_this<Window> {
     bool fallback = false, failedView = false;
     std::string locale;
     HWND hwnd{};
+    WorkspaceCaption caption;
     ws::Session session;
     ws::ArchiveHost archiveHost;
     std::optional<Json> archivePicker;
@@ -38,6 +40,12 @@ struct Window : std::enable_shared_from_this<Window> {
     ComPtr<ICoreWebView2Environment> env;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> web;
+    OfflinePreview::CopyMenu copyHandler();
+    ComPtr<ICoreWebView2ContextMenuRequestedEventArgs> copyArgs;
+    ComPtr<ICoreWebView2Deferral> copyDeferral;
+    std::vector<INT32> copyCommands;
+    uint64_t copyTicket = 0;
+    void finishCopy(uint64_t choice = 0);
     ComPtr<ICoreWebView2Environment5> env5;
     EventRegistrationToken exitToken{};
     bool shutting = false, exited = false, watching = false;
@@ -49,6 +57,9 @@ struct Window : std::enable_shared_from_this<Window> {
     bool waitingForConverter = false;
     std::string uiLanguage; // Authoritative on the main window, including while a child is loading.
     bool directOpen = false;
+    bool repairReminder = false;
+    void promptSupport(const std::string& kind);
+    void clearSupportPrompts();
 
     const std::string& currentLanguage(const std::string& requested) const;
     static std::wstring recoveryTitle(const std::string& lang);
@@ -76,4 +87,4 @@ struct Window : std::enable_shared_from_this<Window> {
     void finish();
     void closeWebView();
 };
-} // namespace ost2pst::gui::workspace_ui
+} // namespace openmailstudio::gui::workspace_ui

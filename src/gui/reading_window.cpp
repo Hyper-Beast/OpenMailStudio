@@ -5,7 +5,7 @@
 
 #include "viewer.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 ReadingWindow::ReadingWindow(Strings strings, Json item, uint64_t generation, std::string snapshot,
                              OfflinePreview::Send send, bool formatted_available, UINT dpi,
                              std::shared_ptr<PreviewEnvironmentGroup> group)
@@ -28,7 +28,7 @@ bool ReadingWindow::create(HWND owner, const std::wstring& header, const std::ws
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
-    wc.lpszClassName = L"OST2PST.ReadOnlyMessage";
+    wc.lpszClassName = L"OpenMailStudio.ReadOnlyMessage";
     RegisterClassExW(&wc);
     if (!CreateWindowExW(0, wc.lpszClassName, strings_.viewer_title().c_str(),
                          WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
@@ -250,4 +250,4 @@ LRESULT ReadingWindow::message(UINT m, WPARAM wp, LPARAM lp) {
     }
     return DefWindowProcW(window_, m, wp, lp);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

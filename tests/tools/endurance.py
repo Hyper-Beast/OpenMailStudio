@@ -599,7 +599,7 @@ if __name__ == '__main__':
     if not 1 <= args.comparisons <= 1021:
         parser.error('Leave space for the search and two additional comparison jobs')
     build = args.build.resolve()
-    exe = build / args.config / 'ost2pst-workspace.exe'
+    exe = build / args.config / 'openmailstudio-workspace.exe'
     test_bin = build / 'tests' / args.config
     builder = test_bin / 'cli_fixture_builder.exe'
     with tempfile.TemporaryDirectory(prefix='OpenMailStudio-endurance-') as tmp:

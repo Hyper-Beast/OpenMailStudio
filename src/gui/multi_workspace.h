@@ -1,15 +1,15 @@
 #pragma once
 #include <filesystem>
 
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/output_volume_lease.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/output_volume_lease.h"
 
 #include "browse_host.h"
 #include "source_catalog.h"
 #include "source_stamp.h"
 #include "workspace_results.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // STA-owned. Borrows the session's only BrowseHost while the mailbox is parked.
 // Never expose local paths, raw worker tokens or snapshots to the page.
 class MultiWorkspace {
@@ -54,7 +54,6 @@ class MultiWorkspace {
     std::string readerLanguage;
     uint64_t scratch() const { return results.bytes() + workerScratch; }
     uint64_t waiting() const { return queue.size(); }
-    void resize(ViewerResources limit);
 
   private:
     enum class Mode { probe, query, save };
@@ -92,4 +91,4 @@ class MultiWorkspace {
     void cancel(uint64_t id, bool close);
     void clearHits(uint64_t id);
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

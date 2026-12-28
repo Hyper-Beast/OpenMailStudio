@@ -1,13 +1,13 @@
 #pragma once
 #include <optional>
 
-#include "ost2pst/util/sha256.h"
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/sha256.h"
+#include "openmailstudio/util/win32_path.h"
 
 #include "source_router.h"
 #include "viewer_resources.h"
 
-namespace ost2pst::gui::browse {
+namespace openmailstudio::gui::browse {
 // Owned by one scheduler. A visitor borrows a single pinned reader, never an index or path.
 class SourceCatalog {
     struct Entry {
@@ -117,4 +117,4 @@ class SourceCatalog {
         return fn(e.ref, std::as_const(*reader));
     }
 };
-} // namespace ost2pst::gui::browse
+} // namespace openmailstudio::gui::browse

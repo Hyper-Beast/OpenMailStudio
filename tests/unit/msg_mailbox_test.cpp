@@ -1,16 +1,16 @@
 #include <algorithm>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/msg/mailbox.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/msg/mailbox.h"
 
 #include "test_support.h"
 
 namespace {
-namespace ltp = ost2pst::ltp;
-namespace msg = ost2pst::msg;
-using ost2pst::ndb::NbtEntry;
-using ost2pst::util::ErrorKind;
+namespace ltp = openmailstudio::ltp;
+namespace msg = openmailstudio::msg;
+using openmailstudio::ndb::NbtEntry;
+using openmailstudio::util::ErrorKind;
 
 ltp::LtpReadReport census(std::vector<NbtEntry> entries) {
     ltp::LtpReadReport result;
@@ -52,7 +52,7 @@ void run() {
         return;
     const auto& manifest = built.value();
     TEST_CHECK(manifest.folders.size() == 3 && manifest.items.size() == 2);
-    TEST_CHECK(manifest.folders[0].output_parent == ost2pst::writer::kNidIpmsubtree);
+    TEST_CHECK(manifest.folders[0].output_parent == openmailstudio::writer::kNidIpmsubtree);
     TEST_CHECK(manifest.folders[1].output_parent == manifest.folders[0].output_nid);
     TEST_CHECK(manifest.folders[2].output_parent == manifest.folders[1].output_nid);
     TEST_CHECK(manifest.folders[1].normal_count == 1 && manifest.folders[2].associated_count == 1);
@@ -141,5 +141,5 @@ void run() {
 } // namespace
 int main() {
     run();
-    return ost2pst::test::finish("msg_mailbox_test");
+    return openmailstudio::test::finish("msg_mailbox_test");
 }

@@ -2,11 +2,11 @@
 #include <filesystem>
 #include <fstream>
 
-#include "ost2pst/archive.h"
+#include "openmailstudio/archive.h"
 
 #include "../gui/browse_protocol.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Shared by the result reducer and the workspace handoff. Index by the durable
 // input ordinal and its hash, never by the display name or the current view.
 struct SourceOutcome {
@@ -63,4 +63,4 @@ inline bool reconcile_volume(const std::wstring& path, const archive::Plan& plan
     totals = std::move(next);
     return true;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

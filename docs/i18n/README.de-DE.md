@@ -1,0 +1,95 @@
+# OpenMailStudio — Kostenloser OST- und PST-Viewer für Windows
+
+[English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · [繁體中文](../../docs/i18n/README.zh-TW.md) · [日本語](../../docs/i18n/README.ja-JP.md) · [한국어](../../docs/i18n/README.ko-KR.md) · **Deutsch** · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
+
+OpenMailStudio ist ein **vollständig kostenloser, quelloffener** E-Mail-Viewer und OST-zu-PST-Konverter für Windows x64. Öffnen Sie OST-, PST-, MSG- und EML-Dateien offline, ohne Outlook, Anmeldung beim Postfach oder Upload.
+
+**[Portable ZIP-Datei herunterladen](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [Alle Versionen](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Datenschutz](../../store/windows/privacy.md) · [Problem melden](https://github.com/Hyper-Beast/OpenMailStudio/issues)
+
+![HTML-Vorschau](../../docs/screenshots/02-message.png)
+
+## Erste Schritte
+
+Entpacken Sie das gesamte ZIP-Archiv und starten Sie **OpenMailStudio.exe**. Die Oberfläche benötigt die Microsoft Edge WebView2 Runtime. Legen Sie eine Sicherung an und arbeiten Sie mit einer Kopie des Archivs. Alle Bildschirmfotos zeigen die englische Oberfläche mit fiktiven Daten.
+
+## Sind wirklich alle Funktionen kostenlos?
+
+Ja. Alle Funktionen sind vollständig kostenlos. Wir planen auch künftig keine Gebühren. Es gibt keine Testfrist, kostenpflichtigen Freischaltungen oder Abos. Sie brauchen kein Produktkonto. Spenden sind freiwillig. Auch der lokale MCP-Server ist kostenlos.
+
+## Was kann ich ohne Outlook ansehen?
+
+Lesen Sie HTML-Antworten mit Tabellen und eingebetteten Bildern. Öffnen Sie angehängte Nachrichten in einem eigenen Fenster und sehen Sie Kontakte, Gruppen, Termine und Besprechungen ein. Vergrößern Sie Bilder und kopieren Sie Text per lokaler Windows-OCR. Die verfügbaren Sprachen hängen von den installierten Sprachpaketen ab.
+
+## Wie durchsuche ich mehrere OST- und PST-Dateien?
+
+Fügen Sie der **postfachübergreifenden Suche** Archive hinzu. Suchen Sie nach Absender, Empfänger und Betreff oder beziehen Sie den Nachrichtentext ein. Filtern Sie nach Ordner, Datum, Lesestatus oder Anlagennamen und speichern Sie die Kriterien. Prüfen Sie bei lückenhaftem Cache die Anzahl ungeprüfter Nachrichten.
+
+## Wie speichere ich E-Mails als EML, MSG oder PDF?
+
+Klicken Sie mit der rechten Maustaste auf eine oder mehrere Nachrichten. Speichern Sie sie einzeln oder in einer gemeinsamen PDF-Datei. Prüfen Sie PDFs vor der Weitergabe auf eingebettete Anlagen. Über das Kontextmenü eines Ordners exportieren Sie EML oder MSG, auf Wunsch mit Unterordnern.
+
+[![E-Mail speichern unter](../../docs/screenshots/11-save-as.png)](../../docs/screenshots/11-save-as.png)
+
+## Kann ich Anlagen gesammelt extrahieren und Duplikate überspringen?
+
+Mit `*.pdf -draft` im **Anlagencenter** schließen Sie PDFs mit draft im Namen aus. Filtern Sie nach Typ, Absender oder Datum, öffnen Sie die Originalnachricht, gruppieren Sie Dateien nach Absender, benennen Sie sie um und überspringen Sie identische Inhalte. Die Liste lässt sich als CSV exportieren. Die Suche erfasst nur Dateinamen und E-Mail-Metadaten. Pro Anlage gilt ein Limit von 150 MiB.
+
+[![Anlagencenter](../../docs/screenshots/08-attachments.png)](../../docs/screenshots/08-attachments.png)
+
+## Wie konvertiere ich OST kostenlos in PST?
+
+Wählen Sie das ganze Postfach oder bestimmte Ordner, Zeiträume, Absender und Stichwörter. Schreiben Sie eine neue PST und prüfen Sie den Bericht. Zum Fortsetzen müssen Arbeitsdateien, Eingaben, Einstellungen und Ziel unverändert bleiben. Im Cache fehlende Nachrichten lassen sich durch die Konvertierung nicht wiederherstellen.
+
+## Kann ich PST-Dateien prüfen, reparieren, teilen und zusammenführen?
+
+Prüfen Sie eine PST schreibgeschützt oder scannen Sie eine beschädigte Datei und speichern Sie verifizierte Nachrichten in einer neuen PST. Eine Wiederherstellung kann unvollständig sein. Teilen Sie Archive nach Datum, Ordner oder Größe oder führen Sie sie optional ohne Duplikate zusammen. Prüfen Sie vor dem Schreiben die Vorschau.
+
+## Kann ein KI-Assistent meine E-Mails durchsuchen?
+
+Autorisieren Sie Codex, Claude Desktop oder DeepSeek Harness einzeln über MCP. Sie können suchen, Ergebnisse exportieren, Aufträge prüfen und Zugriffe widerrufen. Autorisierte Clients können auch geschlossene, zugängliche Archive lesen und Daten an ihre Anbieter übermitteln. Lesen und Konvertieren funktionieren lokal ohne KI.
+
+## Kostet ein externer KI-Dienst extra?
+
+OpenMailStudio funktioniert ohne KI. Wenn Sie einen KI-Client verbinden, kann dessen Anbieter ein Abo oder die verbrauchten Tokens berechnen. KI-Guthaben ist nicht enthalten.
+
+## Bildschirmfotos
+
+| Mehrere Postfächer durchsuchen | Postfachübergreifende Anlagensuche |
+| --- | --- |
+| [![Mehrere Postfächer durchsuchen](../../docs/screenshots/12-multi-mail.png)](../../docs/screenshots/12-multi-mail.png) | [![Postfachübergreifende Anlagensuche](../../docs/screenshots/13-multi-attachments.png)](../../docs/screenshots/13-multi-attachments.png) |
+
+| Sammelexport | Ordner exportieren |
+| --- | --- |
+| [![Sammelexport](../../docs/screenshots/03-batch-export.png)](../../docs/screenshots/03-batch-export.png) | [![Ordner exportieren](../../docs/screenshots/04-folder-export.png)](../../docs/screenshots/04-folder-export.png) |
+
+| PDFs und Bilder finden | Anlagen ohne Duplikate speichern |
+| --- | --- |
+| [![PDFs und Bilder finden](../../docs/screenshots/09-attachment-search.png)](../../docs/screenshots/09-attachment-search.png) | [![Anlagen ohne Duplikate speichern](../../docs/screenshots/10-attachment-save.png)](../../docs/screenshots/10-attachment-save.png) |
+
+| OST in PST konvertieren | PST reparieren |
+| --- | --- |
+| [![OST in PST konvertieren](../../docs/screenshots/05-conversion.png)](../../docs/screenshots/05-conversion.png) | [![PST reparieren](../../docs/screenshots/06-pst-repair.png)](../../docs/screenshots/06-pst-repair.png) |
+
+| Startseite | Suchfilter |
+| --- | --- |
+| [![Startseite](../../docs/screenshots/01-home.png)](../../docs/screenshots/01-home.png) | [![Suchfilter](../../docs/screenshots/07-search.png)](../../docs/screenshots/07-search.png) |
+
+## Kompilieren und testen
+
+Installieren Sie Visual Studio 2022 oder 2026 mit Desktopentwicklung für C++, Windows SDK, CMake, Python ab 3.11, Node.js ab 22 und WebView2 Runtime. Entpacken Sie das NuGet-SDK Microsoft.Web.WebView2 im angegebenen Verzeichnis und führen Sie die Befehle in PowerShell im Stammverzeichnis des Repositorys aus.
+
+```powershell
+$env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
+npm.cmd ci --prefix frontend
+.\scripts\dev.cmd cmake --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+npm.cmd --prefix frontend test
+.\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
+.\build\OpenMailStudio\Release\OpenMailStudio.exe
+```
+
+[Handbuch](../../docs/usage.md) · [MCP einrichten](../../docs/mcp-local.md) · [MCP-Werkzeuge](../../docs/mcp-server.md) · [Entwicklung](../../DEVELOPMENT.md) · [Konverter](../../engine/README.md)
+
+## Lizenz
+
+Anwendung und integrierter Konverter werden unter GPL-3.0-only ohne Gewährleistung bereitgestellt. [GPL-3.0-only](../../LICENSE) · [Hinweise zu Drittanbietern](../../THIRD_PARTY_NOTICES.txt)

@@ -10,44 +10,44 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockForm;
-using ost2pst::ltp::BlockSource;
-using ost2pst::ltp::decode_si_entry;
-using ost2pst::ltp::decode_sl_entry;
-using ost2pst::ltp::decode_subnode_block_header;
-using ost2pst::ltp::find_subnode;
-using ost2pst::ltp::kMaxSubnodeDepth;
-using ost2pst::ltp::kMaxSubnodeEntries;
-using ost2pst::ltp::make_nid;
-using ost2pst::ltp::nid_index;
-using ost2pst::ltp::nid_type;
-using ost2pst::ltp::nid_type_name;
-using ost2pst::ltp::NidMap;
-using ost2pst::ltp::NodeRef;
-using ost2pst::ltp::SiEntry;
-using ost2pst::ltp::SlEntry;
-using ost2pst::ltp::SubnodeBlockHeader;
-using ost2pst::ltp::SubnodeRef;
-using ost2pst::ltp::SubnodeStats;
-using ost2pst::ltp::subnode_nid_key;
-using ost2pst::ltp::walk_subnode_entries;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::NbtEntry;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
+using openmailstudio::ltp::BlockForm;
+using openmailstudio::ltp::BlockSource;
+using openmailstudio::ltp::decode_si_entry;
+using openmailstudio::ltp::decode_sl_entry;
+using openmailstudio::ltp::decode_subnode_block_header;
+using openmailstudio::ltp::find_subnode;
+using openmailstudio::ltp::kMaxSubnodeDepth;
+using openmailstudio::ltp::kMaxSubnodeEntries;
+using openmailstudio::ltp::make_nid;
+using openmailstudio::ltp::nid_index;
+using openmailstudio::ltp::nid_type;
+using openmailstudio::ltp::nid_type_name;
+using openmailstudio::ltp::NidMap;
+using openmailstudio::ltp::NodeRef;
+using openmailstudio::ltp::SiEntry;
+using openmailstudio::ltp::SlEntry;
+using openmailstudio::ltp::SubnodeBlockHeader;
+using openmailstudio::ltp::SubnodeRef;
+using openmailstudio::ltp::SubnodeStats;
+using openmailstudio::ltp::subnode_nid_key;
+using openmailstudio::ltp::walk_subnode_entries;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::NbtEntry;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
 
 constexpr uint64_t kBlockBase = 0x40000;
 
@@ -137,7 +137,7 @@ public:
         }
     }
 
-    Result<ost2pst::ltp::BlockBytes> block(uint64_t bid) override {
+    Result<openmailstudio::ltp::BlockBytes> block(uint64_t bid) override {
         const auto found = blocks_.find(bid);
         if (found == blocks_.end()) {
             return make_error(ErrorKind::kIo, "BlockSource.block", 0, bid, "no such block in the fixture");
@@ -146,7 +146,7 @@ public:
         // [MS-PST] 2.2.2.2 bit B as the BBTENTRY stores it: SLBLOCKs and SIBLOCKs are Internal blocks
         // ([MS-PST] 2.2.2.8.3), a data block is not. The compressed flag is the index-side answer about
         // the block's form, which is where the reader has to take it from.
-        return ost2pst::ltp::BlockBytes{
+        return openmailstudio::ltp::BlockBytes{
             ByteView(found->second.bytes.data(), found->second.bytes.size(), found->second.base),
             internal_.count(bid) != 0, compressed_.count(bid) != 0};
     }
@@ -595,11 +595,11 @@ void check_nid_map() {
     TEST_EQ(map.missing_data(), 0, "every entry here has a bidData");
     // [MS-PST] 2.2.2.7.7.4 / 2.4.5.2: every entry here names NID 0x122 as its parent.
     TEST_EQ(map.parent_links(), 5, "the duplicate counted once, like every other tally");
-    TEST_EQ(map.children(0x122, ost2pst::ltp::kNidTypeNormalMessage), 1, "the message under that parent");
-    TEST_EQ(map.children(0x122, ost2pst::ltp::kNidTypeContentsTable), 1, "and its contents table");
-    TEST_EQ(map.children(0x122, ost2pst::ltp::kNidTypeNormalFolder), 1, "the folder PC is itself a child");
-    TEST_EQ(map.children(0x122, ost2pst::ltp::kNidTypeAttachmentTable), 0, "no attachment table under it");
-    TEST_EQ(map.children(0x1234, ost2pst::ltp::kNidTypeNormalMessage), 0, "a parent the map does not have");
+    TEST_EQ(map.children(0x122, openmailstudio::ltp::kNidTypeNormalMessage), 1, "the message under that parent");
+    TEST_EQ(map.children(0x122, openmailstudio::ltp::kNidTypeContentsTable), 1, "and its contents table");
+    TEST_EQ(map.children(0x122, openmailstudio::ltp::kNidTypeNormalFolder), 1, "the folder PC is itself a child");
+    TEST_EQ(map.children(0x122, openmailstudio::ltp::kNidTypeAttachmentTable), 0, "no attachment table under it");
+    TEST_EQ(map.children(0x1234, openmailstudio::ltp::kNidTypeNormalMessage), 0, "a parent the map does not have");
 
     Result<NodeRef> folder = map.node(0x22);
     TEST_OK(folder, "the folder PC");
@@ -610,12 +610,12 @@ void check_nid_map() {
     TEST_ERROR(map.node(0x1234), ErrorKind::kUnsupported, "NBTENTRY.nid", "a NID the map does not hold");
 
     // The sibling of a folder is the same nidIndex under another nidType.
-    Result<NodeRef> contents = map.sibling(0x22, ost2pst::ltp::kNidTypeContentsTable);
+    Result<NodeRef> contents = map.sibling(0x22, openmailstudio::ltp::kNidTypeContentsTable);
     TEST_OK(contents, "the folder's contents table");
     if (contents.ok()) {
         TEST_EQ(contents.value().nid, 0x2E, "nidIndex 1 under NID_TYPE_CONTENTS_TABLE");
     }
-    TEST_ERROR(map.sibling(0x22, ost2pst::ltp::kNidTypeAttachmentTable), ErrorKind::kUnsupported,
+    TEST_ERROR(map.sibling(0x22, openmailstudio::ltp::kNidTypeAttachmentTable), ErrorKind::kUnsupported,
                "NBTENTRY.nid", "this folder has no attachment table");
 
     const std::vector<NodeRef> group = map.group(0x2E);
@@ -645,5 +645,5 @@ int main() {
     check_subnode_errors();
     check_walk_subnode_entries();
     check_nid_map();
-    return ost2pst::test::finish("ltp_nid_map_test");
+    return openmailstudio::test::finish("ltp_nid_map_test");
 }

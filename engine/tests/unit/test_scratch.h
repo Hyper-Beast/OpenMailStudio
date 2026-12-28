@@ -6,7 +6,7 @@
 
 #include "test_support.h"
 
-namespace ost2pst::test {
+namespace openmailstudio::test {
 
 // Concurrent test executables can use the same fixture names. Only write inside a
 // directory this process created, and never remove unrelated or retained files.
@@ -17,7 +17,7 @@ inline std::filesystem::path temp_path(const char* name) {
             const auto base = std::filesystem::temp_directory_path();
             std::random_device random;
             for (int i = 0; i < 32; ++i) {
-                path = base / ("ost2pst-test-" + std::to_string(random()));
+                path = base / ("openmailstudio-test-" + std::to_string(random()));
                 if (std::filesystem::create_directory(path))
                     return;
             }
@@ -33,4 +33,4 @@ inline std::filesystem::path temp_path(const char* name) {
     return directory.path / name;
 }
 
-} // namespace ost2pst::test
+} // namespace openmailstudio::test

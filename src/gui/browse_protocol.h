@@ -1,14 +1,14 @@
 #pragma once
 #include <set>
 
-#include "ost2pst/msg/list_view.h"
-#include "ost2pst/msg/mail_search.h"
-#include "ost2pst/msg/viewer_limits.h"
+#include "openmailstudio/msg/list_view.h"
+#include "openmailstudio/msg/mail_search.h"
+#include "openmailstudio/msg/viewer_limits.h"
 
 #include "protocol.h"
 #include "source_router.h"
 
-namespace ost2pst::gui::browse {
+namespace openmailstudio::gui::browse {
 inline constexpr size_t kCommandBytes = 192 * 1024;
 inline constexpr size_t kPending = 8;
 inline constexpr size_t kRenderChunk = 64 * 1024;
@@ -67,4 +67,4 @@ class Client {
     uint64_t last_id_ = 0;
     std::map<uint64_t, Request> pending_;
 };
-} // namespace ost2pst::gui::browse
+} // namespace openmailstudio::gui::browse

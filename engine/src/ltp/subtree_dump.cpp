@@ -1,7 +1,7 @@
 // The subnode dump is a diagnostic, not a second reader: every structure it opens comes through the same
 // seams the production walks use (ltp::open_node, ltp::read_pc, ltp::read_tc, ltp::walk_tc_row_index,
 // ltp::walk_subnode_entries, ltp::read_data_tree), so what it prints is what the reader actually sees.
-#include "ost2pst/ltp/subtree_dump.h"
+#include "openmailstudio/ltp/subtree_dump.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -12,22 +12,22 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::Result;
@@ -369,4 +369,4 @@ Result<SubtreeDump> dump_subtree(const NidMap &nodes, BlockSource &blocks, ndb::
     return dump;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

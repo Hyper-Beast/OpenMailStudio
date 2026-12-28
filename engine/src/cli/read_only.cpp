@@ -13,14 +13,14 @@
 #include <psapi.h>
 // clang-format on
 
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/ndb/crc.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/util/diagnostic_limits.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/ndb/crc.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/util/diagnostic_limits.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 
 bool parse_unsigned(const std::wstring& text, int base, uint64_t& value) {
@@ -262,4 +262,4 @@ int run_read_only(const std::wstring& input, const std::wstring& output, bool dr
                  measured ? "true" : "false", code);
     return code;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

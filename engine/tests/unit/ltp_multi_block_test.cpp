@@ -11,23 +11,23 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using ltp::BlockJumpTable;
 using ltp::BlockSource;
 using ltp::FolderWalkOptions;
@@ -415,5 +415,5 @@ int main() {
     check_block_headers();
     check_fragment_heap();
     check_folder_tree_over_two_blocks();
-    return ost2pst::test::finish("ltp_multi_block_test");
+    return openmailstudio::test::finish("ltp_multi_block_test");
 }

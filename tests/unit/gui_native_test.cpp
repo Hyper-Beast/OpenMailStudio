@@ -15,7 +15,7 @@
 
 #include "../../src/gui/wizard.h"
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 namespace {
 _Post_satisfies_(b) void check(bool b, const char* why) {
     if (!b)

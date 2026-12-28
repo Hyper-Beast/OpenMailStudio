@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // Per-user history survives the disposable WebView profile. No mail data is stored.
 class RecentFiles {
     using Path = std::filesystem::path;

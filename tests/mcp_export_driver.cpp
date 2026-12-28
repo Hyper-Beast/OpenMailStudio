@@ -3,8 +3,8 @@
 #include "workspace_roles.h"
 int wmain(int argc, wchar_t** argv) {
     if (argc == 2 && std::wstring_view(argv[1]) == L"--test-frozen-pages") {
-        using namespace ost2pst::gui::mcp;
-        using ost2pst::gui::browse::boolean;
+        using namespace openmailstudio::gui::mcp;
+        using openmailstudio::gui::browse::boolean;
         auto meta =
             obj({{"perSource", arr({obj({{"source", str("a")}}), obj({{"source", str("b")}})})}});
         auto text = S("A\0B", 3) + utf(L"中文") + "\"\r\n";
@@ -35,7 +35,7 @@ int wmain(int argc, wchar_t** argv) {
         return 0;
     }
     if (argc == 4 && std::wstring_view(argv[1]) == L"--test-export-references") {
-        using namespace ost2pst::gui::mcp;
+        using namespace openmailstudio::gui::mcp;
         Exporter exporter;
         auto path = str(utf(argv[2])), dir = str(utf(argv[3]));
         Job folders("list_folders", obj({{"source", path}}));
@@ -58,7 +58,7 @@ int wmain(int argc, wchar_t** argv) {
         };
         Job attachments("export_attachments",
                         obj({{"directory", dir},
-                             {"deduplicate", ost2pst::gui::browse::boolean(true)},
+                             {"deduplicate", openmailstudio::gui::browse::boolean(true)},
                              {"resultId", at(hit, "resultId")}}));
         auto result = exporter.attachments(attachments);
         if (num(result, "saved") != 10 || num(result, "duplicates") != 139 ||
@@ -87,7 +87,7 @@ int wmain(int argc, wchar_t** argv) {
         return 0;
     }
     if (argc == 3 && std::wstring_view(argv[1]) == L"--test-result-limit") {
-        using namespace ost2pst::gui::mcp;
+        using namespace openmailstudio::gui::mcp;
         Catalog catalog;
         catalog.indexed = 99900;
         Job job("search_messages", obj({{"sources", arr({str(utf(argv[2]))})}}));
@@ -113,7 +113,7 @@ int wmain(int argc, wchar_t** argv) {
                       std::wstring_view(argv[1]) == L"--test-stale-publish" ||
                       std::wstring_view(argv[1]) == L"--test-exit-publish" ||
                       std::wstring_view(argv[1]) == L"--test-target-publish")) {
-        using namespace ost2pst::gui::mcp;
+        using namespace openmailstudio::gui::mcp;
         const bool cancel = std::wstring_view(argv[1]) == L"--test-cancel-publish";
         const bool collision = std::wstring_view(argv[1]) == L"--test-target-publish";
         Handle occupied;
@@ -161,7 +161,7 @@ int wmain(int argc, wchar_t** argv) {
         return 1;
     }
     if (argc == 2 && std::wstring_view(argv[1]) == L"--browse-worker" &&
-        ost2pst::gui::ws::private_browse_pipe())
-        return ost2pst::cli::run_browse_worker();
+        openmailstudio::gui::ws::private_browse_pipe())
+        return openmailstudio::cli::run_browse_worker();
     return 5;
 }

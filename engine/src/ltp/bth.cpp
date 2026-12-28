@@ -1,4 +1,4 @@
-#include "ost2pst/ltp/bth.h"
+#include "openmailstudio/ltp/bth.h"
 
 #include <algorithm>
 #include <string>
@@ -7,7 +7,7 @@
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -179,4 +179,4 @@ Status walk_bth(const BthHeader &header, ndb::FileProfile profile, HeapSource &s
     return Status();
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

@@ -1,5 +1,5 @@
 #include "eml_builder.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "attachment_metadata.h"
 #include "eml_html_cid.h"
@@ -10,7 +10,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 Part Build::message(const SubsetMessage& m, unsigned depth) {
     if (archive_item) {
         Part root, description, object;
@@ -143,7 +143,7 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
         attachment.cid = heading(a.values, 0x3712);
         if (!attachment.cid.empty() && !address(attachment.cid)) {
             attachment.original_cid = attachment.cid;
-            attachment.cid = "ost2pst-1@cid.invalid";
+            attachment.cid = "openmailstudio-1@cid.invalid";
         }
         wrapper.children.push_back(std::move(attachment));
         return wrapper;
@@ -194,7 +194,7 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
             auto original = p.cid;
             if (!address(p.cid) || cid_counts[original] > 1) {
                 do {
-                    p.cid = "ost2pst-" + std::to_string(++cid_token) + "@cid.invalid";
+                    p.cid = "openmailstudio-" + std::to_string(++cid_token) + "@cid.invalid";
                 } while (reserved_cids.count(p.cid));
                 reserved_cids.insert(p.cid);
                 p.original_cid = original;
@@ -259,7 +259,7 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
             }
             for (const auto& notice : child.notices) {
                 notices.insert(notice);
-                p.message_headers += "X-OST2PST-Export-Notice: " + notice + "\r\n";
+                p.message_headers += "X-OPENMAILSTUDIO-Export-Notice: " + notice + "\r\n";
             }
             if (!finish_attachment(std::move(p), a))
                 break;
@@ -482,9 +482,9 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
                            "\r\nAction: failed\r\nStatus: " + std::to_string(code / 100) + "." +
                            std::to_string(code / 10 % 10) + "." + std::to_string(code % 10) +
                            "\r\n";
-            for (auto [tag, field] : {std::pair{uint16_t(0xc1b), "X-OST2PST-Supplementary-Info"},
-                                      {uint16_t(0x1001), "X-OST2PST-Report-Text"},
-                                      {uint16_t(0x3001), "X-OST2PST-Display-Name"}}) {
+            for (auto [tag, field] : {std::pair{uint16_t(0xc1b), "X-OPENMAILSTUDIO-Supplementary-Info"},
+                                      {uint16_t(0x1001), "X-OPENMAILSTUDIO-Report-Text"},
+                                      {uint16_t(0x3001), "X-OPENMAILSTUDIO-Display-Name"}}) {
                 auto original = text(recipient.values, tag);
                 // Multiline diagnostic text is source metadata, not header framing.
                 if (!original.empty())
@@ -496,8 +496,8 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
                 append_mta("Remote-MTA: ", remote);
             for (uint16_t tag : std::array<uint16_t, 2>{0x0c04, 0x0c05}) {
                 if (auto v = find(recipient.values, tag); v && !v->absent)
-                    status.text += std::string(tag == 0x0c04 ? "X-OST2PST-NDR-Reason: "
-                                                             : "X-OST2PST-NDR-Diagnostic: ") +
+                    status.text += std::string(tag == 0x0c04 ? "X-OPENMAILSTUDIO-NDR-Reason: "
+                                                             : "X-OPENMAILSTUDIO-NDR-Diagnostic: ") +
                                    std::to_string(int32_t(number(recipient.values, tag, 3, 4))) +
                                    "\r\n";
             }
@@ -522,4 +522,4 @@ Part Build::message(const SubsetMessage& m, unsigned depth) {
     }
     return main;
 }
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail

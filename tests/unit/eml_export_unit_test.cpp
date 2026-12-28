@@ -6,12 +6,12 @@
 #include <windows.h>
 #undef small
 
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
 #include "test_support.h"
 
-namespace msg = ost2pst::msg;
-namespace util = ost2pst::util;
+namespace msg = openmailstudio::msg;
+namespace util = openmailstudio::util;
 msg::SubsetValue value(uint16_t id, uint16_t type, std::vector<uint8_t> bytes) {
     msg::SubsetValue v;
     v.prop_id = id;
@@ -307,7 +307,7 @@ int main(int argc, char** argv) {
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(broken_transport, collect).ok());
     TEST_CHECK(serialized.find("X-Trace: valid\r\n") != serialized.npos);
-    TEST_CHECK(serialized.find("X-OST2PST-Unparsed-Transport-Line:") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Unparsed-Transport-Line:") != serialized.npos);
     auto& signed_mail = fixtures.create();
     signed_mail.raw.messages[0].values[0] = text(0x1a, u"IPM.Note.SMIME.MultipartSigned");
     const std::string signed_body =
@@ -609,7 +609,7 @@ int main(int argc, char** argv) {
                                                   "organizer@example.invalid", 1234, 0x5d02});
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(resolved_invite, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Resolved-Address:") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Resolved-Address:") != serialized.npos);
     fixture("resolved.eml");
     resolved_invite.resolved_addresses[0].original += "Other";
     TEST_CHECK(!msg::serialize_eml(resolved_invite, sink).ok());
@@ -628,14 +628,14 @@ int main(int argc, char** argv) {
     }
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(inline_duplicate, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Inline-Resource-Alias:") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Inline-Resource-Alias:") != serialized.npos);
     TEST_CHECK(serialized.find("Content-Type: image/png") != serialized.npos);
     fixture("inline-duplicate.eml");
     auto& distinct_image = fixtures.copy(inline_duplicate);
     distinct_image.raw.messages[0].attachments[0].values.back().bytes.back() = 1;
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(distinct_image, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Inline-Resource-Alias:") == serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Inline-Resource-Alias:") == serialized.npos);
     TEST_CHECK(serialized.find("Content-Disposition: attachment") != serialized.npos);
     msg::SubsetAttachment object;
     object.pc_read = object.object_form = object.object_data_read = object.payload_read = true;
@@ -662,7 +662,7 @@ int main(int argc, char** argv) {
     bare_id.raw.messages[0].values.push_back(text(0x1035, u"opaque-source-identifier"));
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(bare_id, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Original-message-id:") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Original-message-id:") != serialized.npos);
     auto& dotted_field = fixtures.create();
     dotted_field.raw.messages[0].values.push_back(
         text(0x7d, u"Microsoft.Exchange.Synthetic: valid\r\n"));
@@ -747,8 +747,8 @@ int main(int argc, char** argv) {
                      u"<p>cid:literal</p><img src='c&#105;d:opaque-id'>"));
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(opaque_cid, collect).ok());
-    TEST_CHECK(serialized.find("Content-ID: <ost2pst-1@cid.invalid>") != serialized.npos);
-    TEST_CHECK(serialized.find("X-OST2PST-Original-Content-ID:") != serialized.npos);
+    TEST_CHECK(serialized.find("Content-ID: <openmailstudio-1@cid.invalid>") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Original-Content-ID:") != serialized.npos);
     auto& exchange = fixtures.create();
     auto& exchange_values = exchange.raw.messages[0].values;
     std::erase_if(exchange_values, [](const auto& v) { return v.prop_id == 0x5d01; });
@@ -758,7 +758,7 @@ int main(int argc, char** argv) {
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(exchange, collect).ok());
     TEST_CHECK(serialized.find("From: \"Source Author\" :;") != serialized.npos);
-    TEST_CHECK(serialized.find("X-OST2PST-Source-Address:") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Source-Address:") != serialized.npos);
     auto& long_group = fixtures.copy(exchange);
     for (auto& v : long_group.raw.messages[0].values)
         if (v.prop_id == 0x0c1a)
@@ -909,13 +909,13 @@ int main(int argc, char** argv) {
     network.raw.messages[0].recipient_table = network.raw.messages[0].recipient_table_read = false;
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(network, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Source-Record: IPM.Network") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Source-Record: IPM.Network") != serialized.npos);
     TEST_CHECK(serialized.find("Content-Type: application/json") != serialized.npos);
     auto& fractional_date = fixtures.create();
     fractional_date.raw.messages[0].values[3].bytes[0] = 1;
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(fractional_date, collect).ok());
-    TEST_CHECK(serialized.find("X-OST2PST-Date-FileTime: 133000000000000001") != serialized.npos);
+    TEST_CHECK(serialized.find("X-OPENMAILSTUDIO-Date-FileTime: 133000000000000001") != serialized.npos);
     legacy_html = mail();
     std::string western = "<meta charset=windows-1252><p>caf\xe9</p>";
     legacy_html.raw.messages[0].values.push_back(
@@ -1059,7 +1059,7 @@ int main(int argc, char** argv) {
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(wrapped, collect).ok() &&
                serialized.find(wire) != serialized.npos);
-    wire += "--=_ost2pst-1\r\n";
+    wire += "--=_openmailstudio-1\r\n";
     wrapped.raw.messages.front().attachments.front().values.back().bytes.assign(wire.begin(),
                                                                                 wire.end());
     refused(std::move(wrapped), "eml_export.rfc822_boundary");
@@ -1071,5 +1071,5 @@ int main(int argc, char** argv) {
     contact.raw.messages.front().values.push_back(
         named(value(0x8001, 0x1102, {1, 0, 0, 0, 40, 0, 0, 0}), 42));
     refused(std::move(contact), "eml_export.object_tnef");
-    return ost2pst::test::finish("eml_export_unit_test");
+    return openmailstudio::test::finish("eml_export_unit_test");
 }

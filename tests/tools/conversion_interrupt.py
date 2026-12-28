@@ -11,7 +11,7 @@ import psutil
 
 
 build = Path(sys.argv[1]).resolve()
-exe = build / 'Release/ost2pst-workspace.exe'
+exe = build / 'Release/openmailstudio-workspace.exe'
 builder = build / 'tests/Release/cli_fixture_builder.exe'
 
 

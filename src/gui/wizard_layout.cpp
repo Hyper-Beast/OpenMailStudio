@@ -7,7 +7,7 @@
 #include <vector>
 #include <windowsx.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using namespace wizard_detail;
 using native_controls::caption;
 using native_controls::text;
@@ -477,4 +477,4 @@ bool Wizard::layout_valid() const {
     }
     return true;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

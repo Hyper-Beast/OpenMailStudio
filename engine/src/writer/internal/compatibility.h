@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace ost2pst::writer::internal {
+namespace openmailstudio::writer::internal {
 constexpr bool attachment_metadata_tag(uint32_t tag) {
     return tag == 0x3704001F || tag == 0x3707001F || tag == 0x370E001F;
 }
@@ -12,4 +12,4 @@ constexpr bool attachment_metadata_tag(uint32_t tag) {
 constexpr bool shared_projection(bool enabled, uint32_t tag, uint64_t size) {
     return enabled && size >= 2048 && (tag == 0x00710102 || attachment_metadata_tag(tag));
 }
-} // namespace ost2pst::writer::internal
+} // namespace openmailstudio::writer::internal

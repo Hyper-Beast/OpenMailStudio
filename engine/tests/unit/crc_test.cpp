@@ -4,17 +4,17 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ndb/crc.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/ndb/crc.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/crc32.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ndb::CrcVariantTally;
-using ost2pst::ndb::verify_header_crcs;
-using ost2pst::util::ByteView;
-using ost2pst::util::CrcSeed;
+using openmailstudio::ndb::CrcVariantTally;
+using openmailstudio::ndb::verify_header_crcs;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::CrcSeed;
 
 ByteView text_view(const std::string &text) {
     return ByteView(reinterpret_cast<const uint8_t *>(text.data()), text.size());
@@ -39,14 +39,14 @@ uint32_t reference_crc(uint32_t crc, const uint8_t *bytes, size_t count) {
 
 void check_spec_table() {
     // [MS-PST] 5.3 CrcTableOffset32, first row of the table as printed in the spec.
-    TEST_EQ(ost2pst::util::kCrc32Table[0], 0x00000000u, "CrcTableOffset32[0]");
-    TEST_EQ(ost2pst::util::kCrc32Table[1], 0x77073096u, "CrcTableOffset32[1]");
-    TEST_EQ(ost2pst::util::kCrc32Table[2], 0xEE0E612Cu, "CrcTableOffset32[2]");
-    TEST_EQ(ost2pst::util::kCrc32Table[3], 0x990951BAu, "CrcTableOffset32[3]");
-    TEST_EQ(ost2pst::util::kCrc32Table[4], 0x076DC419u, "CrcTableOffset32[4]");
-    TEST_EQ(ost2pst::util::kCrc32Table[7], 0x9E6495A3u, "CrcTableOffset32[7]");
-    TEST_EQ(ost2pst::util::kCrc32Table[8], 0x0EDB8832u, "CrcTableOffset32[8]");
-    TEST_EQ(ost2pst::util::kCrc32Table[255], 0x2D02EF8Du, "CrcTableOffset32[255]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[0], 0x00000000u, "CrcTableOffset32[0]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[1], 0x77073096u, "CrcTableOffset32[1]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[2], 0xEE0E612Cu, "CrcTableOffset32[2]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[3], 0x990951BAu, "CrcTableOffset32[3]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[4], 0x076DC419u, "CrcTableOffset32[4]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[7], 0x9E6495A3u, "CrcTableOffset32[7]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[8], 0x0EDB8832u, "CrcTableOffset32[8]");
+    TEST_EQ(openmailstudio::util::kCrc32Table[255], 0x2D02EF8Du, "CrcTableOffset32[255]");
 }
 
 void check_known_vectors() {
@@ -54,18 +54,18 @@ void check_known_vectors() {
     const ByteView view = text_view(digits);
 
     // The RFC-known CRC-32 vector is the seed-all-ones reading with a final complement.
-    TEST_EQ(ost2pst::util::crc32_variant(view, CrcSeed::kAllOnes, true), 0xCBF43926u,
+    TEST_EQ(openmailstudio::util::crc32_variant(view, CrcSeed::kAllOnes, true), 0xCBF43926u,
             "CRC-32(\"123456789\")");
     // [MS-PST] 5.3 ComputeCRC returns without complementing, so the project default is the seed-0
     // reading; both are pinned so a change in either is visible.
-    TEST_EQ(ost2pst::util::crc32(view), 0x2DFD2D88u, "crc32(\"123456789\") seed0-plain");
-    TEST_EQ(ost2pst::util::crc32_variant(view, CrcSeed::kZero, true), 0xD202D277u,
+    TEST_EQ(openmailstudio::util::crc32(view), 0x2DFD2D88u, "crc32(\"123456789\") seed0-plain");
+    TEST_EQ(openmailstudio::util::crc32_variant(view, CrcSeed::kZero, true), 0xD202D277u,
             "crc32(\"123456789\") seed0-complement");
-    TEST_EQ(ost2pst::util::crc32_variant(view, CrcSeed::kAllOnes, false), 0x340BC6D9u,
+    TEST_EQ(openmailstudio::util::crc32_variant(view, CrcSeed::kAllOnes, false), 0x340BC6D9u,
             "crc32(\"123456789\") seed-ones-plain");
 
-    TEST_EQ(ost2pst::util::crc32(ByteView()), 0u, "crc32(empty)");
-    TEST_EQ(ost2pst::util::crc32_variant(ByteView(), CrcSeed::kAllOnes, true), 0u,
+    TEST_EQ(openmailstudio::util::crc32(ByteView()), 0u, "crc32(empty)");
+    TEST_EQ(openmailstudio::util::crc32_variant(ByteView(), CrcSeed::kAllOnes, true), 0u,
             "zlib-style crc32(empty)");
 }
 
@@ -77,36 +77,36 @@ void check_against_reference() {
         bytes.push_back(static_cast<uint8_t>((state >> 16) & 0xFFu));
     }
     const ByteView view = bytes_view(bytes);
-    TEST_EQ(ost2pst::util::crc32(view), reference_crc(0u, bytes.data(), bytes.size()),
+    TEST_EQ(openmailstudio::util::crc32(view), reference_crc(0u, bytes.data(), bytes.size()),
             "seed0-plain against reference");
-    TEST_EQ(ost2pst::util::crc32_variant(view, CrcSeed::kAllOnes, false),
+    TEST_EQ(openmailstudio::util::crc32_variant(view, CrcSeed::kAllOnes, false),
             reference_crc(0xFFFFFFFFu, bytes.data(), bytes.size()), "seed-ones-plain against reference");
-    TEST_EQ(ost2pst::util::crc32_variant(view, CrcSeed::kAllOnes, true),
+    TEST_EQ(openmailstudio::util::crc32_variant(view, CrcSeed::kAllOnes, true),
             static_cast<uint32_t>(~reference_crc(0xFFFFFFFFu, bytes.data(), bytes.size())),
             "seed-ones-complement against reference");
 
     // Chunked updates must equal one pass: the walkers CRC a page in pieces and rely on this.
     const size_t half = bytes.size() / 2;
-    uint32_t running = ost2pst::util::crc32_update(0u, ByteView(bytes.data(), half));
-    running = ost2pst::util::crc32_update(running, ByteView(bytes.data() + half, bytes.size() - half));
-    TEST_EQ(running, ost2pst::util::crc32(view), "chunked crc32_update composition");
+    uint32_t running = openmailstudio::util::crc32_update(0u, ByteView(bytes.data(), half));
+    running = openmailstudio::util::crc32_update(running, ByteView(bytes.data() + half, bytes.size() - half));
+    TEST_EQ(running, openmailstudio::util::crc32(view), "chunked crc32_update composition");
 
     // Byte-at-a-time is the same function, which is what the spec's loop does.
     uint32_t one_byte_at_a_time = 0u;
     for (size_t i = 0; i < bytes.size(); ++i) {
         one_byte_at_a_time =
-            ost2pst::util::crc32_update(one_byte_at_a_time, ByteView(bytes.data() + i, 1));
+            openmailstudio::util::crc32_update(one_byte_at_a_time, ByteView(bytes.data() + i, 1));
     }
-    TEST_EQ(one_byte_at_a_time, ost2pst::util::crc32(view), "per-byte crc32_update composition");
+    TEST_EQ(one_byte_at_a_time, openmailstudio::util::crc32(view), "per-byte crc32_update composition");
 }
 
 // The spec's own 3.2 sample header carries both header CRCs, and the seed-0 reading is the one that
 // reproduces them. This is the first hard evidence for the CRC variant decision.
 void check_spec_header_crcs() {
     const std::vector<uint8_t> bytes =
-        ost2pst::test::read_bytes(ost2pst::test::fixture_path("spec-example-header.bin"));
-    TEST_EQ(bytes.size(), ost2pst::ndb::kHeaderSize, "spec-example-header.bin size");
-    if (bytes.size() != ost2pst::ndb::kHeaderSize) {
+        openmailstudio::test::read_bytes(openmailstudio::test::fixture_path("spec-example-header.bin"));
+    TEST_EQ(bytes.size(), openmailstudio::ndb::kHeaderSize, "spec-example-header.bin size");
+    if (bytes.size() != openmailstudio::ndb::kHeaderSize) {
         return;
     }
 
@@ -122,8 +122,8 @@ void check_spec_header_crcs() {
     TEST_EQ(report.value().stored_full, 0x1FD283D6u, "HEADER.dwCRCFull stored");
     TEST_EQ(report.value().computed_full, 0x1FD283D6u, "HEADER.dwCRCFull computed seed0-plain");
 
-    const auto truncated = verify_header_crcs(ByteView(bytes.data(), ost2pst::ndb::kHeaderSize - 1));
-    TEST_ERROR(truncated, ost2pst::util::ErrorKind::kTruncated, "HEADER",
+    const auto truncated = verify_header_crcs(ByteView(bytes.data(), openmailstudio::ndb::kHeaderSize - 1));
+    TEST_ERROR(truncated, openmailstudio::util::ErrorKind::kTruncated, "HEADER",
                "verify_header_crcs on a short view");
 }
 
@@ -131,16 +131,16 @@ void check_spec_header_crcs() {
 // variants are distinguishable and only one counter moves per stored value.
 void check_variant_tally() {
     const std::vector<uint8_t> bytes =
-        ost2pst::test::read_bytes(ost2pst::test::fixture_path("spec-example-header.bin"));
-    if (bytes.size() != ost2pst::ndb::kHeaderSize) {
+        openmailstudio::test::read_bytes(openmailstudio::test::fixture_path("spec-example-header.bin"));
+    if (bytes.size() != openmailstudio::ndb::kHeaderSize) {
         return;
     }
-    const ByteView data = ByteView(bytes.data() + ost2pst::ndb::kCrcPartialStart,
-                                   ost2pst::ndb::kCrcPartialLength);
+    const ByteView data = ByteView(bytes.data() + openmailstudio::ndb::kCrcPartialStart,
+                                   openmailstudio::ndb::kCrcPartialLength);
 
-    const uint32_t seed0 = ost2pst::util::crc32_variant(data, CrcSeed::kZero, false);
+    const uint32_t seed0 = openmailstudio::util::crc32_variant(data, CrcSeed::kZero, false);
     const uint32_t seed0_complement = ~seed0;
-    const uint32_t seed_ones = ost2pst::util::crc32_variant(data, CrcSeed::kAllOnes, false);
+    const uint32_t seed_ones = openmailstudio::util::crc32_variant(data, CrcSeed::kAllOnes, false);
     const uint32_t seed_ones_complement = ~seed_ones;
     TEST_CHECK(seed0 != seed0_complement);
     TEST_CHECK(seed0 != seed_ones);
@@ -150,23 +150,23 @@ void check_variant_tally() {
     TEST_CHECK(seed_ones != seed_ones_complement);
 
     CrcVariantTally tally;
-    ost2pst::ndb::tally_crc(tally, seed0, data);
+    openmailstudio::ndb::tally_crc(tally, seed0, data);
     TEST_EQ(tally.total, 1u, "tally total after seed0-plain");
     TEST_EQ(tally.match_seed0_plain, 1u, "tally match seed0-plain");
     TEST_EQ(tally.match_seed0_complement, 0u, "tally match seed0-complement");
     TEST_EQ(tally.match_seed_ones_plain, 0u, "tally match seed-ones-plain");
     TEST_EQ(tally.match_seed_ones_complement, 0u, "tally match seed-ones-complement");
 
-    ost2pst::ndb::tally_crc(tally, seed0_complement, data);
-    ost2pst::ndb::tally_crc(tally, seed_ones, data);
-    ost2pst::ndb::tally_crc(tally, seed_ones_complement, data);
+    openmailstudio::ndb::tally_crc(tally, seed0_complement, data);
+    openmailstudio::ndb::tally_crc(tally, seed_ones, data);
+    openmailstudio::ndb::tally_crc(tally, seed_ones_complement, data);
     TEST_EQ(tally.total, 4u, "tally total after all four variants");
     TEST_EQ(tally.match_seed0_plain, 1u, "tally match seed0-plain after four");
     TEST_EQ(tally.match_seed0_complement, 1u, "tally match seed0-complement after four");
     TEST_EQ(tally.match_seed_ones_plain, 1u, "tally match seed-ones-plain after four");
     TEST_EQ(tally.match_seed_ones_complement, 1u, "tally match seed-ones-complement after four");
 
-    ost2pst::ndb::tally_crc(tally, 0xDEADBEEFu, data);
+    openmailstudio::ndb::tally_crc(tally, 0xDEADBEEFu, data);
     TEST_EQ(tally.total, 5u, "tally total after a non-matching value");
     TEST_EQ(tally.match_seed0_plain, 1u, "tally unchanged by a non-matching value");
     TEST_EQ(tally.match_seed0_complement, 1u, "tally unchanged by a non-matching value");
@@ -182,5 +182,5 @@ int main() {
     check_against_reference();
     check_spec_header_crcs();
     check_variant_tally();
-    return ost2pst::test::finish("crc_test");
+    return openmailstudio::test::finish("crc_test");
 }

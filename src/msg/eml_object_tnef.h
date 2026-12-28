@@ -3,9 +3,9 @@
 #include <cstring>
 #include <set>
 
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::msg::eml_object {
+namespace openmailstudio::msg::eml_object {
 // MS-OXTNEF 2.1.3: preserve Outlook item properties by identity, including
 // recipient rows and embedded messages. Only called for archive object classes.
 class Encoder {
@@ -226,4 +226,4 @@ class Encoder {
         }
     }
 };
-} // namespace ost2pst::msg::eml_object
+} // namespace openmailstudio::msg::eml_object

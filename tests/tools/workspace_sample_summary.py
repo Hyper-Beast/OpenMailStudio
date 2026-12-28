@@ -8,8 +8,8 @@ from statistics import median
 
 
 def classify(exe):
-    return {"msedgewebview2.exe": "webview", "ost2pst.exe": "worker",
-            "ost2pst-workspace.exe": "host", "ost2pst-gui.exe": "host"}.get(exe.lower(), "other")
+    return {"msedgewebview2.exe": "webview", "openmailstudio-cli.exe": "worker",
+            "openmailstudio-workspace.exe": "host", "openmailstudio-gui.exe": "host"}.get(exe.lower(), "other")
 
 
 def summarize(folder, partial=False):

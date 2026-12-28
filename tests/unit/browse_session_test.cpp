@@ -4,8 +4,8 @@
 #include <set>
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "../../src/cli/center_index.h"
 #include "../browse_fixture.h"
@@ -13,22 +13,22 @@
 
 int main() {
     {
-        ost2pst::cli::CenterIndex scratch;
+        openmailstudio::cli::CenterIndex scratch;
         scratch.open(1024, 2048);
-        ost2pst::msg::CenterEntry entry;
+        openmailstudio::msg::CenterEntry entry;
         entry.file.name = std::string(1000, 'A');
         TEST_CHECK(scratch.append(entry));
         TEST_CHECK(scratch.disk() > 0 && scratch[0].file.name == entry.file.name);
         TEST_CHECK(!scratch.append(entry) && scratch.size() == 1);
         TEST_CHECK(scratch[0].file.name == entry.file.name);
     }
-    namespace msg = ost2pst::msg;
+    namespace msg = openmailstudio::msg;
     namespace fixture = browse_fixture;
-    auto path = std::filesystem::path(OST2PST_FIXTURE_DIR) / "browse-session.ost";
+    auto path = std::filesystem::path(OPENMAILSTUDIO_FIXTURE_DIR) / "browse-session.ost";
     TEST_CHECK(fixture::write(path));
-    auto before = ost2pst::util::FileReader::open(path.wstring());
+    auto before = openmailstudio::util::FileReader::open(path.wstring());
     TEST_CHECK(before.ok());
-    auto hash = ost2pst::util::sha256_file(before.value());
+    auto hash = openmailstudio::util::sha256_file(before.value());
     TEST_CHECK(hash.ok());
     // Cancel in response to bytes actually hashed, not before the request starts.
     // The worker must not publish a snapshot of the prefix or start the index pass.
@@ -47,11 +47,11 @@ int main() {
     auto opened = msg::BrowseSession::open(path.wstring());
     TEST_CHECK(opened.ok());
     if (!opened.ok()) {
-        std::printf("%s\n", ost2pst::util::format_error(opened.error()).c_str());
+        std::printf("%s\n", openmailstudio::util::format_error(opened.error()).c_str());
         return 1;
     }
     auto session = opened.take();
-    TEST_CHECK(session->snapshot() == ost2pst::util::sha256_hex(hash.value()));
+    TEST_CHECK(session->snapshot() == openmailstudio::util::sha256_hex(hash.value()));
     TEST_CHECK(session->metrics().index_builds == 1 && session->metrics().body_reads == 0);
     // This SMTP address is present only in the recipient table, after row 1024.
     msg::SearchCriteria late_recipient;
@@ -187,9 +187,9 @@ int main() {
         CloseHandle(writable);
     TEST_CHECK(session->check_source().ok());
     session.reset();
-    auto after = ost2pst::util::sha256_file(before.value());
+    auto after = openmailstudio::util::sha256_file(before.value());
     TEST_CHECK(after.ok() && after.value() == hash.value());
-    before = ost2pst::util::FileReader{};
+    before = openmailstudio::util::FileReader{};
     writable = CreateFileW(path.c_str(), GENERIC_WRITE,
                            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_EXISTING, 0, nullptr);
@@ -198,5 +198,5 @@ int main() {
         CloseHandle(writable);
     TEST_CHECK(!msg::BrowseSession::open(path.wstring(), [] { return true; }).ok());
     std::filesystem::remove(path);
-    return ost2pst::test::finish("browse_session_test");
+    return openmailstudio::test::finish("browse_session_test");
 }

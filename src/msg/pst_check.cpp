@@ -1,11 +1,11 @@
-#include "ost2pst/msg/pst_check.h"
+#include "openmailstudio/msg/pst_check.h"
 
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/ndb/probe.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/ndb/probe.h"
 
 #include "recovery_check.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 util::Status check_existing_pst(const util::FileReader& file, const BrowseCancel& cancel,
                                 const std::function<void(const char*)>& progress) {
     auto report = [](const auto& result, const char* field) -> util::Status {
@@ -95,4 +95,4 @@ util::Status verify_recovered_item(const ltp::LtpReadReport& census, ltp::BlockS
         return util::make_error(util::ErrorKind::kBadField, "population", 0, nid);
     return verify_attachment_metadata(raw.messages.front());
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

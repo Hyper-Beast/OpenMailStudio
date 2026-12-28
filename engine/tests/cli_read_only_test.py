@@ -9,12 +9,12 @@ import unittest
 import zlib
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--ost2pst', required=True)
+parser.add_argument('--worker', required=True)
 parser.add_argument('--ostinfo', required=True)
 parser.add_argument('--workdir', default='.')
 parser.add_argument('--fixture-builder')
 args, unittest_args = parser.parse_known_args()
-OST2PST = str(Path(args.ost2pst).resolve())
+WORKER = str(Path(args.worker).resolve())
 OSTINFO = str(Path(args.ostinfo).resolve())
 BUILDER = str(Path(args.fixture_builder).resolve()) if args.fixture_builder else None
 WORK = Path(args.workdir).resolve()
@@ -32,7 +32,7 @@ class CliContract(unittest.TestCase):
         self.original = self.source.read_bytes()
 
     def run_cli(self, *arguments, reader=False):
-        return subprocess.run([OSTINFO if reader else OST2PST, *map(str, arguments)],
+        return subprocess.run([OSTINFO if reader else WORKER, *map(str, arguments)],
                               cwd=self.root, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, errors='replace', timeout=10)
 
@@ -79,7 +79,7 @@ class CliContract(unittest.TestCase):
         self.assertEqual(made.returncode, 0)
         destination = self.root/'未创建的目录'/'结果.pst'
         before = self.snapshot()
-        run = subprocess.run([OST2PST, '--dry-run', str(source), str(destination)],
+        run = subprocess.run([WORKER, '--dry-run', str(source), str(destination)],
                              cwd=self.root, capture_output=True, timeout=10)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn(str(destination), run.stdout.decode('utf-8'))
@@ -87,11 +87,11 @@ class CliContract(unittest.TestCase):
 
     def test_unicode_writer_diagnostics_preserve_paths_and_reason(self):
         target = self.root / '邮件📨.pst'
-        made = subprocess.run([OST2PST, '--empty', target], capture_output=True, timeout=10)
+        made = subprocess.run([WORKER, '--empty', target], capture_output=True, timeout=10)
         self.assertEqual(made.returncode, 0)
         self.assertIn(f'wrote {target}', made.stdout.decode('utf-8'))
         before = self.snapshot()
-        blocked = subprocess.run([OST2PST, '--empty', target], capture_output=True, timeout=10)
+        blocked = subprocess.run([WORKER, '--empty', target], capture_output=True, timeout=10)
         self.assertEqual(blocked.returncode, 1)
         self.assertIn(f'{target} already exists', blocked.stderr.decode('utf-8'))
         self.assertEqual(self.snapshot(), before)
@@ -165,7 +165,7 @@ class CliContract(unittest.TestCase):
                 target = self.root / 'absent.pst'
                 self.expect(self.run_cli(self.source, target), 2, 'HEADER.wVer')
                 self.assertFalse(target.exists())
-                self.assertFalse(list(self.root.glob('*.ost2pst*')))
+                self.assertFalse(list(self.root.glob('*.openmailstudio*')))
 
     def test_encoding_policy_names_exact_byte(self):
         # [MS-PST] 2.2.2.1 HEADER.bCryptMethod @ 0x201.
@@ -232,7 +232,7 @@ class CliContract(unittest.TestCase):
         target = self.root / 'unpublished.pst'
         for flags in ([], ['--resume']):
             with self.subTest(flags=flags):
-                result = subprocess.run([OST2PST, '--events-json', *flags, self.source, target],
+                result = subprocess.run([WORKER, '--events-json', *flags, self.source, target],
                                         cwd=self.root, capture_output=True, timeout=10)
                 self.assertEqual(result.returncode, 3, result.stderr)
                 events = [json.loads(line) for line in result.stdout.splitlines() if line]
@@ -298,7 +298,7 @@ class CliContract(unittest.TestCase):
         subprocess.run([BUILDER, str(self.source), '--dense-index'], check=True, timeout=60)
         for mode, result in (('--verify', 'VERIFY RESULT: clean'), ('--dry-run', 'DRY-RUN RESULT: planned')):
             with self.subTest(mode=mode):
-                run = subprocess.run([OST2PST, mode, str(self.source)], cwd=self.root,
+                run = subprocess.run([WORKER, mode, str(self.source)], cwd=self.root,
                                      capture_output=True, text=True, timeout=60)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 self.assertIn(result, run.stdout)

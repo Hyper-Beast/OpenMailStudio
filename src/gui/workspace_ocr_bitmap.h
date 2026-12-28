@@ -5,7 +5,7 @@
 #include <winrt/Windows.Graphics.Imaging.h>
 #include <winrt/Windows.Storage.Streams.h>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // Both engines decode the same validated image, including EXIF orientation.
 inline winrt::Windows::Graphics::Imaging::SoftwareBitmap
 ocrBitmap(winrt::array_view<const uint8_t> bytes, uint32_t maxDimension) {
@@ -30,4 +30,4 @@ ocrBitmap(winrt::array_view<const uint8_t> bytes, uint32_t maxDimension) {
         BitmapPixelFormat::Bgra8, BitmapAlphaMode::Premultiplied, transform,
         ExifOrientationMode::RespectExifOrientation, ColorManagementMode::DoNotColorManage).get();
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

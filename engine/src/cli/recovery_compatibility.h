@@ -2,9 +2,9 @@
 
 #include <array>
 
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Exact distributed executable bytes, not version resources or arbitrary builds.
 // 1.1.1.0 portable; 1.1.2.0 portable and Store MSIX (identical inner executable).
 // These use the same full-v1 identity/options, OSTPLAN1, outcome and journal schemas.
@@ -18,4 +18,4 @@ inline constexpr std::array<util::Sha256Digest, 2> kCompatibleConverters{
                        0xd9, 0xe3, 0xdd, 0x3c, 0x8b, 0x20, 0x28, 0x97, 0x68, 0x18, 0xa7,
                        0x74, 0xd8, 0x05, 0xb4, 0x41, 0x04, 0x41, 0x1b, 0x04, 0x03},
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

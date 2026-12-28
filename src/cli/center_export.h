@@ -3,19 +3,19 @@
 #include <optional>
 #include <windows.h>
 
-#include "ost2pst/msg/msg_candidate.h"
-#include "ost2pst/util/csv_field.h"
-#include "ost2pst/util/file_suggestion.h"
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/pending_output.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/msg/msg_candidate.h"
+#include "openmailstudio/util/csv_field.h"
+#include "openmailstudio/util/file_suggestion.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/pending_output.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "../gui/browse_protocol.h"
 #include "center_filter.h"
 #include "center_index.h"
 #include "export_storage.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace center_io {
 using Path = std::filesystem::path;
 inline std::wstring wide(const std::string& s) {
@@ -468,4 +468,4 @@ class CenterBatch {
         d["fallback"] = number(fallback);
     }
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

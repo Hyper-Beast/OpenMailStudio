@@ -1,8 +1,8 @@
 #pragma once
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 #include <span>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Complete source values, before MIME encoding, line normalization or display sanitization.
 util::Result<std::string> decode_source_bytes(std::span<const uint8_t> bytes, uint32_t cp);
 util::Result<std::string> decode_source_string(std::span<const uint8_t> bytes, uint16_t id,

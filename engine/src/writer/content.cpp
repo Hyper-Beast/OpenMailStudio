@@ -1,4 +1,4 @@
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/writer/content.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -8,19 +8,19 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/writer/heap.h"
-#include "ost2pst/writer/layout.h"
-#include "ost2pst/writer/pc.h"
-#include "ost2pst/writer/tc.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/writer/heap.h"
+#include "openmailstudio/writer/layout.h"
+#include "openmailstudio/writer/pc.h"
+#include "openmailstudio/writer/tc.h"
 
 #include "internal/compatibility.h"
 #include "internal/put.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ErrorKind;
 using util::make_error;
@@ -42,7 +42,7 @@ const std::vector<uint8_t> kProviderUid = {
 };
 
 // [MS-PST] 2.4.3.1 requires a display name on the message store and names no value for it.
-const char* kMessageStoreName = "OST2PST";
+const char* kMessageStoreName = "OpenMailStudio";
 
 // Property types ([MS-OXCDATA] 2.11.1) the writer names, because ltp/prop_type.h carries the table
 // as a function rather than as constants.
@@ -2605,4 +2605,4 @@ Result<ContentPlan> build_scaffold_plan(const std::vector<NamedProperty>& named,
     return finish_plan(builder, named, children, last_associated_index);
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

@@ -1,10 +1,10 @@
 #pragma once
 #include <winsqlite/winsqlite3.h>
 
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "query.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 struct History {
     sqlite3* db = nullptr;
     std::recursive_mutex lock;
@@ -456,4 +456,4 @@ struct History {
         return snapshot();
     }
 };
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

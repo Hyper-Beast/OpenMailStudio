@@ -1,6 +1,9 @@
 OpenMailStudio lets you read local mail on Windows in a familiar Outlook-style layout: folders on the left, a message list in the middle, and the selected message on the right. Browse OST and PST mailboxes or open individual MSG and EML files. No Outlook installation, mailbox sign-in or file upload is needed.
 
-In a single mailbox, search by file name and browse the full list in Attachment Center for free.
+Every feature is free, including search across multiple OST and PST files, bulk export and local MCP tools. Donations are optional.
+
+Do I need a paid AI service?
+No. AI is optional. If you connect a third-party AI client, the provider may charge for a subscription or token usage.
 
 Combine file types, custom extension groups, sender, message subject, folder and date filters. Search with wildcards, several keywords or exclusions. Open a supported attachment in its Windows app or open the original message. Save selected files with custom names and folders, skip identical copies, or export an attachment list as CSV. Inline body images are excluded.
 
@@ -13,5 +16,5 @@ Set up local mail search and export for Codex, Claude Desktop or DeepSeek Harnes
 • Right-click one or more messages in an OST or PST to save each as an MSG or EML file. For PDF, save one message, create separate PDFs for a selection, or combine the selection into a single PDF.
 • Right-click a folder to export its messages as EML or MSG. Only that folder is exported unless you select Include subfolders.
 • View contacts, contact groups, appointments and meeting details stored in the mailbox.
-• Sort mail by date, size or importance and resize the reading pane. For large mailboxes, adjust how much memory and CPU the reader uses. Choose from 10 interface languages.
+• Sort by date, size or importance and resize the reading pane. The reader manages memory and CPU automatically. Choose from 10 languages.
 • Choose where to save the new PST, follow conversion progress, stop and resume if needed, and review the conversion report. Existing output files are protected.

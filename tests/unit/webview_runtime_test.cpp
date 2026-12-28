@@ -12,8 +12,8 @@
 
 #include "../../src/gui/webview_runtime.h"
 
-using namespace ost2pst::gui;
-using namespace ost2pst::gui::webview;
+using namespace openmailstudio::gui;
+using namespace openmailstudio::gui::webview;
 namespace {
 _Post_satisfies_(value) void check(bool value, const char* message) {
     if (!value)

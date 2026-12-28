@@ -1,13 +1,13 @@
 #pragma once
 #include <string_view>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // Host-owned presentation code only. Mail scripts and bridges stay disabled; CSP is unchanged.
 // CSS ranges leave the original DOM, links, selection, layout and copy text intact.
 inline constexpr std::string_view workspace_search_script = R"JS((terms,url)=>{
   if(url && location.href!==url) return;
   if(!globalThis.CSS?.highlights || !globalThis.Highlight) return;
-  CSS.highlights.delete('ost2pst-search');
+  CSS.highlights.delete('openmailstudio-search');
   if(!terms.length || !document.body) return;
   const fold=s=>s.replace(/[A-Z]/g,c=>c.toLowerCase());
   terms=[...new Set(terms.map(fold))].filter(Boolean);
@@ -58,7 +58,7 @@ inline constexpr std::string_view workspace_search_script = R"JS((terms,url)=>{
     if(total+n.length>4194304)break;
     nodes.push({node:n,at:text.length});text+=n.data;total+=n.length;
   }
-  flush();CSS.highlights.set('ost2pst-search',new Highlight(...ranges));
+  flush();CSS.highlights.set('openmailstudio-search',new Highlight(...ranges));
   // Use the first matching line, not the bounds of its paragraph, table or quoted thread.
   let first;
   for(const range of ranges){
@@ -74,4 +74,4 @@ inline constexpr std::string_view workspace_search_script = R"JS((terms,url)=>{
   }
   window.scrollBy({top:center()-innerHeight/2,behavior:'instant'});
 })JS";
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

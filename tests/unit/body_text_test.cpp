@@ -1,12 +1,12 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 #include "../../src/msg/rtf_html.h"
 
 #include "test_support.h"
-namespace msg = ost2pst::msg;
-using ost2pst::util::ByteView;
+namespace msg = openmailstudio::msg;
+using openmailstudio::util::ByteView;
 ByteView view(const std::string& value) {
     return ByteView(reinterpret_cast<const uint8_t*>(value.data()), value.size());
 }
@@ -281,7 +281,7 @@ int main() {
         auto bytes = packed(unsupported, false);
         auto result =
             msg::extract_body_text(msg::BodyKind::rtf, ByteView(bytes.data(), bytes.size()));
-        TEST_CHECK(!result.ok() && result.error().kind == ost2pst::util::ErrorKind::kUnsupported);
+        TEST_CHECK(!result.ok() && result.error().kind == openmailstudio::util::ErrorKind::kUnsupported);
     }
     // Outlook writes both the original markup and an approximate RTF rendering.
     // The font selected inside an HTMLRTF region carries over; HTMLTAG uses the
@@ -346,5 +346,5 @@ int main() {
     TEST_CHECK(limited.ok() && !limited.value().complete &&
                limited.value().text.size() <= msg::kBodyTextBytes);
     TEST_CHECK(msg::decode_mail_text(view(limited.value().text), 65001).ok());
-    return ost2pst::test::finish("body_text_test");
+    return openmailstudio::test::finish("body_text_test");
 }

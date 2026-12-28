@@ -3,7 +3,7 @@
 #include "mcp/common.h"
 #include "mcp/config.h"
 #include "mcp/history.h"
-using namespace ost2pst::gui::mcp;
+using namespace openmailstudio::gui::mcp;
 int wmain(int argc, wchar_t** argv) {
     if (argc != 4)
         return 2;
@@ -57,7 +57,7 @@ int wmain(int argc, wchar_t** argv) {
             const bool store = action.starts_with("store-");
             c.home = registrationHome(root, store);
             c.launcher = store ? root / L"Microsoft/WindowsApps/OpenMailStudioMcp.exe"
-                               : root / L"OpenMailStudio-1.0.0.0-Preview-x64.exe";
+                               : root / L"openmailstudio-workspace.exe";
             action.erase(0, action.find('-') + 1);
         }
         auto r = c.update(utf(argv[2]), action);

@@ -2,11 +2,11 @@
 #include <filesystem>
 #include <vector>
 
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/util/workspace.h"
 
 #include "test_support.h"
 
-using namespace ost2pst::util;
+using namespace openmailstudio::util;
 namespace {
 class FaultFile final : public RandomAccessFile {
   public:
@@ -146,5 +146,5 @@ int main() {
     check_pages(SpillBuffer::kPage);
     check_pages(3 * SpillBuffer::kPage);
     check_failures_and_pressure();
-    return ost2pst::test::finish("workspace_test");
+    return openmailstudio::test::finish("workspace_test");
 }

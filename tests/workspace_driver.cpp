@@ -2,7 +2,7 @@
 #include <iostream>
 
 #include "../src/gui/multi_workspace.h"
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 int wmain(int argc, wchar_t** argv) {
     if (argc != 3 && argc != 4)
         return 1;
@@ -35,7 +35,7 @@ int wmain(int argc, wchar_t** argv) {
             else if (op == "resume")
                 workspace.resume();
             else if (op == "resize")
-                workspace.resize({*j->uint_at("mib") << 20, 2});
+                workspace.bind(nullptr, argv[1], {*j->uint_at("mib") << 20, 2});
             else if (op == "drain" || op == "until_saved") {
                 auto end = GetTickCount64() + j->uint_at("ms").value_or(180000);
                 while (workspace.running() && GetTickCount64() < end) {

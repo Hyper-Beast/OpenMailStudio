@@ -1,9 +1,9 @@
-#include "ost2pst/msg/outcome.h"
+#include "openmailstudio/msg/outcome.h"
 
 #include <array>
 #include <limits>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using util::ErrorKind;
 using util::Result;
@@ -78,7 +78,7 @@ const char* item_status_name(ItemStatus status) {
 
 util::Sha256Digest item_outcome_key(const MailboxItem& item) {
     util::Sha256 hash;
-    const std::string domain = "ost2pst.m6.item.v1";
+    const std::string domain = "openmailstudio.m6.item.v1";
     hash.update(util::ByteView(reinterpret_cast<const uint8_t*>(domain.data()), domain.size(), 0));
     for (const uint32_t value :
          {item.source_nid, item.source_parent, item.output_nid, item.output_parent}) {
@@ -228,4 +228,4 @@ Status OutcomeLedger::accept(size_t record, const util::Sha256Digest& key,
     return {};
 }
 
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

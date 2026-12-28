@@ -3,12 +3,12 @@
 #include <fstream>
 #include <string>
 
-#include "ost2pst/util/pending_output.h"
+#include "openmailstudio/util/pending_output.h"
 
 #include "../../src/gui/pdf_attachments.h"
 #include "test_support.h"
 
-using ost2pst::gui::ws::PdfAttachments;
+using openmailstudio::gui::ws::PdfAttachments;
 
 static std::string sample() {
     std::string s = "%PDF-1.4\n";
@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
         base.assign(std::istreambuf_iterator<char>(in), {});
         dir = std::filesystem::absolute(argv[2]).parent_path();
     }
-    ost2pst::util::PendingOutput out;
+    openmailstudio::util::PendingOutput out;
     TEST_CHECK(out.open(dir));
     DWORD n = 0;
     TEST_CHECK(WriteFile(out.h, base.data(), static_cast<DWORD>(base.size()), &n, nullptr));
@@ -91,5 +91,5 @@ int main(int argc, char** argv) {
     TEST_CHECK(data.substr(xref).starts_with("xref\n"));
     if (argc == 3)
         TEST_CHECK(!out.publish_to(std::filesystem::absolute(argv[2]).wstring()));
-    return ost2pst::test::failure_count() ? 1 : 0;
+    return openmailstudio::test::failure_count() ? 1 : 0;
 }

@@ -1,6 +1,6 @@
 // Development experiment only. Optional protected account data is bound to one frozen item.
 #define NOMINMAX
-#include "ost2pst/msg/msg_candidate.h"
+#include "openmailstudio/msg/msg_candidate.h"
 
 #include <algorithm>
 #include <charconv>
@@ -9,15 +9,15 @@
 #include <windows.h>
 #include <wrl/client.h>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/util/directory_pin.h"
-#include "ost2pst/util/file_writer.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/util/directory_pin.h"
+#include "openmailstudio/util/file_writer.h"
 
 #include "msg_account_supplement.h"
 #include "msg_comparison.h"
 
 namespace {
-using namespace ost2pst;
+using namespace openmailstudio;
 struct Temp {
     std::wstring path;
     bool owned = false;
@@ -129,7 +129,7 @@ int run(const wchar_t* snapshot, const wchar_t* decimal_nid, const wchar_t* sour
     return omitted.empty() ? 0 : 2;
 }
 } // namespace
-int ost2pst::cli::run_msg_comparison(const wchar_t* snapshot, const wchar_t* decimal_nid,
+int openmailstudio::cli::run_msg_comparison(const wchar_t* snapshot, const wchar_t* decimal_nid,
                                      const wchar_t* source, const wchar_t* destination,
                                      bool partial, bool outlook_layout, bool omit_sent_folder,
                                      const wchar_t* account_supplement) {

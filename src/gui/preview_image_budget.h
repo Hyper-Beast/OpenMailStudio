@@ -11,10 +11,10 @@
 #include <windows.h>
 #include <wrl/client.h>
 
-#include "ost2pst/msg/viewer_limits.h"
+#include "openmailstudio/msg/viewer_limits.h"
 #include "preview_gif.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 struct PreviewImagePool {
     uint64_t encoded = 0, pixels = 0;
 };
@@ -152,4 +152,4 @@ class PreviewImageBudget {
         return {};
     }
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

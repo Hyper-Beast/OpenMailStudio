@@ -2,7 +2,7 @@
 #include <WebView2.h>
 #include <wrl/client.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // The shell and mail body have separate WebViews. Pin both profiles before navigation
 // so an OS dark preference cannot select a mail's dark-mode stylesheet.
 inline HRESULT workspace_light(ICoreWebView2* view, ICoreWebView2Controller* controller) {

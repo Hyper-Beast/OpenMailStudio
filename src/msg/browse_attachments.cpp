@@ -3,7 +3,7 @@
 #include "attachment_metadata.h"
 #include "attachment_rows.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Status BrowseSession::Impl::classify_images(uint32_t message, BrowseItem& item,
                                             std::vector<CidPart>& parts, BrowseCancel cancel) {
     if (auto hit = inline_cache.find(message); hit != inline_cache.end()) {
@@ -380,4 +380,4 @@ Status BrowseSession::Impl::resolve_attachment(ListKey& row, BrowseCancel cancel
     row.attachment_resolved = true;
     return {};
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

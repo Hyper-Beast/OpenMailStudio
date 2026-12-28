@@ -19,7 +19,7 @@ def child(host, exe):
 
 
 build = Path(sys.argv[1]).resolve()
-exe = build / 'Release/ost2pst-workspace.exe'
+exe = build / 'Release/openmailstudio-workspace.exe'
 tools = build / 'tests/Release'
 with tempfile.TemporaryDirectory() as tmp:
     paths = [str(Path(tmp) / ('same.' + ext)) for ext in ('pst', 'ost')]

@@ -5,12 +5,12 @@
 // ComputeSig(ib, bid) is tested here.
 #include <vector>
 
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/util/sig.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::util::compute_sig;
+using openmailstudio::util::compute_sig;
 
 // Independent restatement of [MS-PST] 5.5: fold the high and low 16 bits of the 32-bit XOR.
 uint16_t reference_sig(uint64_t ib, uint64_t bid) {
@@ -68,5 +68,5 @@ int main() {
     check_spec_cases();
     check_against_reference();
     check_properties();
-    return ost2pst::test::finish("sig_test");
+    return openmailstudio::test::finish("sig_test");
 }

@@ -5,9 +5,9 @@
 #include <type_traits>
 #include <vector>
 
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/util/workspace.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 // Append-only metadata in fixed chunks: no multi-million-entry vector reallocation, and
 // no implementation-dependent deque allocation per element on the Windows STL.
 // Callers enforce their aggregate capacity before appending. Payload bytes live elsewhere.
@@ -89,4 +89,4 @@ template <class T> class BlockIndex {
         (*this)[size_++] = value;
     }
 };
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

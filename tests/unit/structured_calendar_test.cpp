@@ -1,7 +1,7 @@
 #include "../../src/msg/structured_item.h"
 #include "test_support.h"
 
-namespace s = ost2pst::msg::structured;
+namespace s = openmailstudio::msg::structured;
 int main() {
     std::vector<uint8_t> guid{2, 0x20, 6, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0x46};
     TEST_CHECK(s::property_set(guid) == s::appt);
@@ -53,7 +53,7 @@ int main() {
     put(0);
     raw["pattern"] = {0x102, pattern};
     auto open = [&](uint32_t window) {
-        ost2pst::msg::BrowseItem item;
+        openmailstudio::msg::BrowseItem item;
         item.item_kind = "appointment";
         s::calendar(item, raw, window);
         return item;
@@ -79,5 +79,5 @@ int main() {
     bytes[26] = 0x21; // Date-ended: the explicit deadline can fall between slots.
     auto by_date = open(d / 1440);
     TEST_CHECK(!by_date.structured_partial && by_date.occurrences.size() == 4);
-    return ost2pst::test::finish("structured_calendar_test");
+    return openmailstudio::test::finish("structured_calendar_test");
 }

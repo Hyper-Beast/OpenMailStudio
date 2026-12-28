@@ -1,13 +1,13 @@
-#include "ost2pst/util/value_spool.h"
+#include "openmailstudio/util/value_spool.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <limits>
 #include <random>
 
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/util/workspace.h"
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 ValueSpool::ValueSpool(std::shared_ptr<Workspace> workspace)
     : resident_budget_(0), value_limit_(0),
       shared_spool_(std::make_shared<SpillBuffer>(std::move(workspace))) {}
@@ -142,4 +142,4 @@ Result<StoredValue> ValueSpool::capture(const ByteProducer& producer) {
     }
     return result;
 }
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

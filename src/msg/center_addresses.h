@@ -7,7 +7,7 @@
 
 #include "eml_address_resolution.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Private to one BrowseSession. The scratch index holds only a number, never a
 // legacy Exchange directory path. Slot zero always means "unknown".
 class CenterAddresses {
@@ -93,4 +93,4 @@ class CenterAddresses {
         return addresses;
     }
 };
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

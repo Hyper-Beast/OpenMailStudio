@@ -7,32 +7,32 @@
 #include <filesystem>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
-#include "ost2pst/writer/heap.h"
-#include "ost2pst/writer/layout.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
+#include "openmailstudio/writer/heap.h"
+#include "openmailstudio/writer/layout.h"
 
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::hn_heap_item;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::HnPageMap;
-using ost2pst::ndb::FileProfile;
-using ost2pst::test::fixture_path;
-using ost2pst::test::read_bytes;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
-using ost2pst::writer::HeapImage;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::hn_heap_item;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::HnPageMap;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::test::fixture_path;
+using openmailstudio::test::read_bytes;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
+using openmailstudio::writer::HeapImage;
 
 // The writer emits the 512-byte profile, and the spec's sample HN sits at 0x4800 ([MS-PST] 3.8).
 constexpr FileProfile kProfile = FileProfile::kPst;
@@ -231,17 +231,17 @@ void check_multi_block_heap() {
     TEST_EQ(hids[1], 0x00010020u, "the second block's first allocation");
     TEST_EQ(hids[8], 0x00080020u, "the ninth block's first allocation");
     for (size_t index = 0; index < hids.size(); ++index) {
-        TEST_EQ(ost2pst::ltp::hid_block_index(hids[index], kProfile), index,
+        TEST_EQ(openmailstudio::ltp::hid_block_index(hids[index], kProfile), index,
                 "hidBlockIndex names the block");
-        TEST_EQ(ost2pst::ltp::hid_index(hids[index], kProfile), 1u,
+        TEST_EQ(openmailstudio::ltp::hid_index(hids[index], kProfile), 1u,
                 "one allocation per block, numbered 1");
     }
 
     const std::vector<std::vector<uint8_t>>& blocks = heap.blocks();
     TEST_EQ(blocks.size(), 9u, "one image per data block");
-    std::vector<ost2pst::ltp::HnFragment> fragments;
+    std::vector<openmailstudio::ltp::HnFragment> fragments;
     for (size_t index = 0; index < blocks.size(); ++index) {
-        const uint64_t header = ost2pst::ltp::hn_block_header_size(index);
+        const uint64_t header = openmailstudio::ltp::hn_block_header_size(index);
         // Outlook retains full nonfinal HN blocks even after freeing their contents:
         // research/m5-heap-compatibility.md. The tail is free capacity, not part of an item.
         const uint64_t used = header + 4500 + 4 + 2 * 2;
@@ -266,9 +266,9 @@ void check_multi_block_heap() {
             TEST_EQ(item.value().data()[0], static_cast<uint8_t>(0xA0 + index), "item bytes");
         }
 
-        ost2pst::ltp::HnFragment fragment;
+        openmailstudio::ltp::HnFragment fragment;
         fragment.owned = blocks[index];
-        fragment.block.form = ost2pst::ltp::BlockForm::kRaw;
+        fragment.block.form = openmailstudio::ltp::BlockForm::kRaw;
         fragment.block.block_base = kBlockBase + index * 0x10000;
         fragment.block.raw_block =
             ByteView(fragment.owned.data(), fragment.owned.size(), fragment.block.block_base);
@@ -280,12 +280,12 @@ void check_multi_block_heap() {
     // [MS-PST] 2.3.1.2 / 2.3.1.3 / 2.3.1.4: only block 0 carries bSig, bClientSig and hidUserRoot;
     // block 8 and every 128th block after it carries a Fill Level Map; the blocks in between carry
     // ibHnpm alone.
-    TEST_EQ(blocks[0][ost2pst::ltp::kHnSigOffset], ost2pst::ltp::kHnSignature, "block 0 bSig");
-    TEST_EQ(blocks[0][ost2pst::ltp::kHnClientSigOffset], 0xBC, "block 0 bClientSig");
+    TEST_EQ(blocks[0][openmailstudio::ltp::kHnSigOffset], openmailstudio::ltp::kHnSignature, "block 0 bSig");
+    TEST_EQ(blocks[0][openmailstudio::ltp::kHnClientSigOffset], 0xBC, "block 0 bClientSig");
     TEST_EQ(heap.hid_user_root(), 0x20u, "hidUserRoot is still the first allocation");
     for (size_t index = 1; index < blocks.size(); ++index) {
-        TEST_CHECK(!ost2pst::ltp::hn_block_carries_fill_level(index) || index == 8);
-        if (ost2pst::ltp::hn_block_carries_fill_level(index)) {
+        TEST_CHECK(!openmailstudio::ltp::hn_block_carries_fill_level(index) || index == 8);
+        if (openmailstudio::ltp::hn_block_carries_fill_level(index)) {
             for (uint64_t byte = 2; byte < 66; ++byte) {
                 TEST_EQ(blocks[index][static_cast<size_t>(byte)], 0u,
                         "an unused Fill Level slot is zero ([MS-PST] 2.3.1.2)");
@@ -296,7 +296,7 @@ void check_multi_block_heap() {
     // The reader reaches a multi-block node's items through its data tree fragments, which is
     // exactly the source open_node builds for a node whose bidData is an XBLOCK
     // ([MS-PST] 2.2.2.8.3.2.1 / 2.3.1.6.2).
-    ost2pst::ltp::NodeFragmentHeapSource source(fragments, kProfile);
+    openmailstudio::ltp::NodeFragmentHeapSource source(fragments, kProfile);
     for (size_t index = 0; index < hids.size(); ++index) {
         Result<ByteView> item = source.heap(hids[index]);
         TEST_OK(item, "the reader reads every block of the node");
@@ -385,7 +385,7 @@ void check_patch_names_an_allocation_that_comes_later() {
 }
 
 void check_spill_copy_and_hid_capacity() {
-    auto resources = std::make_shared<ost2pst::util::Workspace>(
+    auto resources = std::make_shared<openmailstudio::util::Workspace>(
         std::filesystem::temp_directory_path().wstring(), 128 * 1024);
     {
         HeapImage original(0xBC);
@@ -397,7 +397,7 @@ void check_spill_copy_and_hid_capacity() {
         TEST_EQ(original.allocation_count(), 1u, "original allocation count unchanged");
         TEST_EQ(copy.allocation_count(), 2u, "copy owns appended item");
         size_t blocks = 0;
-        TEST_OK(original.stream_blocks([&](ByteView image) -> ost2pst::util::Status {
+        TEST_OK(original.stream_blocks([&](ByteView image) -> openmailstudio::util::Status {
             TEST_EQ(image.u32(12).value(), 0x04030201u, "original bytes unchanged");
             ++blocks;
             return {};
@@ -410,17 +410,17 @@ void check_spill_copy_and_hid_capacity() {
         heap.enable_spill(resources);
         // 3580-byte allocations cannot share a block under the existing packing
         // policy. Reach the actual HID boundary without retaining their payloads.
-        for (uint64_t block = 0; block < ost2pst::ltp::kDataTreeMaxBlocks512; ++block) {
+        for (uint64_t block = 0; block < openmailstudio::ltp::kDataTreeMaxBlocks512; ++block) {
             auto appended = heap.append(std::vector<uint8_t>(3580, 0x53));
             TEST_OK(appended, "HID addressable block");
             if (!appended.ok())
                 return;
-            TEST_EQ(ost2pst::ltp::hid_block_index(appended.value(), kProfile), block,
+            TEST_EQ(openmailstudio::ltp::hid_block_index(appended.value(), kProfile), block,
                     "HID block index never wraps");
         }
         TEST_ERROR(heap.append(std::vector<uint8_t>(3580, 0x54)), ErrorKind::kUnsupported,
                    "writer.heap.block_index", "format bound still enforced with disk scratch");
-        TEST_EQ(heap.block_count(), ost2pst::ltp::kDataTreeMaxBlocks512, "refusal adds no block");
+        TEST_EQ(heap.block_count(), openmailstudio::ltp::kDataTreeMaxBlocks512, "refusal adds no block");
         TEST_CHECK(resources->memory->peak() <= resources->memory->limit());
     }
     TEST_EQ(resources->memory->used(), 0u, "heap scratch released");
@@ -437,5 +437,5 @@ int main() {
     check_fill_level_uses_data_capacity();
     check_patch_names_an_allocation_that_comes_later();
     check_spill_copy_and_hid_capacity();
-    return ost2pst::test::finish("writer_heap_test");
+    return openmailstudio::test::finish("writer_heap_test");
 }

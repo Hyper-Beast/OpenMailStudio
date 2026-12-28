@@ -9,20 +9,20 @@
 #include <sstream>
 #include <windows.h>
 
-#include "ost2pst/archive.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/util/directory_pin.h"
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/output_volume_lease.h"
-#include "ost2pst/util/windows_filename.h"
+#include "openmailstudio/archive.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/util/directory_pin.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/output_volume_lease.h"
+#include "openmailstudio/util/windows_filename.h"
 
 #include "../gui/browse_protocol.h"
 #include "../gui/source_catalog.h"
 #include "archive_calendar.h"
 #include "archive_outcome.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 using namespace util;
 using namespace archive;
@@ -906,4 +906,4 @@ int archive_worker(ArchiveCheckpoint checkpoint) {
         return 1;
     return code;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

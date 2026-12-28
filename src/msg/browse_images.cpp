@@ -2,7 +2,7 @@
 #include "attachment_bytes.h"
 #include "attachment_rows.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Result<std::vector<InlineImageRef>> BrowseSession::inline_images(uint32_t nid,
                                                                  BrowseCancel cancel) {
     auto stable = check_item(nid);
@@ -310,4 +310,4 @@ Result<InlineImage> BrowseSession::inline_image(uint32_t nid, const std::string&
         return failure("preview.image_missing");
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

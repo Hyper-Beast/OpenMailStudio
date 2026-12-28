@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 // One helper for every record decoder: read a little-endian field, and on failure rename the error
 // field to the spec's own RECORD.Field so a report names the record the reader can trust
@@ -18,4 +18,4 @@ bool take(util::Result<T> read, T &destination, const char *field, util::DataErr
     return false;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

@@ -1,7 +1,7 @@
 #pragma once
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 inline constexpr std::array<uint8_t, 16> kMsgPsetCommon{8,    0x20, 6, 0, 0, 0, 0, 0,
                                                         0xc0, 0,    0, 0, 0, 0, 0, 0x46};
 std::array<uint16_t, 2> msg_account_name_ids(const ltp::LtpReadReport& index);
@@ -13,4 +13,4 @@ util::Result<std::vector<SubsetValue>> msg_contents_revision(const ltp::LtpReadR
                                                              ltp::BlockSource& blocks,
                                                              const SubsetMessage& message,
                                                              const ExportCancel& cancel);
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

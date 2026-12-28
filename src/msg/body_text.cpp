@@ -10,7 +10,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 using namespace body_detail;
 Result<std::string> decode_utf16_text(ByteView bytes, bool truncated) {
     if (bytes.size() % 2)
@@ -359,4 +359,4 @@ Result<BodyText> extract_body_text(BodyKind kind, ByteView bytes, uint32_t codep
         return bad("body.canceled");
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

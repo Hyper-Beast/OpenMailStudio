@@ -1,11 +1,11 @@
 #pragma once
-#include "ost2pst/util/csv_field.h"
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/pending_output.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/csv_field.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/pending_output.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "query.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 inline W leaf(W name) {
     for (auto& c : name)
         if (c < 32 || W(L"<>:\"/\\|?*").find(c) != W::npos)
@@ -600,4 +600,4 @@ struct Exporter : Catalog {
         return stats.report(j);
     }
 };
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

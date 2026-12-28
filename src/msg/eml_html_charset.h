@@ -7,9 +7,9 @@
 #include <string_view>
 #include <vector>
 
-#include "ost2pst/util/status.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace eml_html {
 inline bool space(char c) {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f';
@@ -238,4 +238,4 @@ inline util::Result<std::string> utf8_declarations(std::string_view input,
     return out;
 }
 } // namespace eml_html
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

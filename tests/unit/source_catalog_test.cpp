@@ -3,13 +3,13 @@
 #include <iostream>
 #include <random>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/writer/content.h"
 
 #include "../../src/gui/source_catalog.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 namespace fs = std::filesystem;
 #define CHECK(x)                                                                                   \
     do {                                                                                           \

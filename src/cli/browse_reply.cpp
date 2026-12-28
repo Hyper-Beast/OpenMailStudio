@@ -2,7 +2,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace wire = gui::browse;
 using gui::Json;
 using wire::boolean;
@@ -149,4 +149,4 @@ void BrowseReply::report(const util::DataError& e) {
         data.object["available"] = number(e.value);
     }
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

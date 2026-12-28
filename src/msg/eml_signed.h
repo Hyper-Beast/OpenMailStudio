@@ -6,9 +6,9 @@
 #include <map>
 #include <string>
 
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::msg::eml_signed {
+namespace openmailstudio::msg::eml_signed {
 struct Entity {
     std::string content_type;
     uint64_t body_offset = 0;
@@ -136,7 +136,7 @@ inline util::Result<Entity> inspect(const SubsetValue& value, const ExportCancel
                 field_value = trim(line.substr(colon + 1));
             }
         } else {
-            if (line.starts_with("--=_ost2pst-"))
+            if (line.starts_with("--=_openmailstudio-"))
                 return false;
             auto delimiter = "--" + boundary;
             if (trim(line) == delimiter) {
@@ -248,4 +248,4 @@ inline util::Result<Entity> inspect(const SubsetValue& value, const ExportCancel
         return bad();
     return result;
 }
-} // namespace ost2pst::msg::eml_signed
+} // namespace openmailstudio::msg::eml_signed

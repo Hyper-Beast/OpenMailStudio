@@ -1,15 +1,15 @@
-#include "ost2pst/ndb/block_reader.h"
+#include "openmailstudio/ndb/block_reader.h"
 
 #include <array>
 #include <optional>
 #include <string>
 #include <utility>
 
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -177,4 +177,4 @@ Result<BlockData> read_indexed_block(const util::FileReader& file, FileProfile p
     return block;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

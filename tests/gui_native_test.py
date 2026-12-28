@@ -11,14 +11,14 @@ p.add_argument('--failure-worker',required=True)
 p.add_argument('--fixture-builder',required=True)
 p.add_argument('--evidence',required=True)
 a=p.parse_args()
-with tempfile.TemporaryDirectory(prefix='ost2pst native 日本語 ') as td:
+with tempfile.TemporaryDirectory(prefix='openmailstudio native 日本語 ') as td:
     root=Path(td)
     # Stage the test and worker in the portable layout to exercise fixed module-relative resolution.
     packaged=root/'原生 GUI package'
     (packaged/'engine').mkdir(parents=True)
     test=packaged/'native-test.exe'
     shutil.copy2(a.native_test,test)
-    worker=packaged/'engine/ost2pst.exe'
+    worker=packaged/'engine/openmailstudio-cli.exe'
     shutil.copy2(a.worker,worker)
     failure_worker=packaged/'engine/failure-worker.exe'
     shutil.copy2(a.failure_worker,failure_worker)

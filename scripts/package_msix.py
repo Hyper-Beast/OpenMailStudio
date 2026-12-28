@@ -79,9 +79,11 @@ def check_source(config):
     if not (ROOT / "engine/CMakeLists.txt").is_file():
         raise ValueError("Missing integrated engine")
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    if (license_text != (ROOT / "engine/LICENSE").read_text(encoding="utf-8") or
-            "Version 3, 29 June 2007" not in license_text):
-        raise ValueError("Expected matching GPLv3 license files")
+    notices = (ROOT / "THIRD_PARTY_NOTICES.txt").read_text(encoding="utf-8")
+    if "Version 3, 29 June 2007" not in license_text or "GPL-3.0-only" not in notices:
+        raise ValueError("Expected GPLv3 license and project notices")
+    if "OST2PST contributors" not in notices or "libpff-export-member-read.patch" not in notices:
+        raise ValueError("Missing integrated engine acknowledgements")
 
 
 def main():
@@ -92,8 +94,8 @@ def main():
     args = parser.parse_args()
     build = args.build_dir.resolve()
     config = set((build/"CMakeCache.txt").read_text(encoding="utf-8").splitlines())
-    for flag in ("OST2PST_STATIC_RUNTIME:BOOL=ON", "OST2PST_BUILD_GUI:BOOL=ON",
-                 "OST2PST_WORKSPACE_PREVIEW:BOOL=ON", "OST2PST_EXPERIMENTAL_PREVIEW:BOOL=OFF"):
+    for flag in ("OPENMAILSTUDIO_STATIC_RUNTIME:BOOL=ON", "OPENMAILSTUDIO_BUILD_GUI:BOOL=ON",
+                 "OPENMAILSTUDIO_WORKSPACE_PREVIEW:BOOL=ON", "OPENMAILSTUDIO_EXPERIMENTAL_PREVIEW:BOOL=OFF"):
         if flag not in config:
             parser.error("Unsupported release configuration: " + flag)
     check_source(config)
@@ -106,7 +108,6 @@ def main():
         ENTRY: build/"Release"/ENTRY, "AppxManifest.xml": PRODUCT/"AppxManifest.xml",
         "LICENSE": ROOT/"LICENSE", "PRIVACY.md": PRODUCT/"privacy.md",
         "THIRD_PARTY_NOTICES.txt": ROOT/"THIRD_PARTY_NOTICES.txt",
-        "ENGINE-NOTICES.txt": ROOT/"engine/THIRD_PARTY_NOTICES.txt",
         "OpenMailStudio-NOTICES.txt": build/"workspace-ui/OpenMailStudio-NOTICES.txt",
         **{"Assets/"+n+".png": PRODUCT/"Assets"/(n+".png") for n in ("StoreLogo","Square44","Square150")}
     }.items():

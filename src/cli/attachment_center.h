@@ -1,7 +1,7 @@
 #pragma once
 #include <algorithm>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "../gui/browse_protocol.h"
 #include "browse_reply.h"
@@ -9,7 +9,7 @@
 #include "center_filter.h"
 #include "center_index.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 class AttachmentCenter {
     uint64_t job = 0, transfer = 0, next = 0;
     msg::CenterPage progress;
@@ -410,4 +410,4 @@ class AttachmentCenter {
         return {};
     }
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

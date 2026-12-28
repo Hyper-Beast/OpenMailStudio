@@ -14,18 +14,18 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 tmp=$(mktemp -d build/verify-gate-test-XXXXXX) || exit 1
 echo "verification evidence: $tmp"
 
-CONFIG="${OST2PST_GATE_CONFIG:-Debug}"
-BUILD="${OST2PST_GATE_BUILD:-build}"
+CONFIG="${OPENMAILSTUDIO_GATE_CONFIG:-Debug}"
+BUILD="${OPENMAILSTUDIO_GATE_BUILD:-build}"
 sample="$tmp/current-writer-sample.pst"
 # Generate the read-only fixture from this build, not a possibly stale user candidate.
-if ! "$BUILD/$CONFIG/ost2pst.exe" --empty "$sample" > "$tmp/sample-generation.txt" 2>&1; then
+if ! "$BUILD/$CONFIG/openmailstudio-cli.exe" --empty "$sample" > "$tmp/sample-generation.txt" 2>&1; then
     echo "FAIL verify_gate_test: could not generate the current writer fixture"
     exit 1
 fi
 failures=0
 # The outer CTest runs the full deterministic corpus once. Injected gate runs test fault
 # propagation, not repeated fuzz coverage; the script must report their unit scope NOT VERIFIED.
-export OST2PST_GATE_META=1
+export OPENMAILSTUDIO_GATE_META=1
 
 cat > "$tmp/broken-probe.cpp" <<'CPP'
 int main() { this is not C++ }
@@ -57,7 +57,7 @@ run_case() { # name, expected exit (zero|nonzero), step, status, then the env ov
     shift 4
     local log="$tmp/$name.txt"
     local code=0
-    if env OST2PST_SAMPLE="$sample" CONFIG="$CONFIG" BUILD="$BUILD" LOGDIR="$tmp" CANDIDATE="$tmp/$name.pst" "$@" \
+    if env OPENMAILSTUDIO_SAMPLE="$sample" CONFIG="$CONFIG" BUILD="$BUILD" LOGDIR="$tmp" CANDIDATE="$tmp/$name.pst" "$@" \
            bash scripts/verify.sh > "$log" 2>&1; then
         code=0
     else
@@ -126,7 +126,7 @@ guard_case() { # name, expected exit (zero|nonzero), expected "empty pst" status
     shift 4
     local log="$tmp/$name.txt" before after code=0 ok=1
     before=$(sha256sum < "$input" | cut -d' ' -f1)
-    if env OST2PST_SAMPLE="$sample" CONFIG="$CONFIG" BUILD="$BUILD" LOGDIR="$tmp" "$@" \
+    if env OPENMAILSTUDIO_SAMPLE="$sample" CONFIG="$CONFIG" BUILD="$BUILD" LOGDIR="$tmp" "$@" \
            bash scripts/verify.sh > "$log" 2>&1; then
         code=0
     else
@@ -169,7 +169,7 @@ assert_summary candidate-is-oracle "probe out.pst" "NOT VERIFIED"
 
 # 7. CANDIDATE names the read-only OST sample.
 guard_case candidate-is-sample nonzero FAIL "$marker" \
-    CANDIDATE="$marker" OST2PST_SAMPLE="$marker"
+    CANDIDATE="$marker" OPENMAILSTUDIO_SAMPLE="$marker"
 
 # 8. CANDIDATE reaches the oracle through an alias rather than the same spelling: a ".." detour, and the
 # same name in another case (Windows names are case-insensitive).

@@ -1,8 +1,8 @@
 #pragma once
-#include "ost2pst/msg/mail_search.h"
+#include "openmailstudio/msg/mail_search.h"
 #include <unordered_map>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // Per immutable source session. Preserve the field and recipient role alongside
 // each interned string. A partially read field can prove a hit, never a miss.
 class SearchHeaderCache {

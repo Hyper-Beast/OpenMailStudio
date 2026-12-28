@@ -9,13 +9,13 @@
 # acceptance run uses: a required gate without complete scope has not been passed.
 #
 # Every input a gate needs is overridable, which is what lets tests/verify_gate_test.sh inject a real
-# fault into a real run: BUILD, CONFIG, OST2PST_SAMPLE, CANDIDATE, ORACLE, LIBPFF, PROBE_SRC (the tree
+# fault into a real run: BUILD, CONFIG, OPENMAILSTUDIO_SAMPLE, CANDIDATE, ORACLE, LIBPFF, PROBE_SRC (the tree
 # probe source that gets compiled), PROBE (the command that enumerates the candidate tree),
 #   SUBSET_FOLDER / SUBSET_MAX / SUBSET_CANDIDATE (the folder to convert, its message cap and the store it
 #   writes), LOGDIR (where
 # the gate logs go, so an injected-fault run cannot overwrite the accepted ones), OVERWRITE (authorize
 # replacing a CANDIDATE this script does not own), STRICT.
-# OST2PST_GATE_META=1 is only for injected fault tests: it excludes the repeated truncation label
+# OPENMAILSTUDIO_GATE_META=1 is only for injected fault tests: it excludes the repeated truncation label
 # and records unit coverage NOT VERIFIED. Normal/strict acceptance retains the whole corpus.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
@@ -170,9 +170,9 @@ fi
 # The OST sample and the Outlook blank PST are read-only inputs: this gate reads them and must never delete
 # or replace either one, whatever CANDIDATE says.
 readonly_inputs=()
-if [ -n "${OST2PST_SAMPLE:-}" ]; then
-    if sample_key=$(path_key "$OST2PST_SAMPLE"); then
-        readonly_inputs+=("OST2PST_SAMPLE|$sample_key")
+if [ -n "${OPENMAILSTUDIO_SAMPLE:-}" ]; then
+    if sample_key=$(path_key "$OPENMAILSTUDIO_SAMPLE"); then
+        readonly_inputs+=("OPENMAILSTUDIO_SAMPLE|$sample_key")
     fi
 fi
 if oracle_key=$(path_key "$ORACLE"); then
@@ -247,12 +247,12 @@ elif dev "cmake -S . -B $BUILD" && dev "cmake --build $BUILD --config $CONFIG"; 
     # verify_gate_test is this script's own meta-test: running it here would make verify.sh call itself
     # through CTest. The full CTest run (and the batch acceptance) is where it runs.
     test_scope=""
-    if [ "${OST2PST_GATE_META:-0}" = 1 ]; then
+    if [ "${OPENMAILSTUDIO_GATE_META:-0}" = 1 ]; then
         test_scope="-LE truncation"
         echo "Injected meta-test scope: truncation corpus belongs to outer CTest; unit coverage is partial"
     fi
     if dev "ctest --test-dir $BUILD -C $CONFIG --output-on-failure -E verify_gate_test $test_scope"; then
-        if [ "${OST2PST_GATE_META:-0}" = 1 ]; then
+        if [ "${OPENMAILSTUDIO_GATE_META:-0}" = 1 ]; then
             record "unit tests" "NOT VERIFIED"
         else
             record "unit tests" PASS
@@ -266,14 +266,14 @@ else
     record "unit tests" "NOT VERIFIED"
 fi
 
-echo "== ostinfo --probe \$OST2PST_SAMPLE"
+echo "== ostinfo --probe \$OPENMAILSTUDIO_SAMPLE"
 sample_posix=''
 sample_arg=''
-if [ -z "${OST2PST_SAMPLE:-}" ]; then
-    echo "OST2PST_SAMPLE unset"
+if [ -z "${OPENMAILSTUDIO_SAMPLE:-}" ]; then
+    echo "OPENMAILSTUDIO_SAMPLE unset"
     record "probe sample" "NOT VERIFIED"
-elif ! sample_posix=$(posix_path "$OST2PST_SAMPLE"); then
-    echo "OST2PST_SAMPLE does not name a readable file: $OST2PST_SAMPLE"
+elif ! sample_posix=$(posix_path "$OPENMAILSTUDIO_SAMPLE"); then
+    echo "OPENMAILSTUDIO_SAMPLE does not name a readable file: $OPENMAILSTUDIO_SAMPLE"
     record "probe sample" "NOT VERIFIED"
 else
     # The reader opens the file through the Windows API, so it gets a Windows path when one is available.
@@ -290,10 +290,10 @@ else
     tail -6 "$LOGDIR/gate1-probe-sample.txt"
 fi
 
-echo "== ost2pst --empty $CANDIDATE"
+echo "== openmailstudio-cli --empty $CANDIDATE"
 candidate_ready=0
-if [ ! -x "./$BUILD/$CONFIG/ost2pst.exe" ]; then
-    echo "no ost2pst binary for $BUILD/$CONFIG"
+if [ ! -x "./$BUILD/$CONFIG/openmailstudio-cli.exe" ]; then
+    echo "no openmailstudio-cli binary for $BUILD/$CONFIG"
     record "empty pst" "NOT VERIFIED"
 elif ! candidate_key=$(path_key "$CANDIDATE"); then
     echo "no path helper for CANDIDATE, so the gate cannot prove it is not a read-only input: $CANDIDATE"
@@ -324,7 +324,7 @@ else
         echo "  nothing was deleted; point CANDIDATE at a fresh path or set OVERWRITE=1 to authorize the replace"
         record "empty pst" FAIL
     else
-        generate=("./$BUILD/$CONFIG/ost2pst.exe" --empty "$CANDIDATE")
+        generate=("./$BUILD/$CONFIG/openmailstudio-cli.exe" --empty "$CANDIDATE")
         if [ -f "$CANDIDATE" ]; then
             generate+=(--force)
         fi
@@ -496,18 +496,18 @@ else
     tail -6 "$LOGDIR/gate1-pffexport-oracle.txt"
 fi
 
-echo "== ost2pst --folder $SUBSET_FOLDER -> $SUBSET_CANDIDATE"
+echo "== openmailstudio-cli --folder $SUBSET_FOLDER -> $SUBSET_CANDIDATE"
 subset_ready=0
 subset_new_nid=''
 subset_log="$LOGDIR/gate1-subset-convert.txt"
 if [ -z "$SUBSET_FOLDER" ]; then
     echo "SUBSET_FOLDER names no folder to convert"
     record "subset convert" "NOT VERIFIED"
-elif [ ! -x "./$BUILD/$CONFIG/ost2pst.exe" ]; then
-    echo "no ost2pst binary for $BUILD/$CONFIG"
+elif [ ! -x "./$BUILD/$CONFIG/openmailstudio-cli.exe" ]; then
+    echo "no openmailstudio-cli binary for $BUILD/$CONFIG"
     record "subset convert" "NOT VERIFIED"
 elif [ -z "$sample_arg" ]; then
-    echo "no readable OST2PST_SAMPLE to convert"
+    echo "no readable OPENMAILSTUDIO_SAMPLE to convert"
     record "subset convert" "NOT VERIFIED"
 elif ! subset_key=$(path_key "$SUBSET_CANDIDATE"); then
     echo "no path helper for SUBSET_CANDIDATE, so the gate cannot prove it is not a read-only input: $SUBSET_CANDIDATE"
@@ -533,7 +533,7 @@ else
         echo "  nothing was deleted; point SUBSET_CANDIDATE at a fresh path or set OVERWRITE=1 to authorize the replace"
         record "subset convert" FAIL
     else
-        convert=("./$BUILD/$CONFIG/ost2pst.exe" --folder "$SUBSET_FOLDER" --max-messages "$SUBSET_MAX" \
+        convert=("./$BUILD/$CONFIG/openmailstudio-cli.exe" --folder "$SUBSET_FOLDER" --max-messages "$SUBSET_MAX" \
                  "$sample_arg" "$SUBSET_CANDIDATE")
         if [ -f "$SUBSET_CANDIDATE" ]; then
             convert+=(--force)

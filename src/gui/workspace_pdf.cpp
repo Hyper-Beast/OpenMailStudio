@@ -1,6 +1,6 @@
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 void Session::pickPdf(uint64_t id) {
     auto job = pdf;
     if (!job || job->id != id || job->chosen)
@@ -206,4 +206,4 @@ void Session::pdfCommand(const Json& j, uint64_t id, const std::string& op, HKEY
     }
     reply(id, "error");
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

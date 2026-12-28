@@ -7,7 +7,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 bool letter(char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
@@ -420,4 +420,4 @@ util::Result<std::string> original_rtf_html(std::string_view s, uint32_t cp,
         return bad("body.rtf_group", s.size());
     return out;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

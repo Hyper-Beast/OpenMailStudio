@@ -11,11 +11,11 @@ import tempfile
 import zlib
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--ost2pst', required=True)
+parser.add_argument('--worker', required=True)
 parser.add_argument('--ostinfo', required=True)
 parser.add_argument('--fixture-builder', required=True)
 args = parser.parse_args()
-converter = str(Path(args.ost2pst).resolve())
+converter = str(Path(args.worker).resolve())
 reader = str(Path(args.ostinfo).resolve())
 builder = str(Path(args.fixture_builder).resolve())
 

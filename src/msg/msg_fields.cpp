@@ -3,7 +3,7 @@
 #include "msg_html_plain.h"
 #include "msg_html_rtf.h"
 
-namespace ost2pst::msg::candidate_detail {
+namespace openmailstudio::msg::candidate_detail {
 const SubsetValue* prop(const Values& vs, uint16_t id) {
     for (const auto& v : vs)
         if (v.prop_id == id)
@@ -559,4 +559,4 @@ unsigned apply_bound_account(const MessageExportView& view, const Values& source
     }
     return added;
 }
-} // namespace ost2pst::msg::candidate_detail
+} // namespace openmailstudio::msg::candidate_detail

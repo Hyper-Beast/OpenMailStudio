@@ -1,14 +1,14 @@
-#include "ost2pst/ltp/recovery.h"
+#include "openmailstudio/ltp/recovery.h"
 
 #include <algorithm>
 #include <array>
 #include <set>
 
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/mailbox_limits.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/mailbox_limits.h"
+#include "openmailstudio/util/sig.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 using namespace ndb;
 using util::ByteView;
 util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, ByteView header,
@@ -233,4 +233,4 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
     }
     return out;
 }
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

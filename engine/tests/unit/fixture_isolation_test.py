@@ -9,7 +9,7 @@ import tempfile
 with tempfile.TemporaryDirectory(prefix='shared test temp ') as temp:
     root = Path(temp)
     env = dict(os.environ, TMP=temp, TEMP=temp, TMPDIR=temp)
-    files = {root / 'ost2pst_sha256_test.bin', root / 'ost2pst_value_spool_lifetime.tmp'}
+    files = {root / 'openmailstudio_sha256_test.bin', root / 'openmailstudio_value_spool_lifetime.tmp'}
     for path in files:
         path.write_bytes(b'neighbour')
     for binary in sys.argv[1:]:

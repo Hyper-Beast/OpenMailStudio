@@ -10,13 +10,13 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
 
-namespace ost2pst::test::ost {
+namespace openmailstudio::test::ost {
 
 constexpr uint64_t kPage = 4096;
 constexpr uint64_t kPageTrailer = 24;
@@ -298,4 +298,4 @@ std::vector<uint8_t> utf16(const std::string &text) {
     return out;
 }
 
-} // namespace ost2pst::test::ost
+} // namespace openmailstudio::test::ost

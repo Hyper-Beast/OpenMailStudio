@@ -3,11 +3,11 @@
 #include <array>
 #include <filesystem>
 
-#include "ost2pst/util/output_directory.h"
+#include "openmailstudio/util/output_directory.h"
 
 #include "worker_startup.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 ProcessHost::~ProcessHost() {
     stop();
     if (thread_.joinable())
@@ -256,10 +256,10 @@ std::wstring module_directory() {
 }
 std::wstring worker_path() {
     const auto dir = std::filesystem::path(module_directory());
-    const auto packaged = dir / L"engine" / L"ost2pst.exe";
+    const auto packaged = dir / L"engine" / L"openmailstudio-cli.exe";
     std::error_code ec;
     if (std::filesystem::is_regular_file(packaged, ec))
         return packaged.wstring();
-    return (dir / L"ost2pst.exe").wstring();
+    return (dir / L"openmailstudio-cli.exe").wstring();
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

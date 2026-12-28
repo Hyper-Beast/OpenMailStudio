@@ -1,13 +1,13 @@
-#include "ost2pst/ltp/nid_map.h"
+#include "openmailstudio/ltp/nid_map.h"
 
 #include <algorithm>
 #include <string>
 
 #include "internal/take.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ndb/layout.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ndb/layout.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -517,4 +517,4 @@ std::vector<NodeRef> NidMap::entries() const {
     return all;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

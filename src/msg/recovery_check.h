@@ -1,9 +1,9 @@
 #pragma once
 
 #include "attachment_metadata.h"
-#include "ost2pst/msg/emit.h"
+#include "openmailstudio/msg/emit.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 // extract_item already bounds recursion and rejects duplicate attachment row keys.
 // A missing object and a present-empty binary value can both increment
 // attachments_without_payload. Check the actual representation on each message.
@@ -93,4 +93,4 @@ inline util::Result<writer::ContentMessage> recovery_content(const SubsetMessage
         return reconciled.error();
     return std::move(content.message);
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

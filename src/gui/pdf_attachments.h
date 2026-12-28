@@ -6,7 +6,7 @@
 #include <vector>
 #include <windows.h>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // Only the host sees file bytes. The worker supplies one validated attachment_chunk at a time.
 class PdfAttachments {
   public:
@@ -43,4 +43,4 @@ class PdfAttachments {
     std::vector<uint64_t> offsets;
     const char* write(std::string_view bytes);
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

@@ -1,5 +1,5 @@
 #pragma once
-#include "ost2pst/util/output_directory.h"
+#include "openmailstudio/util/output_directory.h"
 
 #include "conversion_prompt.h"
 #include "localization.h"
@@ -7,7 +7,7 @@
 #include "source_stamp.h"
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 inline constexpr UINT conversion_dialog = WM_APP + 47;
 
 // Separate OpenMailStudio window. Only this native owner holds paths, chooses destinations and starts a
@@ -295,4 +295,4 @@ struct Conversion {
         reply(id, "ok", state());
     }
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

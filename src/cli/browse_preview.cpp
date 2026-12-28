@@ -1,7 +1,7 @@
 #include "browse_preview.h"
 #include <algorithm>
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace wire = gui::browse;
 using gui::Json;
 using wire::boolean;
@@ -166,4 +166,4 @@ void BrowsePreview::resource(const wire::Request& r, msg::BrowseSession* session
         }
     }
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

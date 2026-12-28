@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/file_writer.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/file_writer.h"
 
 #include "test_support.h"
 #include "windows_process.h"
@@ -18,7 +18,7 @@
 #endif
 
 namespace {
-using namespace ost2pst::util;
+using namespace openmailstudio::util;
 
 class PartialFile final : public RandomAccessFile {
   public:
@@ -71,11 +71,11 @@ void check_partial_writes() {
 
 #ifdef _WIN32
 DWORD child_lock(const std::filesystem::path& path) {
-    return ost2pst::test::run_self({L"--lock", path.wstring()});
+    return openmailstudio::test::run_self({L"--lock", path.wstring()});
 }
 
 void check_disk_files() {
-    const auto stem = "ost2pst_writer_" +
+    const auto stem = "openmailstudio_writer_" +
                       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
     const auto path = std::filesystem::temp_directory_path() / (stem + ".bin");
     const auto alias = std::filesystem::temp_directory_path() / (stem + "_alias.bin");
@@ -159,7 +159,7 @@ void check_disk_files() {
     TEST_OK(publish_no_replace(path.wstring(), destination.wstring()), "publish new destination");
     TEST_CHECK(!std::filesystem::exists(path));
     TEST_CHECK(!publish_no_replace(alias.wstring(), destination.wstring()).ok());
-    auto actual = ost2pst::test::read_bytes(destination.string());
+    auto actual = openmailstudio::test::read_bytes(destination.string());
     TEST_CHECK(actual == std::vector<uint8_t>(bytes.begin(), bytes.end()));
     TEST_CHECK(std::filesystem::exists(alias));
     std::filesystem::remove(alias, error);
@@ -186,5 +186,5 @@ int main() {
     TEST_ERROR(FileWriter::create_new(L"unused"), ErrorKind::kUnsupported, "FileWriter.platform",
                "platform limit");
 #endif
-    return ost2pst::test::finish("file_writer_test");
+    return openmailstudio::test::finish("file_writer_test");
 }

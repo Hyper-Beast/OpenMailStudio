@@ -1,5 +1,5 @@
 #include "eml_builder.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 #include "source_text.h"
 #define NOMINMAX
 #include <windows.h>
@@ -9,7 +9,7 @@
 #include "eml_calendar_recurrence.h"
 #include "eml_calendar_zone.h"
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 std::string calendar_text(std::string_view s, bool parameter = false) {
     std::string out;
     for (size_t i = 0; i < s.size(); ++i) {
@@ -178,7 +178,7 @@ Part Build::calendar(const SubsetMessage& m) {
         fail("eml_export.calendar_uid");
         return p;
     }
-    p.text = "BEGIN:VCALENDAR\r\nPRODID:-//OST2PST//EML "
+    p.text = "BEGIN:VCALENDAR\r\nPRODID:-//OPENMAILSTUDIO//EML "
              "Export//EN\r\nVERSION:2.0\r\nMETHOD:" +
              method + "\r\n";
     auto line = [&](std::string name, std::string value) {
@@ -287,11 +287,11 @@ Part Build::calendar(const SubsetMessage& m) {
         } else
             line(name, calendar_date(time));
         if (time % 10000000)
-            line("X-OST2PST-" + std::string(name) + "-FILETIME", std::to_string(time));
+            line("X-OPENMAILSTUDIO-" + std::string(name) + "-FILETIME", std::to_string(time));
     }
     line("SEQUENCE", std::to_string(calendar_number(m.values, 0x8201, 3, 4)));
     if (!definition_bytes.empty())
-        line("X-OST2PST-TIMEZONE-DEFINITION-BASE64",
+        line("X-OPENMAILSTUDIO-TIMEZONE-DEFINITION-BASE64",
              b64({definition_bytes.data(), definition_bytes.size()}));
     if (weekly) {
         const auto& w = *weekly;
@@ -342,7 +342,7 @@ Part Build::calendar(const SubsetMessage& m) {
             }
             line("EXDATE;TZID=\"" + timezone->id + "\"", eml_calendar::date(date.value()));
         }
-        line("X-OST2PST-APPOINTMENT-RECUR-BASE64",
+        line("X-OPENMAILSTUDIO-APPOINTMENT-RECUR-BASE64",
              b64({recurrence_bytes.data(), recurrence_bytes.size()}));
     }
     if (meeting_cancel)
@@ -373,7 +373,7 @@ Part Build::calendar(const SubsetMessage& m) {
             if (level < 4)
                 line("X-MICROSOFT-CDO-BUSYSTATUS", names[level]);
             else
-                line("X-OST2PST-BUSYSTATUS-NUMBER", "4");
+                line("X-OPENMAILSTUDIO-BUSYSTATUS-NUMBER", "4");
         }
     }
     if (auto intended = named(m.values, 0x8224); intended && !intended->absent) {
@@ -414,7 +414,7 @@ Part Build::calendar(const SubsetMessage& m) {
             return p;
         }
         unsendable = decoded.take();
-        line("X-OST2PST-UNSENDABLE-RECIPIENTS-BASE64", b64({bytes.data(), bytes.size()}));
+        line("X-OPENMAILSTUDIO-UNSENDABLE-RECIPIENTS-BASE64", b64({bytes.data(), bytes.size()}));
     }
     auto calendar_address = [&](const Values& v, uint16_t smtp, uint16_t type, uint16_t email) {
         auto result = heading(v, smtp);
@@ -549,9 +549,9 @@ Part Build::calendar(const SubsetMessage& m) {
                 return p;
             }
             auto event = original;
-            for (const auto& key : {"RRULE", "EXDATE", "X-OST2PST-APPOINTMENT-RECUR-BASE64",
-                                    "X-OST2PST-TIMEZONE-DEFINITION-BASE64",
-                                    "X-OST2PST-DTSTART-FILETIME", "X-OST2PST-DTEND-FILETIME"})
+            for (const auto& key : {"RRULE", "EXDATE", "X-OPENMAILSTUDIO-APPOINTMENT-RECUR-BASE64",
+                                    "X-OPENMAILSTUDIO-TIMEZONE-DEFINITION-BASE64",
+                                    "X-OPENMAILSTUDIO-DTSTART-FILETIME", "X-OPENMAILSTUDIO-DTEND-FILETIME"})
                 replace(event, key, {});
             for (auto [key, time] :
                  {std::pair{"DTSTART", e.start}, {"DTEND", e.end}, {"RECURRENCE-ID", e.original}}) {
@@ -589,8 +589,8 @@ Part Build::calendar(const SubsetMessage& m) {
                 replace(event, "TRANSP",
                         std::string("TRANSP:") +
                             (busy == 0 || busy == 4 ? "TRANSPARENT" : "OPAQUE"));
-                replace(event, "X-OST2PST-BUSYSTATUS-NUMBER",
-                        busy == 4 ? "X-OST2PST-BUSYSTATUS-NUMBER:4" : "");
+                replace(event, "X-OPENMAILSTUDIO-BUSYSTATUS-NUMBER",
+                        busy == 4 ? "X-OPENMAILSTUDIO-BUSYSTATUS-NUMBER:4" : "");
                 constexpr const char* names[] = {"FREE", "TENTATIVE", "BUSY", "OOF"};
                 replace(event, "X-MICROSOFT-CDO-BUSYSTATUS",
                         busy < 4 ? "X-MICROSOFT-CDO-BUSYSTATUS:" + std::string(names[busy]) : "");
@@ -603,8 +603,8 @@ Part Build::calendar(const SubsetMessage& m) {
                 replace(event, "STATUS", *e.meeting & 4 ? "STATUS:CANCELLED" : "");
             }
             if (e.color)
-                replace(event, "X-OST2PST-APPOINTMENT-COLOR",
-                        "X-OST2PST-APPOINTMENT-COLOR:" + std::to_string(*e.color));
+                replace(event, "X-OPENMAILSTUDIO-APPOINTMENT-COLOR",
+                        "X-OPENMAILSTUDIO-APPOINTMENT-COLOR:" + std::to_string(*e.color));
             if (e.reminder_set || e.reminder_delta) {
                 auto begin = event.find("BEGIN:VALARM\r\n");
                 if (begin != event.npos)
@@ -631,13 +631,13 @@ Part Build::calendar(const SubsetMessage& m) {
             // Do not substitute the series description for a changed body.
             if (e.flags & 0x200) {
                 replace(event, "DESCRIPTION", {});
-                replace(event, "X-OST2PST-EXCEPTION-BODY-UNAVAILABLE",
-                        "X-OST2PST-EXCEPTION-BODY-UNAVAILABLE:TRUE");
+                replace(event, "X-OPENMAILSTUDIO-EXCEPTION-BODY-UNAVAILABLE",
+                        "X-OPENMAILSTUDIO-EXCEPTION-BODY-UNAVAILABLE:TRUE");
                 notices.insert("eml_export.calendar_exception_content_absent");
             }
             if (e.attachment && *e.attachment) {
-                replace(event, "X-OST2PST-EXCEPTION-ATTACHMENTS-UNAVAILABLE",
-                        "X-OST2PST-EXCEPTION-ATTACHMENTS-UNAVAILABLE:TRUE");
+                replace(event, "X-OPENMAILSTUDIO-EXCEPTION-ATTACHMENTS-UNAVAILABLE",
+                        "X-OPENMAILSTUDIO-EXCEPTION-ATTACHMENTS-UNAVAILABLE:TRUE");
                 notices.insert("eml_export.calendar_exception_content_absent");
             }
             if (event.size() > kExportTextBytes - p.text.size()) {
@@ -650,4 +650,4 @@ Part Build::calendar(const SubsetMessage& m) {
     p.text += "END:VCALENDAR\r\n";
     return p;
 }
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail

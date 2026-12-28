@@ -2,12 +2,12 @@
 #include <algorithm>
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "source_text.h"
 #include "structured_item.h"
 
-namespace ost2pst::msg::structured {
+namespace openmailstudio::msg::structured {
 namespace {
 using namespace eml_calendar;
 std::string iso(const SYSTEMTIME& t) {
@@ -299,4 +299,4 @@ void calendar(BrowseItem& item, const Values& raw, uint32_t window_day) {
     field("window", iso(from.value()).substr(0, 10));
     item.occurrences = std::move(occurrences);
 }
-} // namespace ost2pst::msg::structured
+} // namespace openmailstudio::msg::structured

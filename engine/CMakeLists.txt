@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # OpenMailStudio builds the engine as libraries with the application's toolchain.
 # util: byte/CRC/IO primitives. Knows nothing about PST concepts.
-add_library(ost2pst_util STATIC
+add_library(openmailstudio_util STATIC
   src/util/workspace.cpp
   src/util/value_spool.cpp
   src/util/crc32.cpp
@@ -11,13 +11,13 @@ add_library(ost2pst_util STATIC
   src/util/directory_pin.cpp
   src/util/sha256.cpp
   src/util/sig.cpp)
-target_include_directories(ost2pst_util PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(openmailstudio_util PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 if(WIN32)
-  target_link_libraries(ost2pst_util PUBLIC bcrypt)
+  target_link_libraries(openmailstudio_util PUBLIC bcrypt)
 endif()
 
 # ndb: HEADER, ROOT, pages, blocks, allocation maps, B-trees. Format-only layer.
-add_library(ost2pst_ndb STATIC
+add_library(openmailstudio_ndb STATIC
   src/ndb/amap.cpp
   src/ndb/bbt_index.cpp
   src/ndb/block_reader.cpp
@@ -29,10 +29,10 @@ add_library(ost2pst_ndb STATIC
   src/ndb/profile.cpp
   src/ndb/root.cpp
   src/ndb/trailer.cpp)
-target_link_libraries(ost2pst_ndb PUBLIC ost2pst_util)
+target_link_libraries(openmailstudio_ndb PUBLIC openmailstudio_util)
 
 # ltp: heap nodes, BTree-on-Heap, property and table contexts. Sits on ndb and knows nothing above it.
-add_library(ost2pst_ltp STATIC
+add_library(openmailstudio_ltp STATIC
   src/ltp/block_heap.cpp
   src/ltp/bth.cpp
   src/ltp/hn.cpp
@@ -48,11 +48,11 @@ add_library(ost2pst_ltp STATIC
   src/ltp/prop_type.cpp
   src/ltp/smq.cpp
   src/ltp/tc.cpp)
-target_link_libraries(ost2pst_ltp PUBLIC ost2pst_ndb)
+target_link_libraries(openmailstudio_ltp PUBLIC openmailstudio_ndb)
 
 # msg: the folder/message/attachment/FAI model and the completeness report. Sits on ltp and knows nothing
 # about how bytes get written to an output file.
-add_library(ost2pst_msg STATIC
+add_library(openmailstudio_engine_msg STATIC
   src/msg/emit.cpp
   src/msg/inventory.cpp
   src/msg/item_conversion.cpp
@@ -62,12 +62,12 @@ add_library(ost2pst_msg STATIC
   src/msg/pst_consistency.cpp
   src/msg/subset.cpp)
 # msg reaches the writer through the request types in writer/content.h: the extractor hands one folder over
-# as values, the writer decides how they become bytes (layer-boundaries.md draws exactly this edge).
-target_link_libraries(ost2pst_msg PUBLIC ost2pst_ltp ost2pst_writer)
+# as values, the writer decides how they become bytes.
+target_link_libraries(openmailstudio_engine_msg PUBLIC openmailstudio_ltp openmailstudio_writer)
 
 # writer: allocation, BBT/NBT emission, header CRCs and the required internal objects. It receives
-# already-parsed values and never opens a source file (DEVELOPMENT.md).
-add_library(ost2pst_writer STATIC
+# already-parsed values and never opens a source file (../DEVELOPMENT.md).
+add_library(openmailstudio_writer STATIC
   src/writer/publication.cpp
   src/writer/staging_journal.cpp
   src/writer/staging_manifest.cpp
@@ -80,20 +80,20 @@ add_library(ost2pst_writer STATIC
   src/writer/store.cpp
   src/writer/content.cpp
   src/writer/empty_pst.cpp)
-target_link_libraries(ost2pst_writer PUBLIC ost2pst_ltp)
+target_link_libraries(openmailstudio_writer PUBLIC openmailstudio_ltp)
 
-add_library(ost2pst_cli STATIC src/cli/read_only.cpp)
-target_link_libraries(ost2pst_cli PUBLIC ost2pst_msg)
+add_library(openmailstudio_engine_cli STATIC src/cli/read_only.cpp)
+target_link_libraries(openmailstudio_engine_cli PUBLIC openmailstudio_engine_msg)
 
-add_library(ost2pst_gui_protocol STATIC src/gui/protocol.cpp)
-target_include_directories(ost2pst_gui_protocol PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/gui")
-add_library(ost2pst_gui_events STATIC src/cli/gui_events.cpp)
-target_link_libraries(ost2pst_gui_events PUBLIC ost2pst_gui_protocol ost2pst_util)
-add_library(ost2pst_converter STATIC src/cli/ost2pst.cpp src/cli/full_conversion.cpp src/cli/archive.cpp)
-target_link_libraries(ost2pst_converter PUBLIC ost2pst_cli ost2pst_gui_events)
-target_include_directories(ost2pst_converter PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/cli")
-add_library(OST2PST::Converter ALIAS ost2pst_converter)
+add_library(openmailstudio_engine_gui_protocol STATIC src/gui/protocol.cpp)
+target_include_directories(openmailstudio_engine_gui_protocol PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/gui")
+add_library(openmailstudio_gui_events STATIC src/cli/gui_events.cpp)
+target_link_libraries(openmailstudio_gui_events PUBLIC openmailstudio_engine_gui_protocol openmailstudio_util)
+add_library(openmailstudio_converter STATIC src/cli/converter.cpp src/cli/full_conversion.cpp src/cli/archive.cpp)
+target_link_libraries(openmailstudio_converter PUBLIC openmailstudio_engine_cli openmailstudio_gui_events)
+target_include_directories(openmailstudio_converter PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/cli")
+add_library(OpenMailStudio::Converter ALIAS openmailstudio_converter)
 if(WIN32)
-  target_link_libraries(ost2pst_cli PUBLIC psapi)
-  target_link_libraries(ost2pst_converter PRIVATE ole32)
+  target_link_libraries(openmailstudio_engine_cli PUBLIC psapi)
+  target_link_libraries(openmailstudio_converter PRIVATE ole32)
 endif()

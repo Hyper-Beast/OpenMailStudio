@@ -3,18 +3,18 @@
 #include <array>
 #include <filesystem>
 
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/pending_output.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/pending_output.h"
 #define NOMINMAX
 #include <windows.h>
 // bcrypt.h requires the Windows type declarations above.
 #include <bcrypt.h>
 
-#include "ost2pst/msg/msg_candidate.h"
+#include "openmailstudio/msg/msg_candidate.h"
 
 #include "export_storage.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
 util::DataError io(const char* field) {
     return util::make_error(util::ErrorKind::kIo, field, 0, GetLastError());
@@ -112,7 +112,7 @@ PreparedMessageExport::prepare(msg::BrowseSession& source, uint32_t nid,
     if (BCryptGenRandom(nullptr, random.data(), ULONG(random.size()),
                         BCRYPT_USE_SYSTEM_PREFERRED_RNG) < 0)
         return io("export.random");
-    std::wstring leaf = L".ost2pst-export-";
+    std::wstring leaf = L".openmailstudio-export-";
     constexpr wchar_t hex[] = L"0123456789abcdef";
     for (auto c : random) {
         leaf += hex[c >> 4];
@@ -259,4 +259,4 @@ int run_message_export(int argc, wchar_t** argv) {
         std::printf("notice=%s\n", notice.c_str());
     return 0;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

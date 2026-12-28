@@ -6,7 +6,7 @@
 
 #include "worker_startup.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 BrowseHost::~BrowseHost() {
     stop();
 }
@@ -26,9 +26,6 @@ BrowseSnapshot BrowseHost::snapshot() {
 }
 void BrowseHost::memory_limit(uint64_t bytes) {
     std::lock_guard lock(mutex_);
-    memory_limit_locked(bytes);
-}
-void BrowseHost::memory_limit_locked(uint64_t bytes) {
     memory_limit_ = std::clamp<uint64_t>(bytes, 512ull * 1024 * 1024, 1536ull * 1024 * 1024);
     if (!job_)
         return;
@@ -129,18 +126,6 @@ uint64_t BrowseHost::unload_if_idle(uint64_t generation, const std::string& snap
     r.generation = generation;
     r.snapshot = snapshot;
     return enqueue_locked(std::move(r));
-}
-uint64_t BrowseHost::configure(unsigned threads, uint64_t worker_bytes) {
-    std::lock_guard lock(mutex_);
-    browse::Request r;
-    r.op = "configure";
-    r.decode_threads = threads;
-    const auto id = enqueue_locked(std::move(r));
-    // The pipe writer takes this mutex; the worker observes the effective job limit
-    // when it receives configure. A rejected request must not change the current limit.
-    if (id)
-        memory_limit_locked(worker_bytes);
-    return id;
 }
 uint64_t BrowseHost::enqueue_locked(browse::Request r) {
     if (stopping_ || !state_.running || !state_.failure.empty() ||
@@ -359,4 +344,4 @@ void BrowseHost::run(std::wstring worker) {
         writer.join();
     finish(failure);
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

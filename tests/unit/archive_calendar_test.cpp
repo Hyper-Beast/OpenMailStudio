@@ -3,7 +3,7 @@
 
 #include "../../src/cli/archive_calendar.h"
 
-using namespace ost2pst::cli::calendar;
+using namespace openmailstudio::cli::calendar;
 
 static DYNAMIC_TIME_ZONE_INFORMATION lookup(const wchar_t* key) {
     DYNAMIC_TIME_ZONE_INFORMATION z{};

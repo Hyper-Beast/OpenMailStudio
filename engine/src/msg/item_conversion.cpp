@@ -1,10 +1,10 @@
-#include "ost2pst/msg/item_conversion.h"
+#include "openmailstudio/msg/item_conversion.h"
 
 #include <limits>
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 
 bool object_population_complete(const SubsetMessage& message) {
@@ -249,4 +249,4 @@ util::Result<PreparedItem> prepare_item(const ltp::LtpReadReport& census, ltp::B
     result.row = std::move(plan.row);
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

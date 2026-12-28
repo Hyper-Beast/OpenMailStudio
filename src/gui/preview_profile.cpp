@@ -4,7 +4,7 @@
 #include <sddl.h>
 #include <vector>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 namespace {
 std::wstring extended(const std::wstring& path) {
     if (path.rfind(L"\\\\?\\", 0) == 0)
@@ -193,4 +193,4 @@ PreviewCleanup PreviewProfile::cleanup(const std::function<void()>& before_repin
     removed_ = true;
     return PreviewCleanup::removed;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

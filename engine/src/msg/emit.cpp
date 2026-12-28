@@ -2,7 +2,7 @@
 // file reads no file and owns no format arithmetic. It decides which source values may be handed
 // over, which the writer has to assign itself, and which named identities have to be re-registered
 // in the new store.
-#include "ost2pst/msg/emit.h"
+#include "openmailstudio/msg/emit.h"
 
 #include <cstdint>
 #include <cstring>
@@ -10,12 +10,12 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 
 using util::ByteView;
@@ -542,4 +542,4 @@ Result<EmitFolderOutcome> build_emit_folder(const SubsetFolder& input, const Emi
     return result;
 }
 
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

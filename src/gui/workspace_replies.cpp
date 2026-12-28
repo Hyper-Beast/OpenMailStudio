@@ -1,6 +1,6 @@
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 void Session::pump() {
     if (dashboard) {
         if (multi.running())
@@ -131,13 +131,6 @@ void Session::process(Json& result) {
             applied_threads = static_cast<unsigned>(*data.uint_at("decode_threads"));
         if (origin.id)
             refreshBudget();
-        if (result.uint_at("id") == resource_request) {
-            resource_request = 0;
-            auto id = resource_client;
-            resource_client = 0;
-            if (id)
-                reply(id, status, status == "ok" ? resource_info() : std::move(data));
-        }
         if (opening) {
             wire::Request r;
             r.op = "open";
@@ -426,4 +419,4 @@ void Session::process(Json& result) {
     }
     reply(id, status, std::move(data));
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

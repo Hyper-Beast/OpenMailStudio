@@ -4,9 +4,9 @@
 #include <string>
 #include <windows.h>
 
-#include "ost2pst/util/win32_path.h"
+#include "openmailstudio/util/win32_path.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // For validating cached metadata only. Content reads still use the reader's
 // snapshot. A restored backup can have the same file ID, length and write time.
 struct SourceStamp {
@@ -51,4 +51,4 @@ struct SourceStamp {
                            tracked ? basic.ChangeTime.QuadPart : 0};
     }
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

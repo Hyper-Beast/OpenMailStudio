@@ -5,8 +5,8 @@
 int wmain(int argc, wchar_t** argv) {
     if (argc != 2)
         return 1;
-    namespace gui = ost2pst::gui;
-    auto root = std::filesystem::path(OST2PST_FIXTURE_DIR) / "browse-host";
+    namespace gui = openmailstudio::gui;
+    auto root = std::filesystem::path(OPENMAILSTUDIO_FIXTURE_DIR) / "browse-host";
     // Instrumented workers can have app-local runtime DLLs next to the test executables.
     const bool created = std::filesystem::create_directories(root);
     // Each workspace page depends on the preceding reply. Measure the actual
@@ -189,5 +189,5 @@ int wmain(int argc, wchar_t** argv) {
     }
     if (created)
         std::filesystem::remove(root);
-    return ost2pst::test::finish("browse_host_test");
+    return openmailstudio::test::finish("browse_host_test");
 }

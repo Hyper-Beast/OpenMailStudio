@@ -5,14 +5,14 @@
 #include <map>
 #include <vector>
 
-#include "ost2pst/writer/staging_workspace.h"
+#include "openmailstudio/writer/staging_workspace.h"
 
 #include "test_support.h"
 #include "windows_process.h"
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
 
 ConversionIdentity identity() {
     ConversionIdentity value;
@@ -39,7 +39,7 @@ struct Fixture {
     std::filesystem::path root, output, work;
     Fixture() {
         root = std::filesystem::temp_directory_path() /
-               ("ost2pst-publication-" +
+               ("openmailstudio-publication-" +
                 std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
         TEST_CHECK(std::filesystem::create_directory(root));
         output = root / L"mail \u90ae.pst";
@@ -254,7 +254,7 @@ int initialize_child(const std::wstring& output, int phase) {
 void check_initialization() {
     for (int phase = 0; phase != 6; ++phase) {
         Fixture fixture;
-        TEST_EQ(ost2pst::test::run_self(
+        TEST_EQ(openmailstudio::test::run_self(
                     {L"--initialize", fixture.output.wstring(), std::to_wstring(phase)}),
                 77u, "terminate a real initializer at each boundary");
         TEST_CHECK(std::filesystem::exists(fixture.work) == (phase == 5));
@@ -380,7 +380,7 @@ void check_cleanup_termination_and_refusal() {
     for (int phase = 7; phase <= 10; ++phase) {
         Fixture fixture;
         TEST_EQ(
-            ost2pst::test::run_self({L"--crash", fixture.output.wstring(), std::to_wstring(phase)}),
+            openmailstudio::test::run_self({L"--crash", fixture.output.wstring(), std::to_wstring(phase)}),
             77u, "real process killed at completion/cleanup boundary");
         write_bytes(fixture.work / L"foreign.txt", {7, 8, 9});
         {
@@ -411,7 +411,7 @@ void check_cleanup_termination_and_refusal() {
     }
     for (int fault = 0; fault != 3; ++fault) {
         Fixture fixture;
-        TEST_EQ(ost2pst::test::run_self({L"--crash", fixture.output.wstring(), L"8"}), 77u,
+        TEST_EQ(openmailstudio::test::run_self({L"--crash", fixture.output.wstring(), L"8"}), 77u,
                 "stop after durable receipt before any cleanup");
         const auto staged = read_bytes(fixture.work / L"data.bin");
         const auto journal = read_bytes(fixture.work / L"journal.bin");
@@ -437,7 +437,7 @@ void check_process_termination() {
     for (int phase = 0; phase <= 6; ++phase) {
         Fixture fixture;
         TEST_EQ(
-            ost2pst::test::run_self({L"--crash", fixture.output.wstring(), std::to_wstring(phase)}),
+            openmailstudio::test::run_self({L"--crash", fixture.output.wstring(), std::to_wstring(phase)}),
             77u, "real process killed at publication boundary");
         {
             auto resumed = StagingWorkspace::resume(fixture.output.wstring(), identity());
@@ -491,5 +491,5 @@ int main() {
     check_process_termination();
     check_cleanup_termination_and_refusal();
 #endif
-    return ost2pst::test::finish("writer_publication_test");
+    return openmailstudio::test::finish("writer_publication_test");
 }

@@ -1,8 +1,8 @@
 #include "../../src/cli/center_filter.h"
 #include "../../src/gui/browse_protocol.h"
 #include "test_support.h"
-namespace wire = ost2pst::gui::browse;
-using ost2pst::gui::Json;
+namespace wire = openmailstudio::gui::browse;
+using openmailstudio::gui::Json;
 Json empty_page(uint64_t total = 0) {
     auto data = wire::object();
     data.object = {{"total", wire::number(total)},
@@ -79,7 +79,7 @@ int main() {
         TEST_CHECK(!host.consume(wire::encode(wire::response(r, 1, r.snapshot, "ok", data))));
     }
     {
-        using ost2pst::cli::CenterFilter;
+        using openmailstudio::cli::CenterFilter;
         auto match = [](std::string pattern, std::string name) {
             CenterFilter f;
             auto args = wire::object();
@@ -132,7 +132,7 @@ int main() {
         TEST_CHECK(match(std::string(256, '?'), std::string(256, 'a')));
         TEST_CHECK(CenterFilter::group("rtf") == "word" && CenterFilter::group("pptx") == "ppt");
         TEST_CHECK(CenterFilter::extension("readme").empty() && CenterFilter::group("") == "other");
-        ost2pst::msg::CenterEntry file;
+        openmailstudio::msg::CenterEntry file;
         file.folder = 3;
         file.file.name = "合同账单.xlsx";
         std::map<uint32_t, uint32_t> parents = {{3, 2}, {2, 1}};
@@ -299,11 +299,11 @@ int main() {
     filter_only.query.clear();
     TEST_CHECK(!wire::decode_request(wire::encode(wire::request(filter_only))));
     filter_only.criteria.read = false;
-    filter_only.criteria.fields[ost2pst::msg::AttachmentName] = "合同.pdf";
+    filter_only.criteria.fields[openmailstudio::msg::AttachmentName] = "合同.pdf";
     auto frame = wire::request(filter_only);
     auto decoded = wire::decode_request(wire::encode(frame));
     TEST_CHECK(decoded && decoded->criteria.read == false &&
-               decoded->criteria.fields[ost2pst::msg::AttachmentName] == "合同.pdf");
+               decoded->criteria.fields[openmailstudio::msg::AttachmentName] == "合同.pdf");
     frame.object["criteria"].object["read"] = wire::string("false");
     TEST_CHECK(!wire::decode_request(wire::encode(frame)));
     frame = wire::request(filter_only);
@@ -437,5 +437,5 @@ int main() {
         TEST_CHECK(client.expect(req));
         TEST_CHECK(!client.consume(wire::encode(wire::response(req, 2, req.snapshot, "ok", data))));
     }
-    return ost2pst::test::finish("browse_protocol_test");
+    return openmailstudio::test::finish("browse_protocol_test");
 }

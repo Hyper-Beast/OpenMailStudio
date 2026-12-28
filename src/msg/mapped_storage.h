@@ -4,9 +4,9 @@
 #include <memory>
 #include <objbase.h>
 #include <wrl.h>
-#include "ost2pst/util/value_spool.h"
+#include "openmailstudio/util/value_spool.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 class MappedStorage final
     : public Microsoft::WRL::RuntimeClass<
           Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>, ILockBytes> {
@@ -62,4 +62,4 @@ class MappedStorage final
     const uint8_t* bytes_;
     uint64_t size_;
 };
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

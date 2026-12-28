@@ -1,11 +1,11 @@
 #pragma once
-#include "ost2pst/util/windows_filename.h"
+#include "openmailstudio/util/windows_filename.h"
 
 #include "archive_receipts.h"
 #include "worker_startup.h"
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // Paths and the confirmed request are private to the window. Only display names,
 // selection options and the worker's public summaries cross the WebView boundary.
 class ArchiveHost {
@@ -276,4 +276,4 @@ class ArchiveHost {
         return progress;
     }
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

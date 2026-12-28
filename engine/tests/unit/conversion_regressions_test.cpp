@@ -4,18 +4,18 @@
 #include <map>
 #include <unordered_map>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/msg/item_conversion.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/writer/pc.h"
-#include "ost2pst/writer/tc.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/msg/item_conversion.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/writer/pc.h"
+#include "openmailstudio/writer/tc.h"
 
 #include "test_scratch.h"
 #include "test_support.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 namespace {
 std::vector<uint8_t> value_bytes(const msg::SubsetValue& value) {
     if (!value.source)
@@ -175,7 +175,7 @@ void inspect(writer::StorePlan plan, const std::function<void(const msg::SubsetM
     TEST_OK(image, "synthetic store");
     if (!image.ok())
         return;
-    auto path = ost2pst::test::temp_path("ost2pst_conversion_regressions.pst");
+    auto path = openmailstudio::test::temp_path("openmailstudio_conversion_regressions.pst");
     {
         std::ofstream file(path, std::ios::binary | std::ios::trunc);
         file.write(reinterpret_cast<const char*>(image.value().bytes.data()),

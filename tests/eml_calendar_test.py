@@ -47,7 +47,7 @@ def calendar(path,primary=True):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--unit',required=True);args=parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix='ost2pst-calendar-') as folder:
+    with tempfile.TemporaryDirectory(prefix='openmailstudio-calendar-') as folder:
         subprocess.run([args.unit,folder],check=True)
         root=pathlib.Path(folder)
         roster=calendar(root/'roster-request.eml',False)
@@ -57,7 +57,7 @@ def main():
         assert ';CN="Calendar Alias"' in attendees['mailto:attendee@example.invalid']
         assert ';CN="参会者"' in attendees['mailto:other@example.invalid']
         assert ';PARTSTAT=TENTATIVE;' in attendees['mailto:optional@example.invalid']
-        assert base64.b64decode(roster['X-OST2PST-UNSENDABLE-RECIPIENTS-BASE64'][0],validate=True)==(root/'roster-source.bin').read_bytes()
+        assert base64.b64decode(roster['X-OPENMAILSTUDIO-UNSENDABLE-RECIPIENTS-BASE64'][0],validate=True)==(root/'roster-source.bin').read_bytes()
         envelope=email.parser.BytesParser(policy=email.policy.default).parsebytes((root/'roster-request.eml').read_bytes())
         assert [a.addr_spec for a in envelope['To'].addresses]==['attendee@example.invalid']
         plain_rtf=email.parser.BytesParser(policy=email.policy.default).parsebytes((root/'plain-rtf-only.eml').read_bytes())
@@ -143,10 +143,10 @@ def main():
         assert image.get_content_disposition()=='inline'
         assert image.get_payload(decode=True)==bytes([137,80,78,71,13,10,26,10,0,0,0,0])
         import json
-        alias=json.loads(str(image['X-OST2PST-Inline-Resource-Alias']))
+        alias=json.loads(str(image['X-OPENMAILSTUDIO-Inline-Resource-Alias']))
         assert alias['cid']=='synthetic-image-001' and alias['name']=='synthetic.png'
         assert alias['content_type']=='application/octet-stream'
-        assert str(image['X-OST2PST-Original-Content-Type'])=='application/octet-stream'
+        assert str(image['X-OPENMAILSTUDIO-Original-Content-Type'])=='application/octet-stream'
         signed_bytes=(root/'signed.eml').read_bytes()
         signed=email.parser.BytesParser(policy=email.policy.default).parsebytes(signed_bytes)
         assert signed.get_content_type()=='multipart/signed'
@@ -173,7 +173,7 @@ def main():
         assert container.get_content_type()=='application/x-microsoft-rpmsg-message'
         assert container.get_filename()=='message.rpmsg' and str(container['Content-ID'])=='<protected@example.invalid>'
         assert container.get_payload(decode=True)==bytes.fromhex('76e80460c411e386a00f0000010000000100000042')
-        assert str(protected['X-OST2PST-Export-Notice'])=='eml_export.protected_content'
+        assert str(protected['X-OPENMAILSTUDIO-Export-Notice'])=='eml_export.protected_content'
         for name in ['weekly','weekly-changed']:
             recurring=email.parser.BytesParser(policy=email.policy.default).parsebytes((root/(name+'.eml')).read_bytes())
             part,=[p for p in recurring.walk() if p.get_content_type()=='text/calendar']
@@ -195,7 +195,7 @@ def main():
             else:
                 assert 'LOCATION:R\r\n' in changed and 'TRANSP:OPAQUE\r\n' in changed
                 assert 'DESCRIPTION:body\r\n' not in changed and 'DESCRIPTION:Reminder\r\n' in changed
-                assert 'X-OST2PST-EXCEPTION-BODY-UNAVAILABLE:TRUE\r\n' in changed
+                assert 'X-OPENMAILSTUDIO-EXCEPTION-BODY-UNAVAILABLE:TRUE\r\n' in changed
             assert all(not p.defects and all(not getattr(h,'defects',[]) for h in p.values()) for p in recurring.walk())
         request=calendar(root/'request.eml')
         resolved=calendar(root/'resolved.eml')

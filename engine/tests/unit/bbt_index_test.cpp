@@ -5,15 +5,15 @@
 #include <cstdint>
 #include <unordered_map>
 
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/layout.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/layout.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ndb::BbtEntry;
-using ost2pst::ndb::BbtIndex;
+using openmailstudio::ndb::BbtEntry;
+using openmailstudio::ndb::BbtIndex;
 
 BbtEntry make_entry(uint64_t bid, uint64_t ib, uint16_t cb, uint16_t c_ref) {
     BbtEntry entry;
@@ -68,9 +68,9 @@ void check_bid_flag_bits() {
     walked[0x100] = make_entry(0x100, 0x4000, 64, 1); // external: bit B clear
     walked[0x102] = make_entry(0x102, 0x4100, 64, 1); // internal: bit B set, same bidIndex as 0x100
     const BbtIndex index(walked);
-    TEST_EQ(ost2pst::ndb::bid_index(0x100), ost2pst::ndb::bid_index(0x102), "one bidIndex, two BIDs");
-    TEST_CHECK(!ost2pst::ndb::bid_is_internal(0x100));
-    TEST_CHECK(ost2pst::ndb::bid_is_internal(0x102));
+    TEST_EQ(openmailstudio::ndb::bid_index(0x100), openmailstudio::ndb::bid_index(0x102), "one bidIndex, two BIDs");
+    TEST_CHECK(!openmailstudio::ndb::bid_is_internal(0x100));
+    TEST_CHECK(openmailstudio::ndb::bid_is_internal(0x102));
 
     TEST_CHECK(index.lookup(0x100) != nullptr);
     const BbtEntry *external = index.lookup(0x101); // [MS-PST] 2.2.2.2 bit A: a reference may set the reserved bit
@@ -126,5 +126,5 @@ int main() {
     check_bid_flag_bits();
     check_duplicate_bids();
     check_empty_index();
-    return ost2pst::test::finish("bbt_index_test");
+    return openmailstudio::test::finish("bbt_index_test");
 }

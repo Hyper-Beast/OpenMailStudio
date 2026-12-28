@@ -6,11 +6,11 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 // Included after windows.h by the EML serializer. Source layout: MS-OXOCAL
 // 2.2.1.39, SYSTEMTIME fields: MS-DTYP 2.3.13; RFC 5545 3.6.5 observances.
-namespace ost2pst::msg::eml_calendar {
+namespace openmailstudio::msg::eml_calendar {
 struct Zone {
     TIME_ZONE_INFORMATION info{};
     std::string id;
@@ -65,7 +65,7 @@ inline util::Result<Zone> zone(util::ByteView data) {
     auto status = hash.update(data);
     if (!status.ok())
         return status.error();
-    z.id = "OST2PST/" + util::sha256_hex(hash.digest());
+    z.id = "OPENMAILSTUDIO/" + util::sha256_hex(hash.digest());
     return z;
 }
 inline util::Result<SYSTEMTIME> local(const Zone& z, uint64_t utc) {
@@ -220,4 +220,4 @@ inline util::Result<std::vector<std::string>> observances(const Zone& z, WORD re
     out.push_back("END:VTIMEZONE");
     return out;
 }
-} // namespace ost2pst::msg::eml_calendar
+} // namespace openmailstudio::msg::eml_calendar

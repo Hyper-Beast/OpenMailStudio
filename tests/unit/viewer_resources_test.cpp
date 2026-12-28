@@ -65,7 +65,7 @@ std::vector<uint8_t> png(unsigned width, unsigned height) {
 }
 int main() {
     {
-        ost2pst::gui::WorkspaceBudget pool;
+        openmailstudio::gui::WorkspaceBudget pool;
         pool.configure({512, 2, 1, 1024}, false);
         TEST_CHECK(pool.acquire(1, 2, {256, 1, 1, 512}));
         TEST_CHECK(!pool.acquire(2, 1, {200, 1, 1, 512}));
@@ -76,19 +76,17 @@ int main() {
         pool.release(2, 1);
         TEST_CHECK(pool.usage().memory == 0);
     }
-    using namespace ost2pst::gui;
+    using namespace openmailstudio::gui;
     constexpr uint64_t gib = 1024ull * 1024 * 1024, mib = 1024ull * 1024;
     // 8 GiB target with 4 GiB available: the available value, not installed RAM.
     auto plan = viewer_resources(4 * gib, 8);
-    TEST_CHECK(valid_resource_share(25) && valid_resource_share(50) && valid_resource_share(75));
-    TEST_CHECK(!valid_resource_share(100) && !valid_resource_share(76) && !valid_resource_share(0));
     TEST_CHECK(plan.memory == gib && plan.threads == 4);
-    TEST_CHECK(viewer_resources(2 * gib, 8).memory == 512 * mib);
-    TEST_CHECK(viewer_resources(256 * gib, 64).memory == 1536 * mib);
-    TEST_CHECK(viewer_resources(256 * gib, 64).threads == 8);
-    TEST_CHECK(viewer_resources(gib, 2, 25, 25).threads == 1);
-    TEST_CHECK(viewer_resources(4 * gib, 8, 50, 25).memory == 1536 * mib);
-    TEST_CHECK(viewer_resources(4 * gib, 8, 25, 25).threads == 2);
+    const auto minimal_plan = viewer_resources(gib, 1);
+    TEST_CHECK(minimal_plan.memory == 512 * mib && minimal_plan.threads == 1);
+    const auto uneven = viewer_resources(4 * gib + 3 * mib, 7);
+    TEST_CHECK(uneven.memory == gib && uneven.threads == 3);
+    const auto large = viewer_resources(122 * gib + 512 * mib, 32);
+    TEST_CHECK(large.memory == 1536 * mib && large.threads == 8);
     TEST_CHECK(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)));
     const uint8_t gif[]{'G', 'I', 'F', '8', '9',  'a',  1, 0, 1, 0,    0x80, 0, 0,    0, 0,
                         0,   255, 255, 255, 0x21, 0xf9, 4, 0, 0, 0,    0,    0, 0x2c, 0, 0,
@@ -156,5 +154,5 @@ int main() {
     budget.clear();
     TEST_CHECK(pool->pixels == 0 && pool->encoded == 0);
     CoUninitialize();
-    return ost2pst::test::finish("viewer_resources_test");
+    return openmailstudio::test::finish("viewer_resources_test");
 }

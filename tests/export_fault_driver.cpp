@@ -8,7 +8,7 @@
 #include "../src/gui/workspace_roles.h"
 
 namespace {
-using namespace ost2pst;
+using namespace openmailstudio;
 using namespace gui::mcp;
 
 int checkErrors(const fs::path& directory) {
@@ -82,7 +82,7 @@ int wmain(int argc, wchar_t** argv) {
             auto n = GetEnvironmentVariableW(L"OPENMAILSTUDIO_TEST_PENDING_DIR", path, 1024);
             if (n && n < 1024)
                 for (const auto& entry : fs::directory_iterator(path))
-                    if (entry.path().filename().native().starts_with(L".ost2pst-export-"))
+                    if (entry.path().filename().native().starts_with(L".openmailstudio-export-"))
                         std::_Exit(91);
         });
     }

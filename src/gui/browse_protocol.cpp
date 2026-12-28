@@ -4,7 +4,7 @@
 
 #include "browse_validation.h"
 
-namespace ost2pst::gui::browse {
+namespace openmailstudio::gui::browse {
 using namespace validation;
 Json object() {
     Json j;
@@ -510,4 +510,4 @@ Json request(const Request& r) {
     }
     return j;
 }
-} // namespace ost2pst::gui::browse
+} // namespace openmailstudio::gui::browse

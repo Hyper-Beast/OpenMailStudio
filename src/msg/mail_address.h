@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <string_view>
 
-namespace ost2pst::msg::mail_syntax {
+namespace openmailstudio::msg::mail_syntax {
 // RFC 5322 3.2.3 and 3.4.1. Use the same conservative ASCII dot-atom
 // subset when exporting a mailbox to a MIME header or an MSG recipient.
 inline bool atom(std::string_view s) {
@@ -29,4 +29,4 @@ inline bool address(std::string_view s) {
     return s.size() <= max_address_bytes && at != s.npos && dots(s.substr(0, at)) &&
            dots(s.substr(at + 1));
 }
-} // namespace ost2pst::msg::mail_syntax
+} // namespace openmailstudio::msg::mail_syntax

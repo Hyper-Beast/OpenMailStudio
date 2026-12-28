@@ -6,16 +6,18 @@
 #include "icon.h"
 #include "wizard.h"
 #include "workspace_roles.h"
+#include "workspace_support.h"
+#include <shellapi.h>
 #include "mcp/config.h"
 #include <appmodel.h>
 #include <roapi.h>
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
-using namespace ost2pst::gui::workspace_ui;
+using namespace openmailstudio::gui::workspace_ui;
 
-namespace ost2pst::gui::workspace_ui {
+namespace openmailstudio::gui::workspace_ui {
 // Only an installed package should use the Store alias and old client registrations.
 // A portable build must never route configuration to a different installed app.
 static bool packagedApp() {
@@ -240,7 +242,7 @@ bool Window::createChild(const std::shared_ptr<Window>& child, const std::wstrin
             axis(parent.top, parent.bottom, work.top, work.bottom, y, height);
         }
     }
-    if (!CreateWindowW(L"OST2PSTWorkspace", title.c_str(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, x,
+    if (!CreateWindowW(L"OpenMailStudioWorkspace", title.c_str(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, x,
                        y, width, height, hwnd, nullptr, GetModuleHandleW(nullptr), child.get()))
         return false;
     child->env = env;
@@ -297,13 +299,70 @@ void Window::check_failed_owner() {
         PostMessageW(root->hwnd, WM_CLOSE, 0, 0);
 }
 
+void Window::promptSupport(const std::string& kind) {
+    if (!web || shutting)
+        return;
+    auto data = browse::object();
+    data.object["kind"] = browse::string(kind);
+    session.reply(0, "support", std::move(data));
+}
+
+void Window::clearSupportPrompts() {
+    repairReminder = false;
+    promptSupport("disabled");
+    for (const auto& child : readers)
+        child->clearSupportPrompts();
+    if (converter)
+        converter->clearSupportPrompts();
+    if (recovery)
+        recovery->clearSupportPrompts();
+}
+
 void Window::dispatch(const Json& j) {
     if (failedView)
         return;
     const auto op = j.string_at("op");
     const auto id = j.uint_at("id").value_or(0);
+    if (op == "copy_choice") {
+        if (id && j.object.size() == 4 && copyDeferral && j.uint_at("ticket") == copyTicket)
+            finishCopy(j.uint_at("choice").value_or(0));
+        return;
+    }
     if (op == "mcp" && id && root == this) {
         return session.reply(id, "ok", mcp::settings(j, packagedApp(), hwnd));
+    }
+    if (op == "support_open" && id) {
+        const auto url = support::destination(j.string_at("channel"));
+        const bool ok = j.object.size() == 3 && url &&
+                        INT_PTR(ShellExecuteW(hwnd, L"open", url, nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+        return session.reply(id, ok ? "ok" : "error");
+    }
+    if (op == "support_disable" && id) {
+        const bool ok = j.object.size() == 2 && support::disable(HKEY_CURRENT_USER);
+        if (ok)
+            root->clearSupportPrompts();
+        return session.reply(id, ok ? "ok" : "error");
+    }
+    // Viewing a rebuilt file minimizes the repair window. Follow the user's choice.
+    if (op == "support_repair_result" && id && session.recoveryWindow && j.object.size() == 2) {
+        if (std::exchange(repairReminder, false))
+            (IsIconic(hwnd) ? root : this)->promptSupport("pst");
+        return;
+    }
+    if (op == "support_count" && id) {
+        const auto event = j.string_at("event");
+        const auto count = j.uint_at("count").value_or(0);
+        if (j.object.size() != 4 || count > 11 || (event == "launch" && root != this) ||
+            (event == "ost" && !conversion) || (event == "pst" && !session.recoveryWindow))
+            return;
+        const bool due = support::record(HKEY_CURRENT_USER, event, static_cast<unsigned>(count));
+        if (event == "pst") {
+            repairReminder = due;
+        } else if (due) {
+            (conversion && conversion->docked ? root : this)
+                ->promptSupport(event == "ost" ? "ost" : "general");
+        }
+        return;
     }
     if (op == "ui_language") {
         if (root == this && id && j.object.size() == 3) {
@@ -374,7 +433,7 @@ void Window::connect() {
             root->session.reply(0, "recent", root->session.recentData());
     };
     if (!conversion)
-        session.initializeBody();
+        session.initializeBody(copyHandler());
     session.printPdf = [this](std::function<void(IStream*)> done) {
         ComPtr<ICoreWebView2_16> printer;
         ComPtr<ICoreWebView2Environment6> printEnv;
@@ -399,7 +458,7 @@ void Window::connect() {
     };
 }
 
-} // namespace ost2pst::gui::workspace_ui
+} // namespace openmailstudio::gui::workspace_ui
 
 namespace {
 LRESULT CALLBACK proc(HWND hwnd, UINT m, WPARAM w, LPARAM l) {
@@ -411,6 +470,9 @@ LRESULT CALLBACK proc(HWND hwnd, UINT m, WPARAM w, LPARAM l) {
     }
     // A native file dialog may dispatch mailbox close while a child handler is still on-stack.
     auto hold = app ? app->weak_from_this().lock() : nullptr;
+    if (app && m != WM_NCDESTROY)
+        if (auto handled = app->caption.handle(hwnd, m, w, l))
+            return *handled;
     if (app)
         switch (m) {
         case workspaceFailed:
@@ -430,10 +492,12 @@ LRESULT CALLBACK proc(HWND hwnd, UINT m, WPARAM w, LPARAM l) {
             if ((app->session.recoveryWindow && app->session.recoveryWriting()) ||
                 app->session.workspaceWriting()) {
                 SetForegroundWindow(GetLastActivePopup(hwnd));
-                MessageBoxW(
-                    hwnd,
-                    Strings({ws::wide(app->session.recoveryLang)}).get(Text::viewer_busy).c_str(),
-                    ws::productName, MB_OK | MB_ICONINFORMATION);
+                if (app->web && !app->failedView)
+                    app->session.reply(0, "close_busy");
+                else
+                    MessageBoxW(hwnd, Strings({ws::wide(app->session.recoveryLang)})
+                                          .get(Text::viewer_busy).c_str(),
+                                ws::productName, MB_OK | MB_ICONINFORMATION);
                 return 0;
             }
             if (app->conversion && !app->conversion->mayClose())
@@ -485,6 +549,14 @@ LRESULT CALLBACK proc(HWND hwnd, UINT m, WPARAM w, LPARAM l) {
                 return 0;
             }
             break;
+        case WM_DPICHANGED: {
+            const auto& bounds = *reinterpret_cast<const RECT*>(l);
+            SetWindowPos(hwnd, nullptr, bounds.left, bounds.top, bounds.right - bounds.left,
+                         bounds.bottom - bounds.top, SWP_NOZORDER | SWP_NOACTIVATE);
+            app->resize();
+            InvalidateRect(hwnd, nullptr, FALSE);
+            return 0;
+        }
         case WM_SIZE:
             if (app->conversion && !app->root->failedView && w == SIZE_MINIMIZED) {
                 app->conversion->dock(true);
@@ -526,9 +598,6 @@ LRESULT CALLBACK proc(HWND hwnd, UINT m, WPARAM w, LPARAM l) {
             // to the workspace releases the source and closes all its readers.
             if (app->readers.empty())
                 app->session.finishWorkspacePreview();
-            return 0;
-        case ws::attachment_popup:
-            app->session.attachment_menu(w);
             return 0;
         case ws::mail_export_dialog:
             app->session.save_mail(w);
@@ -662,7 +731,7 @@ _Use_decl_annotations_ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR,
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.hInstance = instance;
-        wc.lpszClassName = L"OST2PSTWorkspace";
+        wc.lpszClassName = L"OpenMailStudioWorkspace";
         wc.lpfnWndProc = proc;
         auto loadIcon = [instance](int cx, int cy) {
             return static_cast<HICON>(LoadImageW(instance, MAKEINTRESOURCEW(IDI_OPENMAILSTUDIO),

@@ -6,38 +6,38 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/block_heap.h"
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/block_heap.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockHeapSource;
-using ost2pst::ltp::BthStats;
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::decode_hn_page_map;
-using ost2pst::ltp::decode_pc_record;
-using ost2pst::ltp::HeapSource;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::HnPageMap;
-using ost2pst::ltp::PcRecord;
-using ost2pst::ltp::prop_type_info;
-using ost2pst::ltp::prop_type_is_inline;
-using ost2pst::ltp::read_pc;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
+using openmailstudio::ltp::BlockHeapSource;
+using openmailstudio::ltp::BthStats;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::decode_hn_page_map;
+using openmailstudio::ltp::decode_pc_record;
+using openmailstudio::ltp::HeapSource;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::HnPageMap;
+using openmailstudio::ltp::PcRecord;
+using openmailstudio::ltp::prop_type_info;
+using openmailstudio::ltp::prop_type_is_inline;
+using openmailstudio::ltp::read_pc;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
 
 constexpr uint64_t kHeapBase = 0x10000;
 constexpr uint64_t kBlockBase = 0x4000;
@@ -408,5 +408,5 @@ int main() {
     check_read_pc_rejects();
     check_block_heap_source();
     check_read_pc_over_a_real_block();
-    return ost2pst::test::finish("ltp_pc_test");
+    return openmailstudio::test::finish("ltp_pc_test");
 }

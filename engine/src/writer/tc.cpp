@@ -1,17 +1,17 @@
-#include "ost2pst/writer/tc.h"
+#include "openmailstudio/writer/tc.h"
 
 #include <algorithm>
 #include <string>
 #include <utility>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/writer/layout.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/writer/layout.h"
 
 #include "internal/compatibility.h"
 #include "internal/put.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ErrorKind;
 using util::make_error;
@@ -719,4 +719,4 @@ Result<HeapImage> build_tc(const std::vector<TcColumnSpec>& columns,
     return node.take().heap;
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

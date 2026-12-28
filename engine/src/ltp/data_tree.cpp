@@ -1,4 +1,4 @@
-#include "ost2pst/ltp/data_tree.h"
+#include "openmailstudio/ltp/data_tree.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -6,12 +6,12 @@
 #include <unordered_set>
 #include <utility>
 
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -311,4 +311,4 @@ void merge_data_tree_counters(DataTreeCounters& into, const DataTreeCounters& fr
     }
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

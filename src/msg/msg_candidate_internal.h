@@ -1,5 +1,5 @@
 #pragma once
-#include "ost2pst/msg/msg_candidate.h"
+#include "openmailstudio/msg/msg_candidate.h"
 #define NOMINMAX
 #include <algorithm>
 #include <array>
@@ -11,11 +11,11 @@
 #include <windows.h>
 #include <wrl/client.h>
 
-#include "ost2pst/msg/body_text.h"
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/msg/body_text.h"
+#include "openmailstudio/util/crc32.h"
 #include "export_content_budget.h"
 
-namespace ost2pst::msg::candidate_detail {
+namespace openmailstudio::msg::candidate_detail {
 using Microsoft::WRL::ComPtr;
 using Bytes = std::vector<uint8_t>;
 inline constexpr DWORD mode = STGM_READWRITE | STGM_SHARE_EXCLUSIVE;
@@ -209,4 +209,4 @@ void require_embedded(const SubsetAttachment& a);
 void write_ole_object(Writer& w, const SubsetAttachment& a, IStorage* target);
 void write_embedded_message(Writer& w, const SubsetMessage& m, IStorage* storage,
                             const std::string& label, unsigned depth);
-} // namespace ost2pst::msg::candidate_detail
+} // namespace openmailstudio::msg::candidate_detail

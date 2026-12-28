@@ -17,28 +17,28 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/subtree_dump.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/msg/emit.h"
-#include "ost2pst/msg/item_conversion.h"
-#include "ost2pst/msg/subset.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/subtree_dump.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/msg/emit.h"
+#include "openmailstudio/msg/item_conversion.h"
+#include "openmailstudio/msg/subset.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using ltp::BlockSource;
 using ltp::LtpReadReport;
 using ltp::NidMap;
@@ -585,7 +585,7 @@ SubsetReport run(const SubsetOptions& options = {}) {
     build_fixture(fixture);
     Result<SubsetReport> built = build_subset(fixture.census, fixture.blocks, kFolder, options);
     if (!built.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "build_subset failed: " + util::format_error(built.error()));
         return {};
     }
@@ -601,7 +601,7 @@ SubsetReport run_with(const std::function<void(Fixture&)>& change,
     change(fixture);
     Result<SubsetReport> built = build_subset(fixture.census, fixture.blocks, kFolder, options);
     if (!built.ok()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__,
+        openmailstudio::test::report_failure(__FILE__, __LINE__,
                                       "build_subset failed: " + util::format_error(built.error()));
         return {};
     }
@@ -614,7 +614,7 @@ const SubsetMessage* find_message(const SubsetReport& report, uint64_t nid) {
             return &message;
         }
     }
-    ost2pst::test::report_failure(__FILE__, __LINE__,
+    openmailstudio::test::report_failure(__FILE__, __LINE__,
                                   "the report carries no message 0x" + std::to_string(nid));
     return nullptr;
 }
@@ -634,7 +634,7 @@ const SubsetAttachment* find_attachment(const SubsetMessage& message, uint64_t s
             return &attachment;
         }
     }
-    ost2pst::test::report_failure(
+    openmailstudio::test::report_failure(
         __FILE__, __LINE__, "the message carries no attachment 0x" + std::to_string(subnode_nid));
     return nullptr;
 }
@@ -1372,10 +1372,10 @@ void test_single_item_extraction_and_fixed_registry() {
                ErrorKind::kBadField, "msg.extract.folder_kind", "message is not a folder");
 
     const auto& source_named = fixture.census.name_id_map.entries.front();
-    ost2pst::writer::NamedProperty reserved;
+    openmailstudio::writer::NamedProperty reserved;
     reserved.name_is_string = false;
     reserved.numeric_name = 42;
-    ost2pst::writer::NamedProperty used;
+    openmailstudio::writer::NamedProperty used;
     used.name = source_named.name;
     used.guid = source_named.guid;
     auto registry = msg::EmitRegistry::build({reserved, used});
@@ -1470,7 +1470,7 @@ void test_unreadable_attachment_tables_cannot_succeed() {
 
 void test_emitter_preserves_noncore_properties() {
     SubsetReport report = run();
-    const auto emitted = ost2pst::msg::build_emit_request(report, ost2pst::msg::EmitOptions());
+    const auto emitted = openmailstudio::msg::build_emit_request(report, openmailstudio::msg::EmitOptions());
     TEST_CHECK(emitted.ok());
     if (!emitted.ok()) {
         return;
@@ -1509,5 +1509,5 @@ int main() {
     test_emitter_preserves_noncore_properties();
     test_single_item_extraction_and_fixed_registry();
     test_unreadable_attachment_tables_cannot_succeed();
-    return ost2pst::test::finish("msg_subset_test");
+    return openmailstudio::test::finish("msg_subset_test");
 }

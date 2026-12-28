@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 inline constexpr size_t kMaxJsonBytes = 1024 * 1024;
 inline constexpr size_t kMaxDiagnosticBytes = 256 * 1024;
 inline constexpr size_t kMaxQueuedEvents = 64;
@@ -50,4 +50,4 @@ struct Session {
 };
 std::wstring quote_argument(std::wstring_view value);
 std::string resolve_locale(const std::vector<std::wstring>& preferred);
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

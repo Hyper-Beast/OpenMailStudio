@@ -1,32 +1,95 @@
-# OpenMailStudio
+# OpenMailStudio — Free OST and PST viewer for Windows
 
-OpenMailStudio 是 Windows x64 上的离线邮件工作区。当前版本为 **1.0.0**。桌面程序和内置转换引擎在本仓库共同维护。所有本地功能免费，无需注册产品账号。
+**English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja-JP.md) · [한국어](docs/i18n/README.ko-KR.md) · [Deutsch](docs/i18n/README.de-DE.md) · [Français](docs/i18n/README.fr-FR.md) · [Español](docs/i18n/README.es-ES.md) · [Italiano](docs/i18n/README.it-IT.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md)
 
-- 浏览 OST、PST、MSG 和 EML，查看邮件正文、联系人和日历。
-- 在多个邮箱中查找邮件和附件，按条件筛选、查重并批量保存。
-- 导出 EML、MSG、PDF 或 CSV，检查、修复、拆分和合并 PST。
-- 通过内置引擎将 OST 转为 PST。
-- 可选的本地 MCP 服务提供查询、导出和任务报告。仅在用户主动配置后供相应客户端使用。
+OpenMailStudio is a **completely free, open-source** email viewer and OST to PST converter for Windows x64. Open OST, PST, MSG and EML files offline without Outlook, a mailbox login or an upload.
 
-使用时请保留源文件备份。邮件在本机处理，第三方 AI 客户端可能将查询结果或正文发送给它的服务商。
+**[Download the portable ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [All releases](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
-[使用说明](docs/usage.md) · [连接 MCP](docs/mcp-local.md) · [接口说明](docs/mcp-server.md) · [隐私说明](PRIVACY.md)
+![HTML email preview](docs/screenshots/02-message.png)
 
-## 构建和测试
+## Getting started
 
-在 Windows x64 上安装 Visual Studio 2022 或 2026 的 C++ 桌面工具、Windows SDK、CMake、Python 3.11 或更新版本、Node.js 22 或更新版本，以及 WebView2 Runtime。开发时还需要解压官方 Microsoft.Web.WebView2 NuGet SDK。以下示例使用 PowerShell，从仓库根目录执行。
+Extract the entire ZIP and run **OpenMailStudio.exe**. The interface requires Microsoft Edge WebView2 Runtime. Keep a backup and open a copy of your archive. All screenshots use fictional data in the English interface.
+
+## Is every feature really free?
+
+Yes. All features are completely free, and we have no plans to charge for them. There is no trial period, paid upgrade, subscription or product account. Donations are optional. The local MCP server is free too.
+
+## What can I preview without Outlook?
+
+Read HTML replies with tables and inline images, open attached messages in a separate window, and view contacts, groups, appointments and meetings. Zoom in on an image and copy text with local Windows OCR. Recognition depends on installed languages.
+
+## How do I search multiple OST and PST files?
+
+Add archives to **Multi-Mailbox Search**. Search senders, recipients and subjects, or enable body search. Filter by folder, date, read status or attachment name. Save criteria for reuse. Check the count of messages skipped when the offline cache is incomplete.
+
+## How do I save emails as EML, MSG or PDF?
+
+Right-click one or more messages. Save separate files or combine the selection into one PDF. PDFs can contain readable attachments, so check before sharing. Right-click a folder to export EML or MSG and optionally include subfolders.
+
+[![Save email as](docs/screenshots/11-save-as.png)](docs/screenshots/11-save-as.png)
+
+## Can I extract attachments in bulk and skip duplicates?
+
+In **Attachment Center**, try `*.pdf -draft` to exclude drafts. Filter by file type, sender or date, open the original message, group files by sender, rename them and skip identical content. Export the inventory as CSV. Search covers filenames and mail metadata only. The per-attachment limit is 150 MiB.
+
+[![Attachment Center](docs/screenshots/08-attachments.png)](docs/screenshots/08-attachments.png)
+
+## How do I convert OST to PST for free?
+
+Choose the whole mailbox or select folders, dates, senders and keywords. Write to a new PST and check the report. To resume, keep the working files, original inputs, settings and destination unchanged. Conversion cannot recreate mail missing from the local cache.
+
+## Can I check, repair, split or merge PST files?
+
+Run a read-only check or scan a damaged PST and save verified messages to a new PST. Recovery can be partial. Split by date, folder or size, or merge archives with optional duplicate skipping. Preview the plan before writing.
+
+## Can an AI assistant search my mail?
+
+Authorize Codex, Claude Desktop or DeepSeek Harness individually in MCP. Search archives, export results, review jobs and revoke access. Authorized clients can read accessible archives even when closed and may send data to their providers. Ordinary viewing and conversion run locally without AI.
+
+## Do I need to pay for a third-party AI service?
+
+No AI service is required to use OpenMailStudio. If you connect an AI client, its provider may charge for a subscription or token usage. OpenMailStudio includes no AI credits.
+
+## Screenshots
+
+| Search multiple mailboxes | Search attachments across mailboxes |
+| --- | --- |
+| [![Search multiple mailboxes](docs/screenshots/12-multi-mail.png)](docs/screenshots/12-multi-mail.png) | [![Search attachments across mailboxes](docs/screenshots/13-multi-attachments.png)](docs/screenshots/13-multi-attachments.png) |
+
+| Batch email export | Export a folder |
+| --- | --- |
+| [![Batch email export](docs/screenshots/03-batch-export.png)](docs/screenshots/03-batch-export.png) | [![Export a folder](docs/screenshots/04-folder-export.png)](docs/screenshots/04-folder-export.png) |
+
+| Find PDFs and images | Save and deduplicate attachments |
+| --- | --- |
+| [![Find PDFs and images](docs/screenshots/09-attachment-search.png)](docs/screenshots/09-attachment-search.png) | [![Save and deduplicate attachments](docs/screenshots/10-attachment-save.png)](docs/screenshots/10-attachment-save.png) |
+
+| OST to PST | PST repair |
+| --- | --- |
+| [![OST to PST](docs/screenshots/05-conversion.png)](docs/screenshots/05-conversion.png) | [![PST repair](docs/screenshots/06-pst-repair.png)](docs/screenshots/06-pst-repair.png) |
+
+| Home | Search filters |
+| --- | --- |
+| [![Home](docs/screenshots/01-home.png)](docs/screenshots/01-home.png) | [![Search filters](docs/screenshots/07-search.png)](docs/screenshots/07-search.png) |
+
+## Build and test
+
+Install Visual Studio 2022 or 2026 with Desktop development with C++, Windows SDK, CMake, Python 3.11+, Node.js 22.12+ and WebView2 Runtime. Extract the Microsoft.Web.WebView2 NuGet SDK into the directory below. Run in PowerShell from the repository root.
 
 ```powershell
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
-npm.cmd ci --prefix prototypes/mail-workspace
+npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
 .\scripts\dev.cmd cmake --build --preset OpenMailStudio
+npm.cmd --prefix frontend test
+.\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
+.\build\OpenMailStudio\Release\OpenMailStudio.exe
 ```
 
-主程序是 `build/OpenMailStudio/Release/OpenMailStudio.exe`。源代码已包含 [engine](engine/README.md)，无需单独检出其他仓库。构建测试和打包请参阅[开发说明](DEVELOPMENT.md)。
+[User guide](docs/usage.md) · [MCP setup](docs/mcp-local.md) · [MCP tools](docs/mcp-server.md) · [Development](DEVELOPMENT.md) · [Engine](engine/README.md)
 
-## 许可证
+## License
 
-本项目自有代码和集成的引擎采用 **GNU General Public License version 3 only**（SPDX 标识符 `GPL-3.0-only`）。详见 [LICENSE](LICENSE)。本程序按现状提供，不附带担保。
-
-第三方代码、组件和素材保留各自的许可及署名，见[第三方声明](THIRD_PARTY_NOTICES.txt)及[引擎说明](engine/THIRD_PARTY_NOTICES.txt)。桌面程序的关于窗口可查看打包组件的许可。
+The application and integrated engine are distributed under GPL-3.0-only, without warranty. [GPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

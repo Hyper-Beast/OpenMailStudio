@@ -3,15 +3,15 @@
 #include <filesystem>
 #include <vector>
 
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/writer/content.h"
-#include "ost2pst/writer/staged_plan.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/writer/content.h"
+#include "openmailstudio/writer/staged_plan.h"
 
 #include "test_support.h"
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
 
 class MemoryFile final : public RandomAccessFile {
   public:
@@ -503,5 +503,5 @@ int main() {
     check_bad_metadata();
     check_streamed_payload_failure();
     check_streamed_record_metadata();
-    return ost2pst::test::finish("writer_staged_plan_test");
+    return openmailstudio::test::finish("writer_staged_plan_test");
 }

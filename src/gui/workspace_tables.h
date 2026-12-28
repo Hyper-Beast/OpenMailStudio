@@ -1,12 +1,12 @@
 #pragma once
 #include <string_view>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 // Runs only in the isolated reading surface. Keep the originals on this document,
 // never in mail attributes, so a resize starts from the author's layout.
 inline constexpr std::string_view workspace_tables_script = R"JS((fit,url)=>{
   if(location.href!==url || !document.body) return;
-  const key=Symbol.for('ost2pst.reader.tables');
+  const key=Symbol.for('openmailstudio.reader.tables');
   const originals=globalThis[key]??=new Map();
   for(const [el,style] of originals) {
     // Flush Chromium's lazy CSSOM serialization before removing an added attribute.
@@ -362,4 +362,4 @@ inline constexpr std::string_view workspace_tables_script = R"JS((fit,url)=>{
   }
   return candidates.length>0;
 })JS";
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

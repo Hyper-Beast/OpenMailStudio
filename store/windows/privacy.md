@@ -7,6 +7,12 @@ in the locations you choose. Opening a saved attachment in another app is subjec
 The home screen keeps the paths of the last ten successfully opened mail files on this device.
 You can clear this history without deleting any of the files.
 
+Voluntary donation reminders keep capped counts of launches, exported messages and
+attachments, successful repairs and conversions, and your opt-out choice in local Windows
+user settings. Only selecting a donation card opens PayPal or Ko-fi in your default browser.
+The link contains no usage counts, file paths or mail data. The selected provider's privacy
+policy applies when you visit its site.
+
 Opening an image in the message viewer starts local text recognition. On compatible
 devices the app can temporarily copy the installed Windows Snipping Tool recognition
 libraries and model into a private user folder for an isolated worker. It removes
@@ -36,7 +42,7 @@ leaving active work, output, recovery files, and third-party records alone. Up t
 request fingerprints are kept separately to warn against duplicate writes after reconnection.
 Client configuration stays in the client profile. A registration identifier is stored locally.
 
-OpenMailStudio has no activation service, payment collection or usage metering.
+OpenMailStudio has no activation service and does not collect payment details.
 The app has no developer-operated analytics service. Installing or updating the app
 or the WebView2 Runtime may involve Microsoft services, governed by
 [Microsoft’s privacy statement](https://privacy.microsoft.com/privacystatement).

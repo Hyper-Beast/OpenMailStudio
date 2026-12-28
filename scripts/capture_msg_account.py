@@ -15,7 +15,7 @@ import pywintypes
 import win32crypt
 from win32com.mapi import mapi
 
-MAGIC = b"OST2PST-ACCOUNT\x01"
+MAGIC = b"OPENMAILSTUDIO-ACCOUNT\x01"
 IDENTITY = (0x65E20102, 0x300B0102, 0x1035001F, 0x00710102)
 LIDS = (0x8580, 0x8581)
 

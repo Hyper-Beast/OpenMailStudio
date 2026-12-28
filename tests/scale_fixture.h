@@ -4,8 +4,8 @@
 // Synthetic Unicode PST-profile store for the common browse/search path.
 // No real mailbox fields are read or copied. Accuracy oracles live in check_search_scale.py.
 inline bool write_scale_fixture(const std::wstring& path,unsigned count) {
-    namespace w=ost2pst::writer;
-    namespace u=ost2pst::util;
+    namespace w=openmailstudio::writer;
+    namespace u=openmailstudio::util;
     if(!count || count>100000) return false;
     w::StoreRequest store;
     auto text=browse_fixture::text;

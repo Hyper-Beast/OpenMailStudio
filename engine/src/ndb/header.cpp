@@ -1,6 +1,6 @@
-#include "ost2pst/ndb/header.h"
+#include "openmailstudio/ndb/header.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -231,4 +231,4 @@ std::string magic_client_text(const Header &header) {
     return text;
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

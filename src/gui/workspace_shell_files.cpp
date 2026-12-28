@@ -10,7 +10,7 @@
 
 #include "workspace_attachment.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 using Microsoft::WRL::ComPtr;
 namespace {
 std::string shell_icon(const std::wstring& ext) {
@@ -240,4 +240,4 @@ const char* choose_attachment_folder(HWND owner, std::wstring& path) {
     CoTaskMemFree(raw);
     return "ok";
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

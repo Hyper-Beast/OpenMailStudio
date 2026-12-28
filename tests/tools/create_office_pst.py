@@ -12,7 +12,7 @@ from win32com.mapi import mapi, mapitags as tags
 
 
 def create(path):
-    profile = 'OST2PST-Test-' + uuid.uuid4().hex
+    profile = 'OpenMailStudio-Test-' + uuid.uuid4().hex
     assert not path.exists() and path.parent.is_dir()
     mapi.MAPIInitialize(None)
     admin = mapi.MAPIAdminProfiles(0)

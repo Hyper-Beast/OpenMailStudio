@@ -32,7 +32,7 @@ def performance(report):
     assert math.isclose(p['throughput_bytes_per_second'],
                         report['source_size'] / p['wall_seconds'], rel_tol=1e-12)
 
-with tempfile.TemporaryDirectory(prefix='ost2pst gui 日本語 ') as td:
+with tempfile.TemporaryDirectory(prefix='openmailstudio gui 日本語 ') as td:
     root = Path(td)
     source = root / '源 简繁 한국어 français.ost'
     subprocess.run([a.fixture_builder, str(source), '--incomplete', '3'], check=True, capture_output=True)

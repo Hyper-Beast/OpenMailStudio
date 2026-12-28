@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert parse(path.read_text())==parse(seed)
         assert not any(b'SECRET_MARK' in f.read_bytes() for f in (root/'state').glob('*') if f.is_file())
         # The two builds share one client entry but have independent registration records.
-        dev=root/'OpenMailStudio-1.0.0.0-Preview-x64.exe'
+        dev=root/'openmailstudio-workspace.exe'
         store=root/'Microsoft/WindowsApps/OpenMailStudioMcp.exe'
         store.parent.mkdir(parents=True,exist_ok=True)
         for launcher in (dev,store):
@@ -60,8 +60,12 @@ with tempfile.TemporaryDirectory() as tmp:
         assert path.read_bytes()==original and record.read_bytes()==old
         path.write_bytes(original.replace(old,b'x'*36))
         assert call(client,'store-switch')['error']=='conflict'
-        path.write_bytes(original.replace(b'OpenMailStudio-',b'Unknown-'))
-        assert call(client,'store-switch')['error']=='conflict'
+        for unsupported in (b'Unknown.exe', b'OpenMailStudio-1.0.0.0-Preview-x64.exe'):
+            modified=original.replace(dev.name.encode(),unsupported)
+            assert modified!=original
+            path.write_bytes(modified)
+            assert call(client,'store-switch')['error']=='conflict'
+            assert path.read_bytes()==modified and record.read_bytes()==old
         path.write_bytes(original)
         record.chmod(0o444)
         try:

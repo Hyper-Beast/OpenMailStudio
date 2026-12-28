@@ -6,26 +6,26 @@
 #include <cstdint>
 #include <vector>
 
-#include "ost2pst/ndb/header.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
+#include "openmailstudio/ndb/header.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ndb::decode_header;
-using ost2pst::ndb::magic_client_text;
-using ost2pst::ndb::validate_header_refusals;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
+using openmailstudio::ndb::decode_header;
+using openmailstudio::ndb::magic_client_text;
+using openmailstudio::ndb::validate_header_refusals;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
 
 std::vector<uint8_t> spec_header() {
-    return ost2pst::test::read_bytes(ost2pst::test::fixture_path("spec-example-header.bin"));
+    return openmailstudio::test::read_bytes(openmailstudio::test::fixture_path("spec-example-header.bin"));
 }
 
 void check_fixture_size() {
     const std::vector<uint8_t> bytes = spec_header();
-    TEST_EQ(bytes.size(), ost2pst::ndb::kHeaderSize, "spec fixture size");
+    TEST_EQ(bytes.size(), openmailstudio::ndb::kHeaderSize, "spec fixture size");
 }
 
 void check_decoded_fields() {
@@ -35,7 +35,7 @@ void check_decoded_fields() {
     if (!decoded.ok()) {
         return;
     }
-    const ost2pst::ndb::Header &header = decoded.value();
+    const openmailstudio::ndb::Header &header = decoded.value();
 
     TEST_EQ(header.dw_magic, 0x4E444221u, "HEADER.dwMagic");
     TEST_EQ(header.dw_crc_partial, 0x379AA90Eu, "HEADER.dwCRCPartial");
@@ -53,12 +53,12 @@ void check_decoded_fields() {
 
     // rgnid: the spec's own table. Index 2/5/13/14/15 are the 0x404 entries, 3 is 0x4000, 4 is
     // 0x10002, 8 is 0x8000 and 31 is the 0x40F terminator.
-    const uint32_t expected_rgnid[ost2pst::ndb::kRgnidCount] = {
+    const uint32_t expected_rgnid[openmailstudio::ndb::kRgnidCount] = {
         0x400,   0x400,   0x404,   0x4000,  0x10002, 0x404,   0x400,   0x400,
         0x8000,  0x400,   0x400,   0x400,   0x400,   0x404,   0x404,   0x404,
         0x400,   0x400,   0x400,   0x400,   0x400,   0x400,   0x400,   0x400,
         0x400,   0x400,   0x400,   0x400,   0x400,   0x400,   0x400,   0x40F};
-    for (uint64_t index = 0; index < ost2pst::ndb::kRgnidCount; ++index) {
+    for (uint64_t index = 0; index < openmailstudio::ndb::kRgnidCount; ++index) {
         TEST_EQ(header.rgnid[index], expected_rgnid[index], "HEADER.rgnid entry");
     }
 
@@ -93,7 +93,7 @@ void check_decoded_root() {
     if (!decoded.ok()) {
         return;
     }
-    const ost2pst::ndb::Root &root = decoded.value().root;
+    const openmailstudio::ndb::Root &root = decoded.value().root;
 
     TEST_EQ(root.dw_reserved, 0u, "ROOT.dwReserved");
     TEST_EQ(root.ib_file_eof, 0x9F2400ULL, "ROOT.ibFileEof");
@@ -117,13 +117,13 @@ void check_truncated_views() {
     TEST_ERROR_OFFSET(empty, 0, "empty view");
 
     // One byte short: rgbReserved3 is the last field, so it is the one that reports the shortfall.
-    const auto short_view = decode_header(ByteView(bytes.data(), ost2pst::ndb::kHeaderSize - 1));
+    const auto short_view = decode_header(ByteView(bytes.data(), openmailstudio::ndb::kHeaderSize - 1));
     TEST_ERROR(short_view, ErrorKind::kTruncated, "HEADER.rgbReserved3", "563-byte view");
     TEST_ERROR_OFFSET(short_view, 0x214, "563-byte view");
 
     // ROOT read on its own: a view that stops one byte inside wReserved.
     const auto short_root =
-        ost2pst::ndb::decode_root(ByteView(bytes.data(), 0x0FB), ost2pst::ndb::kRootOffset);
+        openmailstudio::ndb::decode_root(ByteView(bytes.data(), 0x0FB), openmailstudio::ndb::kRootOffset);
     TEST_ERROR(short_root, ErrorKind::kTruncated, "ROOT.wReserved", "ROOT one byte short");
     TEST_ERROR_OFFSET(short_root, 0x0FA, "ROOT one byte short");
 }
@@ -132,7 +132,7 @@ void check_truncated_views() {
 void expect_refusal(uint64_t offset, uint8_t value, const char *field, const char *label) {
     std::vector<uint8_t> bytes = spec_header();
     if (offset >= bytes.size()) {
-        ost2pst::test::report_failure(__FILE__, __LINE__, "fixture too short for mutation");
+        openmailstudio::test::report_failure(__FILE__, __LINE__, "fixture too short for mutation");
         return;
     }
     // The fixture is obfuscated (bCryptMethod 0x01 at 0x201), which is itself a refusal. Neutralise
@@ -192,5 +192,5 @@ int main() {
     check_truncated_views();
     check_refusals();
     check_accepted_configuration();
-    return ost2pst::test::finish("header_test");
+    return openmailstudio::test::finish("header_test");
 }

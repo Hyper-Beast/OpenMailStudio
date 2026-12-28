@@ -10,43 +10,43 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/subtree_dump.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/writer/content.h"
-#include "ost2pst/writer/empty_pst.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/subtree_dump.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/writer/content.h"
+#include "openmailstudio/writer/empty_pst.h"
 
 #include "test_scratch.h"
 #include "test_support.h"
 
 namespace {
 
-namespace ltp = ost2pst::ltp;
-namespace ndb = ost2pst::ndb;
-namespace writer = ost2pst::writer;
+namespace ltp = openmailstudio::ltp;
+namespace ndb = openmailstudio::ndb;
+namespace writer = openmailstudio::writer;
 
-using ost2pst::util::ByteView;
-using ost2pst::util::FileReader;
-using ost2pst::util::Result;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::FileReader;
+using openmailstudio::util::Result;
 
-const char *kTempName = "ost2pst_writer_content_test.pst";
-const char *kMatrixTempName = "ost2pst_writer_content_matrix.pst";
-const char *kEmbeddedTempName = "ost2pst_writer_content_embedded.pst";
+const char *kTempName = "openmailstudio_writer_content_test.pst";
+const char *kMatrixTempName = "openmailstudio_writer_content_matrix.pst";
+const char *kEmbeddedTempName = "openmailstudio_writer_content_embedded.pst";
 
 // The Provider UID this writer puts into every EntryID it regenerates (src/writer/content.cpp, recorded in
 // research/blank-pst-diff.md of the M4 task).
@@ -677,7 +677,7 @@ void check_contents_cells(const FileReader &file, const writer::StoreOutcome &ou
 
     std::vector<ltp::TcRowId> rows;
     ltp::BthStats stats;
-    const ost2pst::util::Status walked =
+    const openmailstudio::util::Status walked =
         ltp::walk_tc_row_index(table.value(), census.profile, *heap_node.source,
                                [&](const ltp::TcRowId &row) {
                                    rows.push_back(row);
@@ -825,7 +825,7 @@ void check_two_block_matrix(const FileReader &file, const writer::StoreOutcome &
             "the last block carries exactly the rows left over, with no dead space");
     std::vector<ltp::TcRowId> rows;
     ltp::BthStats stats;
-    const ost2pst::util::Status walked =
+    const openmailstudio::util::Status walked =
         ltp::walk_tc_row_index(table.value(), census.profile, *heap_node.source,
                                [&](const ltp::TcRowId &row) {
                                    rows.push_back(row);
@@ -1078,7 +1078,7 @@ void check_embedded_message(const FileReader &file, const writer::StoreOutcome &
     TEST_CHECK_MSG(outcome.report.embedded_bytes > 0u, "the writer counted the blocks under the attached Message");
 }
 
-using ost2pst::test::temp_path;
+using openmailstudio::test::temp_path;
 
 void check_named_property_capacity() {
     // [MS-PST] 2.4.2.2: 0x8000 through 0x8FFF includes 4096 identities.
@@ -1149,8 +1149,8 @@ int main() {
     TEST_OK(built, "build_store with one folder");
     if (!built.ok()) {
         std::fprintf(stderr, "build_store: %s\n",
-                     ost2pst::util::format_error(built.error()).c_str());
-        return ost2pst::test::finish("writer_content_test");
+                     openmailstudio::util::format_error(built.error()).c_str());
+        return openmailstudio::test::finish("writer_content_test");
     }
     const writer::StoreOutcome &outcome = built.value();
     check_report(outcome.report);
@@ -1163,8 +1163,8 @@ int main() {
     {
         std::ofstream stream(path, std::ios::binary);
         if (!stream) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create the candidate PST");
-            return ost2pst::test::finish("writer_content_test");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create the candidate PST");
+            return openmailstudio::test::finish("writer_content_test");
         }
         stream.write(reinterpret_cast<const char *>(outcome.image.bytes.data()),
                      static_cast<std::streamsize>(outcome.image.bytes.size()));
@@ -1183,7 +1183,7 @@ int main() {
     }
 
     std::error_code ignored;
-    if (!ost2pst::test::keep_candidate()) {
+    if (!openmailstudio::test::keep_candidate()) {
         std::filesystem::remove(path, ignored);
     }
     // The two-block Row Matrix case: 70 messages, 126-byte rows, a row width that does not divide a block.
@@ -1198,7 +1198,7 @@ int main() {
         {
             std::ofstream stream(big_path, std::ios::binary);
             if (!stream) {
-                ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create the two-block matrix PST");
+                openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create the two-block matrix PST");
             } else {
                 stream.write(reinterpret_cast<const char *>(big.image.bytes.data()),
                              static_cast<std::streamsize>(big.image.bytes.size()));
@@ -1209,7 +1209,7 @@ int main() {
         if (big_opened.ok()) {
             check_two_block_matrix(big_opened.value(), big, kMatrixMessages);
         }
-        if (!ost2pst::test::keep_candidate()) {
+        if (!openmailstudio::test::keep_candidate()) {
             std::filesystem::remove(big_path, ignored);
         }
     }
@@ -1230,7 +1230,7 @@ int main() {
         {
             std::ofstream stream(attached_path, std::ios::binary);
             if (!stream) {
-                ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create the attached-Message PST");
+                openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create the attached-Message PST");
             } else {
                 stream.write(reinterpret_cast<const char *>(with_attached.image.bytes.data()),
                              static_cast<std::streamsize>(with_attached.image.bytes.size()));
@@ -1241,7 +1241,7 @@ int main() {
         if (attached_opened.ok()) {
             check_embedded_message(attached_opened.value(), with_attached, with_attached.image.bytes);
         }
-        if (!ost2pst::test::keep_candidate()) {
+        if (!openmailstudio::test::keep_candidate()) {
             std::filesystem::remove(attached_path, ignored);
         }
     }
@@ -1249,5 +1249,5 @@ int main() {
     std::printf("  candidate %s: %llu bytes, %llu blocks\n", kTempName,
                 static_cast<unsigned long long>(outcome.image.bytes.size()),
                 static_cast<unsigned long long>(outcome.report.blocks));
-    return ost2pst::test::finish("writer_content_test");
+    return openmailstudio::test::finish("writer_content_test");
 }

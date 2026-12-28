@@ -3,7 +3,7 @@
 #include <winrt/Windows.Globalization.h>
 #include <winrt/Windows.Media.Ocr.h>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 namespace {
 bool ideograph(wchar_t c) {
     return (c >= 0x3400 && c <= 0x4dbf) || (c >= 0x4e00 && c <= 0x9fff) ||
@@ -61,4 +61,4 @@ OcrResult recognizePicture(const std::vector<uint8_t>& bytes) noexcept try {
 } catch (...) {
     return {};
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

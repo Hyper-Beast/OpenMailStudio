@@ -3,10 +3,10 @@
 #include <filesystem>
 #include <stdexcept>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/util/workspace.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Session-only scratch. Fixed offsets refer to our own records, never to source bytes.
 class CenterIndex {
     struct Header {
@@ -115,4 +115,4 @@ class CenterIndex {
         return e;
     }
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

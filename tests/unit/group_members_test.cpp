@@ -1,9 +1,9 @@
 #include "../../src/msg/group_members.h"
 #include "test_support.h"
 
-namespace s = ost2pst::msg::structured;
+namespace s = openmailstudio::msg::structured;
 using Bytes = std::vector<uint8_t>;
-using ost2pst::msg::BrowseItem;
+using openmailstudio::msg::BrowseItem;
 
 Bytes unicode_card() {
     Bytes b{0,    0,    0, 0,    0x81, 0x2b, 0x1f, 0xa4, 0xbe, 0xa3, 0x10, 0x19,
@@ -72,5 +72,5 @@ int main() {
     if (mismatch.group_members && mismatch.group_members->size() == 2)
         TEST_CHECK((*mismatch.group_members)[0].name.empty() &&
                    (*mismatch.group_members)[1].name == "合成");
-    return ost2pst::test::finish("group_members_test");
+    return openmailstudio::test::finish("group_members_test");
 }

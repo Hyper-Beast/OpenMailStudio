@@ -15,7 +15,7 @@ from shared_conversion_test import convert
 
 def verify(build, drive):
     assert drive.is_absolute() and drive == Path(drive.anchor) and len(drive.drive) == 2
-    exe = build / 'Release/ost2pst-workspace.exe'
+    exe = build / 'Release/openmailstudio-workspace.exe'
     builder = build / 'tests/Release/cli_fixture_builder.exe'
     prefix = 'OpenMailStudio-QA-' + uuid.uuid4().hex
 

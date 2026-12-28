@@ -8,14 +8,14 @@
 #include <set>
 #include <string>
 
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/msg/mailbox.h"
-#include "ost2pst/msg/pst_consistency.h"
-#include "ost2pst/msg/subset.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/msg/mailbox.h"
+#include "openmailstudio/msg/pst_consistency.h"
+#include "openmailstudio/msg/subset.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/sha256.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 namespace {
 template <class T> T take(util::Result<T> value) {
     if (!value.ok()) {

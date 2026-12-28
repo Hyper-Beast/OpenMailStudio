@@ -1,6 +1,6 @@
 #include "offline_preview.h"
 
-#ifdef OST2PST_EXPERIMENTAL_PREVIEW
+#ifdef OPENMAILSTUDIO_EXPERIMENTAL_PREVIEW
 #include <WebView2.h>
 #include <WebView2EnvironmentOptions.h>
 #include <algorithm>
@@ -20,7 +20,7 @@
 #include "workspace_images.h"
 #include <map>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
 namespace {
@@ -92,6 +92,7 @@ struct OfflinePreview::Impl : std::enable_shared_from_this<Impl> {
     };
     HWND parent;
     Send send;
+    CopyMenu copyMenu;
     RECT rect{};
     PreviewState status;
     browse::Request identity;
@@ -249,7 +250,7 @@ struct OfflinePreview::Impl : std::enable_shared_from_this<Impl> {
             return false;
         ComPtr<ICoreWebView2Settings3> settings3;
         if (workspace && (!check(workspace_light(view.Get(),controller.Get())) ||
-                          !check(enable_reader_copy_menu(view.Get(),settings.Get())))) return false;
+                          !check(enable_reader_copy_menu(view.Get(),settings.Get(),parent,copyMenu)))) return false;
         ComPtr<ICoreWebView2Settings4> settings4;
         ComPtr<ICoreWebView2_22> filtered;
         if (!check(settings.As(&settings3)) || !check(settings.As(&settings4)) ||
@@ -823,7 +824,7 @@ struct OfflinePreview::Impl : std::enable_shared_from_this<Impl> {
     }
 };
 bool OfflinePreview::supported() {
-#ifdef OST2PST_CLASSIC_HTML_PREVIEW
+#ifdef OPENMAILSTUDIO_CLASSIC_HTML_PREVIEW
     return true;
 #else
     return false; // Workspace rendering does not opt the classic viewer into HTML.
@@ -850,6 +851,9 @@ OfflinePreview::~OfflinePreview() {
     impl_->pump();
     impl_->dead = true;
     impl_->send = {};
+}
+void OfflinePreview::set_copy_menu(CopyMenu menu) {
+    impl_->copyMenu = std::move(menu);
 }
 void OfflinePreview::show(uint64_t generation, std::string snapshot, uint32_t nid) {
     impl_->clear(false);
@@ -944,9 +948,9 @@ PictureSet OfflinePreview::takePictures() {
 PreviewState OfflinePreview::state() const {
     return impl_->status;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui
 #else
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 struct OfflinePreview::Impl {};
 bool OfflinePreview::supported() {
     return false;
@@ -962,6 +966,7 @@ void OfflinePreview::show(uint64_t, std::string, uint32_t) {}
 void OfflinePreview::clear(bool) {}
 void OfflinePreview::reset(std::shared_ptr<PreviewEnvironmentGroup>) {}
 void OfflinePreview::retire() {}
+void OfflinePreview::set_copy_menu(CopyMenu) {}
 bool OfflinePreview::settled() const {
     return true;
 }
@@ -982,5 +987,5 @@ bool OfflinePreview::receive(const Json&) {
 PreviewState OfflinePreview::state() const {
     return {};
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui
 #endif

@@ -3,9 +3,9 @@
 #include <set>
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Ancestors precede children. Only source folder NIDs (never display names)
 // determine ownership. Missing links and every edge in a cycle are detached.
 struct RecoveryBranch {
@@ -134,4 +134,4 @@ inline std::vector<RecoveryBranch> recovery_tree(const std::vector<msg::BrowseFo
     }
     return out;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

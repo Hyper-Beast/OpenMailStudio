@@ -1,9 +1,9 @@
 #pragma once
 #include <span>
 #include "../gui/browse_protocol.h"
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 struct BrowseReply {
     gui::Json data = gui::browse::object();
     std::string status = "ok";
@@ -22,4 +22,4 @@ inline std::string chunk_hex(std::span<const uint8_t> bytes) {
     }
     return hex;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

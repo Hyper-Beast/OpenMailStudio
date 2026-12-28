@@ -1,13 +1,13 @@
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
 #include <algorithm>
 
-#include "ost2pst/ltp/node_open.h"
+#include "openmailstudio/ltp/node_open.h"
 
 #include "export_content_budget.h"
 #include "item_name_map.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 util::DataError refused(const char* field) {
     return util::make_error(util::ErrorKind::kUnsupported, field, 0);
@@ -149,4 +149,4 @@ bool ExportContentBudget::add_message(const SubsetMessage& message, unsigned dep
     }
     return true;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

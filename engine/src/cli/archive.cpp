@@ -3,14 +3,14 @@
 #include <sstream>
 #include <tuple>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/node_open.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/node_open.h"
 
 #include "archive_internal.h"
 #include "full_conversion.h"
 #include "read_only.h"
 
-namespace ost2pst::archive {
+namespace openmailstudio::archive {
 using namespace util;
 namespace {
 DataError bad(const char* field, uint64_t n = 0) {
@@ -606,4 +606,4 @@ Status Projection::report(RandomAccessFile& file, const msg::OutcomeLedger& ledg
     }
     return {};
 }
-} // namespace ost2pst::archive
+} // namespace openmailstudio::archive

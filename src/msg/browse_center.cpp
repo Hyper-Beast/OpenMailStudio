@@ -4,7 +4,7 @@
 #include "eml_address_resolution.h"
 #include "item_name_map.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 Result<util::SharedBytes> BrowseSession::attachment_file(uint32_t nid, uint32_t child,
                                                          BrowseCancel cancel) {
     auto stable = check_item(nid);
@@ -309,4 +309,4 @@ Result<util::SharedBytes> BrowseSession::load_attachment(uint32_t nid, uint32_t 
         return read.error();
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

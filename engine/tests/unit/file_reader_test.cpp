@@ -3,19 +3,19 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/file_reader.h"
+#include "openmailstudio/util/file_reader.h"
 #include "test_scratch.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::util::ErrorKind;
-using ost2pst::util::FileReader;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::FileReader;
 
-using ost2pst::test::temp_path;
+using openmailstudio::test::temp_path;
 
 void check_size_and_reads() {
-    const std::filesystem::path path = temp_path("ost2pst_file_reader_test.bin");
+    const std::filesystem::path path = temp_path("openmailstudio_file_reader_test.bin");
     std::vector<uint8_t> bytes(1100);
     for (size_t index = 0; index < bytes.size(); ++index) {
         bytes[index] = static_cast<uint8_t>(index & 0xFFu);
@@ -23,7 +23,7 @@ void check_size_and_reads() {
     {
         std::ofstream stream(path, std::ios::binary);
         if (!stream) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create temp file");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create temp file");
             return;
         }
         std::string payload;
@@ -33,7 +33,7 @@ void check_size_and_reads() {
         }
         stream.write(payload.data(), static_cast<std::streamsize>(payload.size()));
         if (!stream) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "cannot fill temp file");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot fill temp file");
             return;
         }
     }
@@ -71,12 +71,12 @@ void check_size_and_reads() {
 
 void check_large_file_size() {
     // Guards the 64-bit sizing path: a 32-bit tell() reports a negative or wrapped value past 2 GiB.
-    const std::filesystem::path path = temp_path("ost2pst_file_reader_large.bin");
+    const std::filesystem::path path = temp_path("openmailstudio_file_reader_large.bin");
     std::error_code error;
     {
         std::ofstream stream(path, std::ios::binary);
         if (!stream) {
-            ost2pst::test::report_failure(__FILE__, __LINE__, "cannot create large temp file");
+            openmailstudio::test::report_failure(__FILE__, __LINE__, "cannot create large temp file");
             return;
         }
     }
@@ -98,7 +98,7 @@ void check_large_file_size() {
 }
 
 void check_missing_file() {
-    const std::filesystem::path path = temp_path("ost2pst_file_reader_absent.bin");
+    const std::filesystem::path path = temp_path("openmailstudio_file_reader_absent.bin");
     const auto opened = FileReader::open(path.wstring());
     TEST_ERROR(opened, ErrorKind::kIo, "FileReader.open", "missing file");
 }
@@ -109,5 +109,5 @@ int main() {
     check_size_and_reads();
     check_large_file_size();
     check_missing_file();
-    return ost2pst::test::finish("file_reader_test");
+    return openmailstudio::test::finish("file_reader_test");
 }

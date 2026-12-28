@@ -14,7 +14,7 @@
 #include <mutex>
 #include <thread>
 
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/util/workspace.h"
 
 #include "browse_host.h"
 #include "multi_workspace.h"
@@ -29,7 +29,7 @@
 #include "workspace_recent.h"
 #include "workspace_shell_files.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 namespace ws {
 namespace wire = browse;
 inline std::string utf8(std::wstring_view s) {
@@ -51,7 +51,7 @@ inline std::wstring wide(std::string_view s) {
     return out;
 }
 inline constexpr UINT pick_file = WM_APP + 42;
-inline constexpr UINT attachment_action = WM_APP + 43, attachment_popup = WM_APP + 44;
+inline constexpr UINT attachment_action = WM_APP + 43;
 inline constexpr UINT mail_export_dialog = WM_APP + 45;
 inline constexpr UINT batch_folder_dialog = WM_APP + 46;
 inline constexpr UINT recent_checked = WM_APP + 53;
@@ -209,7 +209,7 @@ class Session {
             mailbox->views.erase(this);
         mailbox = nullptr;
     }
-    void initializeBody() {
+    void initializeBody(OfflinePreview::CopyMenu menu) {
         if (!group)
             group = OfflinePreview::environment_group();
         body.initialize(
@@ -219,9 +219,10 @@ class Session {
                            ? submit(std::move(r))
                            : uint64_t(0);
             },
-            group);
+            group, std::move(menu));
     }
-    void resizeBody() { body.position(); }
+    void resizeBody(LONG top) { body.setViewportTop(top); }
+    LONG viewportTop() const { return body.viewportTop(); }
     std::shared_ptr<const PreviewPicture> picture(const std::wstring& path) const {
         const auto prefix = L"picture/" + std::to_wstring(galleryId) + L"/";
         for (size_t i = 0; i < gallery.files.size(); ++i)
@@ -304,9 +305,6 @@ class Session {
         origin = {};
         if (closeReaders)
             closeReaders();
-        if (resource_client)
-            reply(resource_client, "canceled");
-        resource_client = resource_request = 0;
         if (mailExport.id && !mailExport.committing &&
             (reason == "worker_failed" || reason == "source_changed")) {
             const auto id = mailExport.id;
@@ -412,8 +410,8 @@ class Session {
             release("worker_failed");
     }
     bool parkWorker() {
-        if (!generation || opening || boundNid || fileBusy() || resource_client ||
-            !pending.empty() || !routes.empty() || !views.empty())
+        if (!generation || opening || boundNid || fileBusy() || !pending.empty() ||
+            !routes.empty() || !views.empty())
             return false;
         unloadRequest = host.unload_if_idle(generation, snapshot);
         if (!unloadRequest)
@@ -450,7 +448,6 @@ class Session {
     void save_mail(uint64_t id);
     void choose_batch_folder(uint64_t id);
     void prepare_mail(const std::wstring& destination);
-    void attachment_menu(uint64_t id);
     void finish_attachment(uint64_t id);
     void pump();
     void advance();
@@ -551,10 +548,8 @@ class Session {
     std::string sourceKind;
     WorkspaceBody body;
     ShellFiles shellFiles;
-    unsigned memory_percent = 25, cpu_percent = 50;
     unsigned applied_threads = 2;
     ViewerResources resources;
-    uint64_t resource_request = 0, resource_client = 0;
     static uint64_t available_memory() {
         MEMORYSTATUSEX state{sizeof(state)};
         return GlobalMemoryStatusEx(&state) ? state.ullAvailPhys : 2ull * 1024 * 1024 * 1024;
@@ -563,32 +558,8 @@ class Session {
         return (std::max)(1ul, GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
     }
     void refresh_resources() {
-        resources =
-            viewer_resources(available_memory(), logical_processors(), memory_percent, cpu_percent);
+        resources = viewer_resources(available_memory(), logical_processors());
         host.memory_limit(resources.memory);
-    }
-    Json resource_info() {
-        auto usage = host.usage();
-        auto plan = resources.memory ? resources
-                                     : viewer_resources(available_memory(), logical_processors(),
-                                                        memory_percent, cpu_percent);
-        auto data = wire::object();
-        data.object = {
-            {"available", wire::number(available_memory())},
-            {"logical", wire::number(logical_processors())},
-            {"memory_percent", wire::number(memory_percent)},
-            {"cpu_percent", wire::number(cpu_percent)},
-            {"budget", wire::number(resources.memory ? usage.limit : plan.memory)},
-            {"requested_budget", wire::number(plan.memory)},
-            {"committed", wire::number(usage.committed)},
-            {"assigned", wire::number(host.budget.usage().memory)},
-            {"heavy", wire::number(host.budget.usage().heavy)},
-            {"scratch", wire::number(dashboard ? multi.scratch() : host.budget.usage().scratch)},
-            {"threads", wire::number(multi.running() ? host.budget.usage().threads
-                                     : generation    ? applied_threads
-                                                     : plan.threads)},
-            {"deferred", wire::boolean(resources.memory && usage.limit != plan.memory)}};
-        return data;
     }
     std::set<uint64_t> visibleIds;
     struct BatchGrant {
@@ -637,11 +608,6 @@ class Session {
         mailExport = {};
         reply(id, "canceled");
     }
-    struct Popup {
-        uint64_t id = 0, child = 0;
-        POINT point{};
-        std::wstring one, all;
-    } menu;
     uint32_t itemNid = 0;
     std::wstring itemSubject;
     std::map<uint64_t, std::string> fileNames;
@@ -723,12 +689,6 @@ class Session {
         fileNames.clear();
         gallery = {};
         visibleIds.clear();
-        if (menu.id) {
-            auto id = menu.id;
-            menu = {};
-            EndMenu();
-            reply(id, "dismissed");
-        }
         if (save.id) {
             auto id = save.id;
             save = {};
@@ -788,4 +748,4 @@ class Session {
     }
 };
 } // namespace ws
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

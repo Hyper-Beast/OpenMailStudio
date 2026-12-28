@@ -1,4 +1,4 @@
 #pragma once
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 int serve(int argc, wchar_t** argv, bool packaged, bool development);
 }

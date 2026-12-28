@@ -1,13 +1,13 @@
-#include "ost2pst/ltp/node_value.h"
+#include "openmailstudio/ltp/node_value.h"
 
 #include <utility>
 
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/layout.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/layout.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -100,4 +100,4 @@ Result<uint64_t> NodeValueSource::stream(uint32_t hnid, const DataVisitor& visit
     return stream_data_tree(blocks_, bid_data, profile_, data_trees_, failures_, visitor);
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

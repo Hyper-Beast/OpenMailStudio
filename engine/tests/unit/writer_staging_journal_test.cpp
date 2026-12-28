@@ -4,13 +4,13 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/writer/staging_journal.h"
+#include "openmailstudio/writer/staging_journal.h"
 
 #include "test_support.h"
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
 
 class MemoryFile final : public RandomAccessFile {
   public:
@@ -487,5 +487,5 @@ int main() {
     check_session_and_recovery_failures();
     check_item_rollback_and_bounded_read();
     check_rollback_io_failures();
-    return ost2pst::test::finish("writer_staging_journal_test");
+    return openmailstudio::test::finish("writer_staging_journal_test");
 }

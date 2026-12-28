@@ -7,12 +7,12 @@
 #include <string_view>
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "eml_calendar_recurrence.h"
 #include "eml_calendar_zone.h"
 
-namespace ost2pst::msg::structured {
+namespace openmailstudio::msg::structured {
 inline std::string kind(std::string value) {
     for (auto& c : value)
         if (c >= 'A' && c <= 'Z')
@@ -156,4 +156,4 @@ inline bool accepts(std::string_view key, uint16_t type) {
 }
 using Values = std::map<std::string, Value>;
 void calendar(BrowseItem&, const Values&, uint32_t window_day);
-} // namespace ost2pst::msg::structured
+} // namespace openmailstudio::msg::structured

@@ -1,8 +1,8 @@
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 #include "workspace_session.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 void Session::pick() {
     if (!picking)
         return;
@@ -123,35 +123,6 @@ void Session::prepare_mail(const std::wstring& destination) {
         reply(id, "progress", std::move(data));
     }
 }
-void Session::attachment_menu(uint64_t id) {
-    if (!id || menu.id != id)
-        return;
-    auto m = CreatePopupMenu();
-    UINT cmd = 0;
-    if (m) {
-        SetForegroundWindow(window);
-        AppendMenuW(m, MF_STRING | (fileNames.count(menu.child) ? 0 : MF_GRAYED), 1,
-                    menu.one.c_str());
-        AppendMenuW(m, MF_STRING | (fileNames.empty() ? MF_GRAYED : 0), 2, menu.all.c_str());
-        POINT p = menu.point;
-        RECT r{};
-        GetClientRect(window, &r);
-        p.x = std::clamp(p.x, 0L, r.right);
-        p.y = std::clamp(p.y, 0L, r.bottom);
-        ClientToScreen(window, &p);
-        cmd = TrackPopupMenuEx(m, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, p.x, p.y, window,
-                               nullptr);
-        DestroyMenu(m);
-    }
-    if (menu.id != id)
-        return;
-    menu = {};
-    if (!cmd)
-        return reply(id, "dismissed");
-    auto data = wire::object();
-    data.object["action"] = wire::string(cmd == 1 ? "save_attachment" : "save_all");
-    reply(id, "ok", std::move(data));
-}
 void Session::finish_attachment(uint64_t id) {
     if (!id || save.id != id)
         return;
@@ -213,4 +184,4 @@ void Session::finish_attachment(uint64_t id) {
     save = {};
     reply(id, status);
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

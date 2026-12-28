@@ -2,7 +2,7 @@
 #include "source_text.h"
 #include "structured_item.h"
 
-namespace ost2pst::msg::structured {
+namespace openmailstudio::msg::structured {
 // MS-PST 2.3.3.4.2: MV variable-sized values. Validate the entire offset table
 // before exposing even the first slot; a broken table cannot establish member identities.
 using Entries = std::vector<std::span<const uint8_t>>;
@@ -92,4 +92,4 @@ inline void group_roster(BrowseItem& item, const Values& raw, uint32_t cp) {
         }
     }
 }
-} // namespace ost2pst::msg::structured
+} // namespace openmailstudio::msg::structured

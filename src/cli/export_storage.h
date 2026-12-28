@@ -4,9 +4,9 @@
 #include <objbase.h>
 #include <wrl.h>
 
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/message_export.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 // Give the Windows compound-file writer random access to the very same pinned,
 // delete-on-close handle as EML. No path reopen or second attachment-sized buffer.
 class ExportStorageBytes final
@@ -100,4 +100,4 @@ class ExportStorageBytes final
     msg::ExportCancel cancel_;
     std::mutex mutex_;
 };
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

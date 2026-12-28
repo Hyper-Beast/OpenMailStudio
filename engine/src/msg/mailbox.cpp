@@ -1,12 +1,12 @@
-#include "ost2pst/msg/mailbox.h"
+#include "openmailstudio/msg/mailbox.h"
 
 #include <limits>
 #include <set>
 #include <tuple>
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using util::ErrorKind;
 using util::make_error;
@@ -205,4 +205,4 @@ Result<MailboxManifest> build_mailbox_manifest(const ltp::LtpReadReport& census)
     }
     return out;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

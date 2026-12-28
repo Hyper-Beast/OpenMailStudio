@@ -15,7 +15,7 @@
 #include "../../src/gui/viewer.h"
 #include "../browse_fixture.h"
 
-namespace gui = ost2pst::gui;
+namespace gui = openmailstudio::gui;
 namespace fs = std::filesystem;
 namespace {
 struct Memory {
@@ -267,7 +267,7 @@ int wmain(int argc, wchar_t** argv) try {
             if (!require(until(sampler, [&] {
                     HWND candidate = nullptr;
                     while ((candidate = FindWindowExW(nullptr, candidate,
-                                                      L"OST2PST.ReadOnlyMessage", nullptr)))
+                                                      L"OpenMailStudio.ReadOnlyMessage", nullptr)))
                         if (GetWindow(candidate, GW_OWNER) == window &&
                             !reading_windows.contains(candidate))
                             reading = candidate;

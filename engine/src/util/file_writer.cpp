@@ -1,4 +1,4 @@
-#include "ost2pst/util/file_writer.h"
+#include "openmailstudio/util/file_writer.h"
 
 #include <algorithm>
 #include <limits>
@@ -10,7 +10,7 @@
 #include <windows.h>
 #endif
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 namespace {
 constexpr uint64_t kMaximumOffset = static_cast<uint64_t>(std::numeric_limits<int64_t>::max());
 
@@ -281,4 +281,4 @@ Status publish_no_replace(const std::wstring& source, const std::wstring& destin
 #endif
 }
 
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

@@ -1,8 +1,8 @@
-#include "ost2pst/ndb/crc.h"
+#include "openmailstudio/ndb/crc.h"
 
 #include "internal/take.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::CrcSeed;
@@ -76,4 +76,4 @@ void tally_crc(CrcVariantTally &tally, uint32_t stored, ByteView data) {
     }
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

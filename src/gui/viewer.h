@@ -7,7 +7,7 @@
 #include "reading_window.h"
 #include "search_input.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 enum ViewerControl {
     kViewerOpen = 401,
     kViewerConvert,
@@ -117,4 +117,4 @@ class Viewer {
     void clear_formatted(bool release_renderer = false);
     void show_formatted();
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

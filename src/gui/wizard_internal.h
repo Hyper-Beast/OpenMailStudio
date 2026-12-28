@@ -1,7 +1,7 @@
 #pragma once
 #include "native_control_text.h"
 
-namespace ost2pst::gui::wizard_detail {
+namespace openmailstudio::gui::wizard_detail {
 inline constexpr COLORREF kBackground = RGB(245, 247, 251), kInk = RGB(27, 40, 60),
                           kMuted = RGB(76, 92, 115), kAccent = RGB(39, 83, 194),
                           kLine = RGB(214, 222, 234), kTint = RGB(240, 245, 255);
@@ -22,4 +22,4 @@ inline std::wstring absolute(const std::wstring& s) {
     out.resize(n);
     return out;
 }
-} // namespace ost2pst::gui::wizard_detail
+} // namespace openmailstudio::gui::wizard_detail

@@ -3,7 +3,7 @@
 
 #include "../../src/gui/protocol.h"
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 static void check(bool value) {
     if (!value)
         throw std::runtime_error("GUI protocol assertion");

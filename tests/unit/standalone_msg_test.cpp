@@ -4,13 +4,13 @@
 #include <windows.h>
 #include <wrl/client.h>
 
-#include "ost2pst/msg/mail_document.h"
-#include "ost2pst/msg/standalone_file.h"
+#include "openmailstudio/msg/mail_document.h"
+#include "openmailstudio/msg/standalone_file.h"
 
 #include "test_support.h"
 
 using Microsoft::WRL::ComPtr;
-using ost2pst::msg::StandaloneFile;
+using openmailstudio::msg::StandaloneFile;
 using Bytes = std::vector<uint8_t>;
 constexpr auto create = STGM_CREATE | STGM_READWRITE | STGM_SHARE_EXCLUSIVE;
 bool write(IStorage* s, const wchar_t* name, const Bytes& bytes) {
@@ -104,14 +104,14 @@ int main() {
         TEST_CHECK(mail.rich.kind == "plain" &&
                    mail.rich.bytes == Bytes(plain.begin(), plain.end()));
         bool simplified = false;
-        auto markup = ost2pst::msg::reader_markup(mail.rich, simplified);
+        auto markup = openmailstudio::msg::reader_markup(mail.rich, simplified);
         TEST_CHECK(markup.ok());
         if (markup.ok()) {
-            auto preview = ost2pst::msg::prepare_preview_html(markup.value(), 1);
+            auto preview = openmailstudio::msg::prepare_preview_html(markup.value(), 1);
             TEST_CHECK(preview.ok() && preview.value().html.find(plain) != std::string::npos);
         }
     }
     std::filesystem::resize_file(name, 511);
     TEST_CHECK(!StandaloneFile::open(name, true, {}).ok());
-    return ost2pst::test::finish("standalone_msg_test");
+    return openmailstudio::test::finish("standalone_msg_test");
 }

@@ -1,4 +1,4 @@
-#include "ost2pst/writer/store.h"
+#include "openmailstudio/writer/store.h"
 
 #include <algorithm>
 #include <array>
@@ -11,17 +11,17 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ndb/amap.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ndb/amap.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/sig.h"
 
 #include "internal/block_index.h"
 #include "internal/put.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ByteView;
 using util::ErrorKind;
@@ -987,4 +987,4 @@ Result<StoreImage> write_store(const StorePlan& plan) {
     return image;
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

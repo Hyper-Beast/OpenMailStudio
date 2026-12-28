@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <string>
 
-namespace ost2pst::msg::text_encoding {
+namespace openmailstudio::msg::text_encoding {
 inline void append_utf8(std::string& out, uint32_t c) {
     if (c < 0x80)
         out += static_cast<char>(c);
@@ -20,4 +20,4 @@ inline void append_utf8(std::string& out, uint32_t c) {
         out += static_cast<char>(0x80 | (c & 63));
     }
 }
-} // namespace ost2pst::msg::text_encoding
+} // namespace openmailstudio::msg::text_encoding

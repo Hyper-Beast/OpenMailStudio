@@ -1,4 +1,4 @@
-#include "ost2pst/writer/staging_workspace.h"
+#include "openmailstudio/writer/staging_workspace.h"
 
 #include <algorithm>
 #include <array>
@@ -7,9 +7,9 @@
 #include <random>
 #include <utility>
 
-#include "ost2pst/util/directory_pin.h"
+#include "openmailstudio/util/directory_pin.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 using namespace util;
 
 namespace {
@@ -416,4 +416,4 @@ StagingWorkspace::resume_ready(const std::wstring& output, const ConversionIdent
                     compatible_converters);
     return create_ready(location.value().path, identity, fresh_id, observer);
 }
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

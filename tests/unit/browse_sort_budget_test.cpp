@@ -3,15 +3,15 @@
 #include <fstream>
 #include <windows.h>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/writer/pc.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/writer/pc.h"
 
 #include "../browse_fixture.h"
 #include "test_support.h"
 
 int main() {
-    namespace w = ost2pst::writer;
-    namespace m = ost2pst::msg;
+    namespace w = openmailstudio::writer;
+    namespace m = openmailstudio::msg;
     constexpr uint64_t mib = 1024 * 1024;
     static_assert(m::viewer_limits::sort_key_budget(512 * mib) == 64 * mib);
     static_assert(m::viewer_limits::sort_key_budget(768 * mib) == 96 * mib);
@@ -46,7 +46,7 @@ int main() {
     TEST_CHECK(image.ok());
     if (!image.ok())
         return 1;
-    const auto path = std::filesystem::path(OST2PST_FIXTURE_DIR) / "browse-sort-budget.pst";
+    const auto path = std::filesystem::path(OPENMAILSTUDIO_FIXTURE_DIR) / "browse-sort-budget.pst";
     {
         const auto& bytes = image.value().bytes;
         std::ofstream out(path, std::ios::binary);
@@ -74,5 +74,5 @@ int main() {
         }
     }
     std::filesystem::remove(path);
-    return ost2pst::test::finish("browse_sort_budget_test");
+    return openmailstudio::test::finish("browse_sort_budget_test");
 }

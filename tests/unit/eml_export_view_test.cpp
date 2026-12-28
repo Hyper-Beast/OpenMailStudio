@@ -1,12 +1,12 @@
 #include <filesystem>
 
-#include "ost2pst/msg/browse.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/msg/browse.h"
+#include "openmailstudio/writer/content.h"
 
 #include "test_support.h"
 
-namespace msg = ost2pst::msg;
-namespace writer = ost2pst::writer;
+namespace msg = openmailstudio::msg;
+namespace writer = openmailstudio::writer;
 std::vector<uint8_t> units(std::u16string s) {
     std::vector<uint8_t> out;
     for (auto c : s) {
@@ -58,7 +58,7 @@ void resolution_case(bool conflict, bool ordinary = false) {
     TEST_OK(store, "resolution fixture");
     if (!store.ok())
         return;
-    auto path = std::filesystem::path(ost2pst::test::fixture_path(
+    auto path = std::filesystem::path(openmailstudio::test::fixture_path(
         conflict ? "eml-address-conflict.ost" : "eml-address-resolve.ost"));
     {
         std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -79,7 +79,7 @@ void resolution_case(bool conflict, bool ordinary = false) {
                         continue;
                     for (const auto& item : page.value().items)
                         if (item.subject == "Calendar") {
-                            ost2pst::util::ValueSpool spool(path.parent_path().wstring(),
+                            openmailstudio::util::ValueSpool spool(path.parent_path().wstring(),
                                                             4 * 1024 * 1024, 64 * 1024);
                             auto view = session->export_view(item.nid, spool);
                             TEST_OK(view, "resolved export view");
@@ -100,10 +100,10 @@ void resolution_case(bool conflict, bool ordinary = false) {
                                     std::vector<std::string> notices;
                                     auto exported = msg::serialize_eml(
                                         view.value(),
-                                        [&](ost2pst::util::ByteView bytes) {
+                                        [&](openmailstudio::util::ByteView bytes) {
                                             wire.append(reinterpret_cast<const char*>(bytes.data()),
                                                         bytes.size());
-                                            return ost2pst::util::Status{};
+                                            return openmailstudio::util::Status{};
                                         },
                                         {}, &notices);
                                     TEST_OK(exported, "ordinary mail address export");
@@ -115,7 +115,7 @@ void resolution_case(bool conflict, bool ordinary = false) {
                                             wire.npos);
                                         TEST_CHECK(wire.find("To: Organizer@example.invalid\r\n") !=
                                                    wire.npos);
-                                        TEST_CHECK(wire.find("X-OST2PST-Resolved-Address:") !=
+                                        TEST_CHECK(wire.find("X-OPENMAILSTUDIO-Resolved-Address:") !=
                                                    wire.npos);
                                     }
                                 }
@@ -164,7 +164,7 @@ int main() {
     TEST_OK(store, "synthetic export store");
     if (!store.ok())
         return 1;
-    auto path = std::filesystem::path(ost2pst::test::fixture_path("eml-view-synthetic.ost"));
+    auto path = std::filesystem::path(openmailstudio::test::fixture_path("eml-view-synthetic.ost"));
     {
         std::ofstream out(path, std::ios::binary | std::ios::trunc);
         out.write(reinterpret_cast<const char*>(store.value().image.bytes.data()),
@@ -186,7 +186,7 @@ int main() {
                 }
             }
         TEST_CHECK(nid);
-        ost2pst::util::ValueSpool spool(path.parent_path().wstring(), 4 * 1024 * 1024, 64 * 1024);
+        openmailstudio::util::ValueSpool spool(path.parent_path().wstring(), 4 * 1024 * 1024, 64 * 1024);
         auto view = session->export_view(nid, spool);
         TEST_OK(view, "full export view");
         if (view.ok()) {
@@ -228,5 +228,5 @@ int main() {
     resolution_case(true);
     resolution_case(false, true);
     resolution_case(true, true);
-    return ost2pst::test::finish("eml_export_view_test");
+    return openmailstudio::test::finish("eml_export_view_test");
 }

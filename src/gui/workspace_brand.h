@@ -2,7 +2,7 @@
 #include <string>
 #include <string_view>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 inline constexpr wchar_t productName[] = L"OpenMailStudio";
 
 // Keep the real source extension. A mailbox item has no separate filesystem name.
@@ -14,4 +14,4 @@ inline std::wstring readerTitle(std::wstring_view filename) {
             ch = L' ';
     return out.empty() ? std::wstring(productName) : out;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

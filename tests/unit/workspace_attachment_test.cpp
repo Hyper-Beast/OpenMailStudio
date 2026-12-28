@@ -1,8 +1,8 @@
 #include <filesystem>
 #include <fstream>
 
-#include "ost2pst/msg/standalone_file.h"
-#include "ost2pst/util/workspace.h"
+#include "openmailstudio/msg/standalone_file.h"
+#include "openmailstudio/util/workspace.h"
 
 #include "../../src/cli/message_export.h"
 #include "../../src/cli/recovery_tree.h"
@@ -40,10 +40,10 @@ static std::vector<uint8_t> read_file(const std::filesystem::path& path) {
     std::ifstream f(path, std::ios::binary);
     return {std::istreambuf_iterator<char>(f), {}};
 }
-namespace ws = ost2pst::gui::ws;
+namespace ws = openmailstudio::gui::ws;
 int main() {
     {
-        using ost2pst::gui::allow_preview_navigation;
+        using openmailstudio::gui::allow_preview_navigation;
         const auto target = L"https://mail.invalid/42/document";
         bool pending = false;
         TEST_CHECK(allow_preview_navigation(L"about:blank", L"", true, pending));
@@ -57,7 +57,7 @@ int main() {
         TEST_CHECK(!allow_preview_navigation(L"https://example.invalid", target, false, pending));
     }
     {
-        std::vector<ost2pst::msg::BrowseFolder> src;
+        std::vector<openmailstudio::msg::BrowseFolder> src;
         auto add = [&](uint32_t id, uint32_t parent, bool mail) {
             auto& f = src.emplace_back();
             f.nid = id;
@@ -70,7 +70,7 @@ int main() {
         add(42, 41, true);
         add(50, 999, true);
         uint32_t last = 1027;
-        auto out = ost2pst::cli::recovery_tree(src, last);
+        auto out = openmailstudio::cli::recovery_tree(src, last);
         TEST_CHECK(out.size() == 5);
         for (const auto& b : out)
             if (b.source) {
@@ -82,26 +82,26 @@ int main() {
             }
     }
     {
-        std::vector<ost2pst::msg::BrowseFolder> folders(2);
+        std::vector<openmailstudio::msg::BrowseFolder> folders(2);
         folders[0].nid = 100;
         folders[0].ipm_root = true;
         folders[1].parent = 100;
         folders[1].nid = 101;
         folders[1].name = "Deleted Items";
         uint32_t last = 1027;
-        auto out = ost2pst::cli::recovery_tree(folders, last);
+        auto out = openmailstudio::cli::recovery_tree(folders, last);
         TEST_CHECK(out.size() == 1 && out[0].source == &folders[1] &&
                    out[0].folder.name == u"Deleted Items (101)");
         folders[1].name = "已删除邮件";
         folders[1].wastebasket = true;
-        TEST_CHECK(ost2pst::cli::recovery_tree(folders, last).empty());
+        TEST_CHECK(openmailstudio::cli::recovery_tree(folders, last).empty());
         folders[1].normal = 1;
-        TEST_CHECK(ost2pst::cli::recovery_tree(folders, last).size() == 1);
+        TEST_CHECK(openmailstudio::cli::recovery_tree(folders, last).size() == 1);
     }
     std::string prolog = "<!-- <head> --><!DOCTYPE html><HTML lang='en'><HEAD data-x='>'>";
     std::string markup = prolog + "</HEAD><body><plaintext>mail tail";
     std::vector<uint8_t> body(markup.begin(), markup.end());
-    ost2pst::gui::style_reader_copy(body);
+    openmailstudio::gui::style_reader_copy(body);
     std::string styled(body.begin(), body.end());
     TEST_CHECK(styled.starts_with(prolog + "<style>") &&
                styled.ends_with("</style>" + markup.substr(prolog.size())));
@@ -112,7 +112,7 @@ int main() {
                std::wstring(175, L'x') + L".pdf");
     for (auto reserved : {L"COM¹.txt", L"con .txt", L"conin$.pdf", L"lpT0.eml"}) {
         TEST_CHECK(ws::file_suggestion(reserved) != reserved);
-        TEST_CHECK(!ost2pst::util::output_location(reserved).ok());
+        TEST_CHECK(!openmailstudio::util::output_location(reserved).ok());
     }
     TEST_CHECK(ws::file_suggestion(L"a.pdf:side") == L"a.pdf_side");
     TEST_CHECK(ws::mail_file_suggestion(L"报价: A/B\\C<>\"|?* . ") == L"报价 ABC.eml");
@@ -125,10 +125,10 @@ int main() {
     TEST_CHECK(ws::mail_file_suggestion(L"LPT1.txt") == L"message_LPT1.txt.eml");
     TEST_CHECK(ws::mail_file_suggestion(std::wstring(179, L'文') + L"😀").size() == 183);
     auto file = std::filesystem::temp_directory_path() /
-                (L"ost2pst-attachment-" + std::to_wstring(GetCurrentProcessId()) + L".bin");
+                (L"openmailstudio-attachment-" + std::to_wstring(GetCurrentProcessId()) + L".bin");
     std::vector<uint8_t> original{0, 255, 'x', 0, 11};
-    auto wsdir = std::make_shared<ost2pst::util::Workspace>(file.parent_path().wstring(), 65536);
-    ost2pst::util::SpillBuffer payload(wsdir), other(wsdir);
+    auto wsdir = std::make_shared<openmailstudio::util::Workspace>(file.parent_path().wstring(), 65536);
+    openmailstudio::util::SpillBuffer payload(wsdir), other(wsdir);
     uint8_t three = 3;
     TEST_CHECK(payload.append({original.data(), original.size()}).ok() &&
                other.append({&three, 1}).ok());
@@ -136,11 +136,11 @@ int main() {
     folder += L".batch";
     TEST_CHECK(std::filesystem::create_directory(folder));
     if (std::filesystem::is_empty(folder)) {
-        struct Interrupted final : ost2pst::util::ByteSource {
+        struct Interrupted final : openmailstudio::util::ByteSource {
             uint64_t size() const override { return 65536; }
-            ost2pst::util::Status read_at(uint64_t offset, uint8_t* out, size_t n) const override {
+            openmailstudio::util::Status read_at(uint64_t offset, uint8_t* out, size_t n) const override {
                 if (offset)
-                    return ost2pst::util::make_error(ost2pst::util::ErrorKind::kIo, "read", offset);
+                    return openmailstudio::util::make_error(openmailstudio::util::ErrorKind::kIo, "read", offset);
                 std::fill_n(out, n, uint8_t{42});
                 return {};
             }
@@ -148,9 +148,9 @@ int main() {
         TEST_CHECK(std::string_view(ws::write_attachment((folder / L"未完成.bin").c_str(),
                                                          interrupted)) == "error");
         TEST_CHECK(std::filesystem::is_empty(folder));
-        TEST_CHECK(!ost2pst::util::output_location(L"\\\\?\\GLOBALROOT\\Device\\test.bin").ok());
+        TEST_CHECK(!openmailstudio::util::output_location(L"\\\\?\\GLOBALROOT\\Device\\test.bin").ok());
         {
-            auto parent = ost2pst::util::DirectoryPin::open(folder.wstring());
+            auto parent = openmailstudio::util::DirectoryPin::open(folder.wstring());
             TEST_CHECK(parent.ok());
             if (parent.ok()) {
                 auto extended = std::filesystem::path(parent.value().path());
@@ -177,7 +177,7 @@ int main() {
         TEST_CHECK(browse_fixture::write(fixture.wstring(), false, false, false, false, true));
         std::filesystem::path report;
         {
-            auto session = ost2pst::msg::BrowseSession::open(fixture.wstring());
+            auto session = openmailstudio::msg::BrowseSession::open(fixture.wstring());
             TEST_CHECK(session.ok());
             ws::FolderExportTree tree;
             TEST_CHECK(tree.begin(folder.wstring()));
@@ -186,7 +186,7 @@ int main() {
             const auto save = [&](const wchar_t* leaf, const char* format) {
                 if (!session.ok())
                     return false;
-                auto job = ost2pst::cli::PreparedMessageExport::prepare(
+                auto job = openmailstudio::cli::PreparedMessageExport::prepare(
                     *session.value(), browse_fixture::message(10),
                     (tree.current() / leaf).wstring(), format);
                 TEST_OK(job, "prepare file in pinned directory");
@@ -211,9 +211,9 @@ int main() {
         }
         std::filesystem::remove(report);
         {
-            auto eml = ost2pst::msg::StandaloneFile::open(
+            auto eml = openmailstudio::msg::StandaloneFile::open(
                 (folder / L"Parent" / L"Same" / L"one.eml").wstring(), false, {});
-            auto msg = ost2pst::msg::StandaloneFile::open(
+            auto msg = openmailstudio::msg::StandaloneFile::open(
                 (folder / L"Parent" / L"Same - 12" / L"two.msg").wstring(), true, {});
             TEST_CHECK(eml.ok() && msg.ok() && !eml.value()->record.subject.empty() &&
                        eml.value()->record.subject == msg.value()->record.subject);
@@ -221,7 +221,7 @@ int main() {
         std::filesystem::remove(fixture);
         std::filesystem::remove_all(folder / L"Parent");
         {
-            ost2pst::util::OutputDirectory target;
+            openmailstudio::util::OutputDirectory target;
             TEST_CHECK(target.open(folder.wstring(), true));
             TEST_CHECK(ws::save_batch_entry(target, L"records.csv", payload));
             TEST_CHECK(ws::save_batch_entry(target, L"..\\records.csv", other));
@@ -261,7 +261,7 @@ int main() {
                    "ok");
         TEST_CHECK(handed_off.filename() == L"报价.XLS" && read_file(handed_off) == original);
         // Formats outside the old document list reach the system handoff unchanged.
-        for (auto name : {L"assembly.step", L"archive.zip", L"sample.ost2pst-test-format"}) {
+        for (auto name : {L"assembly.step", L"archive.zip", L"sample.openmailstudio-test-format"}) {
             TEST_CHECK(std::string_view(shell.open(nullptr, name, payload, inspect_copy)) == "ok");
             TEST_CHECK(handed_off.filename() == name && read_file(handed_off) == original);
         }
@@ -334,5 +334,5 @@ int main() {
         in.close();
         std::filesystem::remove(file);
     }
-    return ost2pst::test::finish("workspace_attachment_test");
+    return openmailstudio::test::finish("workspace_attachment_test");
 }

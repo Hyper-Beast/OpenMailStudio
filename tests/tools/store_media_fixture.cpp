@@ -6,10 +6,10 @@
 #include <iterator>
 #include <stdexcept>
 
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/writer/content.h"
 
 namespace fs = std::filesystem;
-namespace w = ost2pst::writer;
+namespace w = openmailstudio::writer;
 using Bytes = std::vector<uint8_t>;
 
 static Bytes data(const fs::path& path) {
@@ -115,7 +115,7 @@ int wmain(int argc, wchar_t** argv) {
     store.folders.push_back(std::move(folder));
     auto built = w::build_store(store);
     if (!built.ok()) {
-        std::cerr << ost2pst::util::format_error(built.error());
+        std::cerr << openmailstudio::util::format_error(built.error());
         return 2;
     }
     const auto& bytes = built.value().image.bytes;

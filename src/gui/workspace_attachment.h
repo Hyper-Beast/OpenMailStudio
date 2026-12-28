@@ -8,14 +8,14 @@
 #include <vector>
 #include <windows.h>
 
-#include "ost2pst/util/value_spool.h"
-#include "ost2pst/util/output_directory.h"
-#include "ost2pst/util/pending_output.h"
+#include "openmailstudio/util/value_spool.h"
+#include "openmailstudio/util/output_directory.h"
+#include "openmailstudio/util/pending_output.h"
 
-#include "../../include/ost2pst/util/file_suggestion.h"
+#include "../../include/openmailstudio/util/file_suggestion.h"
 #include "workspace_subject.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 using util::file_suggestion;
 // Subject is text, not a path: remove forbidden characters without discarding path-like words.
 inline std::wstring mail_file_suggestion(std::wstring_view raw, bool msgFile = false) {
@@ -122,4 +122,4 @@ inline bool save_batch_entry(const util::OutputDirectory& directory, const std::
     }
     return false;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

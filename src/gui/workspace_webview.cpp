@@ -4,7 +4,7 @@
 #include "webview_runtime.h"
 #include "workspace_light.h"
 
-namespace ost2pst::gui::workspace_ui {
+namespace openmailstudio::gui::workspace_ui {
 using Microsoft::WRL::Callback;
 namespace {
 std::wstring take(LPWSTR s) {
@@ -17,9 +17,10 @@ std::wstring take(LPWSTR s) {
 void Window::resize() {
     RECT r{};
     GetClientRect(hwnd, &r);
+    r.top = caption.height(hwnd);
     if (controller)
         controller->put_Bounds(r);
-    session.resizeBody();
+    session.resizeBody(r.top);
 }
 
 HRESULT Window::resource(ICoreWebView2WebResourceRequestedEventArgs* a) {
@@ -100,6 +101,62 @@ HRESULT Window::privateController(HWND target,
     return env10->CreateCoreWebView2ControllerWithOptions(target, options.Get(), done);
 }
 
+// Keep the command IDs and the selected content in their owning WebView.
+// The trusted shell receives only the copy labels and a one-use menu ticket.
+OfflinePreview::CopyMenu Window::copyHandler() {
+    return [weak = weak_from_this()](HWND owner, ICoreWebView2ContextMenuRequestedEventArgs* args) {
+        auto self = weak.lock();
+        if (!self || self->shutting || self->failedView || !self->web) return;
+        self->finishCopy();
+        POINT point{};
+        ComPtr<ICoreWebView2ContextMenuItemCollection> items;
+        UINT32 count = 0;
+        if (FAILED(args->get_Location(&point)) || FAILED(args->get_MenuItems(&items)) ||
+            FAILED(items->get_Count(&count))) return;
+        auto labels = browse::array();
+        for (UINT32 i = 0; i < count; ++i) {
+            ComPtr<ICoreWebView2ContextMenuItem> item;
+            LPWSTR raw = nullptr;
+            if (FAILED(items->GetValueAtIndex(i, &item)) || FAILED(item->get_Name(&raw))) continue;
+            const auto name = take(raw);
+            if (name != L"copy" && name != L"copyLinkLocation" && name != L"copyLinkAddress" &&
+                name != L"copyLink") continue;
+            INT32 command = 0;
+            BOOL enabled = FALSE;
+            if (FAILED(item->get_IsEnabled(&enabled)) || !enabled ||
+                FAILED(item->get_CommandId(&command)) || FAILED(item->get_Label(&raw))) continue;
+            auto label = take(raw);
+            if (auto key = label.rfind(L"(&"); key != std::wstring::npos &&
+                key + 4 == label.size() && label.back() == L')')
+                label.resize(key);
+            std::erase(label, L'&');
+            labels.array.push_back(browse::string(ws::utf8(label)));
+            self->copyCommands.push_back(command);
+        }
+        if (self->copyCommands.empty() || FAILED(args->GetDeferral(&self->copyDeferral))) return;
+        self->copyArgs = args;
+        if (owner != self->hwnd) {
+            MapWindowPoints(owner, self->hwnd, &point, 1);
+            point.y -= self->session.viewportTop();
+        }
+        auto data = browse::object();
+        data.object = {{"x", browse::number(std::max(0L, point.x))},
+                       {"y", browse::number(std::max(0L, point.y))},
+                       {"ticket", browse::number(++self->copyTicket)},
+                       {"labels", std::move(labels)}};
+        self->session.reply(0, "copy_menu", std::move(data));
+    };
+}
+
+void Window::finishCopy(uint64_t choice) {
+    auto args = std::move(copyArgs);
+    auto deferral = std::move(copyDeferral);
+    if (args && choice && choice <= copyCommands.size())
+        args->put_SelectedCommandId(copyCommands[choice - 1]);
+    copyCommands.clear();
+    if (deferral) deferral->Complete();
+}
+
 HRESULT Window::configure() {
     const auto weak = weak_from_this();
     EventRegistrationToken t{};
@@ -137,7 +194,7 @@ HRESULT Window::configure() {
         watching = true;
     }
     if (FAILED(workspace_light(web.Get(), controller.Get())) ||
-        FAILED(enable_reader_copy_menu(web.Get(), settings.Get())))
+        FAILED(enable_reader_copy_menu(web.Get(), settings.Get(),hwnd,copyHandler())))
         return E_FAIL;
     if (FAILED(filtered->AddWebResourceRequestedFilterWithRequestSourceKinds(
             L"*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
@@ -288,6 +345,7 @@ void Window::start() {
 }
 
 void Window::closeWebView() {
+    finishCopy();
     if (controller)
         controller->Close();
     web.Reset();
@@ -326,4 +384,4 @@ void Window::finish() {
         profile->cleanup();
 }
 
-} // namespace ost2pst::gui::workspace_ui
+} // namespace openmailstudio::gui::workspace_ui

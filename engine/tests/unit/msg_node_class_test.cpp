@@ -7,13 +7,13 @@
 #include <cstdint>
 #include <string>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/msg/node_class.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/msg/node_class.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using msg::classify_nid_type;
 using msg::NodeClass;
 using msg::NodeDisposition;
@@ -210,5 +210,5 @@ int main() {
     test_values_neither_source_names();
     test_layout_constants_and_the_classifier_agree();
     test_classification_is_stable();
-    return ost2pst::test::finish("msg_node_class_test");
+    return openmailstudio::test::finish("msg_node_class_test");
 }

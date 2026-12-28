@@ -8,7 +8,7 @@
 
 #include "browse_protocol.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // One private, delete-on-close SQLite temporary database per query. The sort
 // index is populated a page at a time, so paging never needs a full sort.
 class WorkspaceResults {
@@ -260,4 +260,4 @@ class WorkspaceResults {
         return rows;
     }
 };
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

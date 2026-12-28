@@ -2,7 +2,7 @@
 #pragma once
 #include <string_view>
 #include <array>
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 enum class Text { compatibility, compat_hint, compat_title, compat_warning, keep_off, enable_compat, pst_recovery, runtime_required, runtime_intro, runtime_install, runtime_retry, runtime_fallback, runtime_downloaded, runtime_missing, runtime_download_failed, preview_partial, preview_format, preview_unavailable, search_prompt, search_button, search_clear, search_current, search_all, search_body, search_body_hint, search_scanning, search_finished, search_canceled, search_cancel, search_no_matches, search_counts, search_partial, viewer_folder, app, language, language_name, source, destination, conversion, result, source_title, destination_title, conversion_title, source_label, source_intro, drop_title, choose_file, change_file, destination_label, browse, path_hint, next, back, start, stop, stopping, close, another, resume, details, report, folder, complete, incomplete, failed, stopped, processed, normal, fai, skipped, elapsed, count, phase_identity, phase_index, phase_items, phase_folders, phase_assembly, phase_verification, phase_publication, phase_published, invalid_source, destination_changed, invalid_destination, collision, recovery, retained, incomplete_note, confirm_close, worker_missing, protocol_error, unsupported, input_error, operation_error, truncated, copy, step, open_error, size, folders, viewer_title, viewer_open, viewer_convert, viewer_close_mailbox, viewer_cancel, viewer_subject, viewer_sender, viewer_to, viewer_cc, viewer_date, viewer_state, viewer_choose, viewer_loading, viewer_readonly, viewer_simplified, viewer_simplified_partial, viewer_empty_folder, viewer_empty_body, viewer_html, viewer_rtf, viewer_truncated, viewer_missing, viewer_corrupt, viewer_unsupported, viewer_unavailable, viewer_no_subject, viewer_attachment, viewer_metadata_unavailable, viewer_source_changed, viewer_busy, viewer_canceled, viewer_read_failed, viewer_worker_failed, workspace_fallback, workspace_failed, workspace_conversion_failed, kSize };
 struct Catalog { std::string_view locale; std::array<std::wstring_view, static_cast<size_t>(Text::kSize)> strings; };
 inline constexpr Catalog kCatalogs[] = {
@@ -1377,4 +1377,4 @@ inline constexpr Catalog kCatalogs[] = {
         L"A janela de convers\u00e3o n\u00e3o pode continuar. A convers\u00e3o ser\u00e1 interrompida; os dados de recupera\u00e7\u00e3o ser\u00e3o mantidos.",
     }},
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

@@ -11,7 +11,8 @@ separate client directories for MCP tests. Leave installed clients and registrat
 - C++20, Windows x64, MSVC /W4, no Outlook/MAPI/account/network requirement for conversion.
 - Keep dependency direction `cli → msg → ltp → ndb → util`; `msg → writer → ltp/ndb` is allowed.
   NDB stays format-only. Writer receives parsed values and never reads a source OST handle.
-- Public interfaces live in `include/ost2pst`; internal helpers stay in their owning source layer.
+- Public interfaces live in `include/openmailstudio` and `engine/include/openmailstudio`.
+  Internal helpers stay in their owning source layer.
 - GUI view/process dependencies stay in `src/gui`; reuse the versioned CLI event protocol. Do not
   change format/writer/staging semantics to fix a UI issue. Success requires terminal, exit and report
   agreement. Preserve paths, run identity and results when changing language. Check all ten locales.
@@ -50,7 +51,7 @@ separate client directories for MCP tests. Leave installed clients and registrat
 
 ## Build and check
 
-Use the root [build instructions](README.md#构建和测试) and the [targeted checks](DEVELOPMENT.md#application-only-checks).
+Use the root [build instructions](README.md#build-and-test) and the [targeted checks](DEVELOPMENT.md#application-only-checks).
 Build the corresponding test executables before running CTest. Use `scripts/check_layers.sh`
 in Git Bash with ripgrep installed. Check the staged changes for private data, generated
 outputs, and whitespace errors before committing.

@@ -87,7 +87,7 @@ if __name__ == '__main__':
     parser.add_argument('--phase', choices=('preview', 'execute'))
     args = parser.parse_args()
     build = args.build.resolve()
-    exe = build / 'Release/ost2pst-workspace.exe'
+    exe = build / 'Release/openmailstudio-workspace.exe'
     builder = build / 'tests/Release/cli_fixture_builder.exe'
     with tempfile.TemporaryDirectory(prefix='OpenMailStudio-stalled-') as tmp:
         root = Path(tmp)

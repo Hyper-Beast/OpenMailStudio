@@ -9,13 +9,13 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
+#include "openmailstudio/ltp/layout.h"
 #include "ost_fixture.h"
 #include "test_support.h"
 
 namespace {
 
-using namespace ost2pst;
+using namespace openmailstudio;
 using test::ost::bth_header;
 using test::ost::build_file;
 using test::ost::heap_node;
@@ -43,11 +43,11 @@ Run run_ostinfo(const std::string& name, const std::string& options = "--invento
     const std::string log = name + ".out";
     // cmd /c consumes the outer quotes. Keep the executable quoted inside them.
     const std::string arguments = " " + options + " " + name + " > " + log + " 2>&1";
-    const std::wstring command = L"\"\"" OST2PST_OSTINFO_EXE L"\"" +
+    const std::wstring command = L"\"\"" OPENMAILSTUDIO_OSTINFO_EXE L"\"" +
                                  std::wstring(arguments.begin(), arguments.end()) + L"\"";
     Run run;
     run.code = _wsystem(command.c_str());
-    run.output = ost2pst::test::read_text(log);
+    run.output = openmailstudio::test::read_text(log);
     std::remove(log.c_str());
     return run;
 }
@@ -68,7 +68,7 @@ std::vector<uint8_t> fixture(bool broken_pc) {
 // TEST_CHECK takes one argument, so a missing line in the child's report names itself.
 void expect_text(const Run &run, const char *needle) {
     if (run.output.find(needle) == std::string::npos) {
-        ost2pst::test::report_failure(__FILE__, __LINE__, std::string("the CLI report has no: ") + needle);
+        openmailstudio::test::report_failure(__FILE__, __LINE__, std::string("the CLI report has no: ") + needle);
     }
 }
 
@@ -136,5 +136,5 @@ int main() {
     test_an_unreadable_property_context_exits_corrupt();
     test_content_a_value_source_refused_exits_corrupt();
     test_targeted_reads_surface_failures();
-    return ost2pst::test::finish("cli_inventory_test");
+    return openmailstudio::test::finish("cli_inventory_test");
 }

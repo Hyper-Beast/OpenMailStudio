@@ -6,43 +6,43 @@
 #include <map>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::decode_tc_col_desc;
-using ost2pst::ltp::decode_tc_info;
-using ost2pst::ltp::decode_tc_row_id;
-using ost2pst::ltp::HeapSource;
-using ost2pst::ltp::BthStats;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::read_tc;
-using ost2pst::ltp::tc_ceb_bit;
-using ost2pst::ltp::tc_ceb_bytes;
-using ost2pst::ltp::tc_column_cell;
-using ost2pst::ltp::tc_row_size;
-using ost2pst::ltp::tc_rows_per_block;
-using ost2pst::ltp::TcCell;
-using ost2pst::ltp::TcColumn;
-using ost2pst::ltp::TcInfo;
-using ost2pst::ltp::TcRowId;
-using ost2pst::ltp::TcTable;
-using ost2pst::ltp::walk_tc_row_index;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
-using ost2pst::util::Status;
+using openmailstudio::ltp::decode_tc_col_desc;
+using openmailstudio::ltp::decode_tc_info;
+using openmailstudio::ltp::decode_tc_row_id;
+using openmailstudio::ltp::HeapSource;
+using openmailstudio::ltp::BthStats;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::read_tc;
+using openmailstudio::ltp::tc_ceb_bit;
+using openmailstudio::ltp::tc_ceb_bytes;
+using openmailstudio::ltp::tc_column_cell;
+using openmailstudio::ltp::tc_row_size;
+using openmailstudio::ltp::tc_rows_per_block;
+using openmailstudio::ltp::TcCell;
+using openmailstudio::ltp::TcColumn;
+using openmailstudio::ltp::TcInfo;
+using openmailstudio::ltp::TcRowId;
+using openmailstudio::ltp::TcTable;
+using openmailstudio::ltp::walk_tc_row_index;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
+using openmailstudio::util::Status;
 
 constexpr uint64_t kHeapBase = 0x20000;
 constexpr uint32_t kHidTcHeader = 0x20;
@@ -87,9 +87,9 @@ void put32(std::vector<uint8_t> &bytes, uint32_t value) {
 std::vector<uint8_t> tc_info_bytes(uint8_t cols, const uint16_t rgib[4], uint32_t hid_row_index,
                                    uint32_t hnid_rows) {
     std::vector<uint8_t> bytes;
-    bytes.push_back(ost2pst::ltp::kClientSigTc);
+    bytes.push_back(openmailstudio::ltp::kClientSigTc);
     bytes.push_back(cols);
-    for (uint64_t i = 0; i < ost2pst::ltp::kTcRgibEntries; ++i) {
+    for (uint64_t i = 0; i < openmailstudio::ltp::kTcRgibEntries; ++i) {
         put16(bytes, rgib[i]);
     }
     put32(bytes, hid_row_index);
@@ -119,7 +119,7 @@ std::vector<uint8_t> tc_header_bytes(uint8_t cols = kCols, const uint16_t rgib[4
 std::vector<uint8_t> row_index_header_bytes(uint8_t cb_key = 4, uint8_t cb_ent = 4,
                                             uint32_t hid_root = kHidRowIdArray) {
     std::vector<uint8_t> bytes;
-    bytes.push_back(ost2pst::ltp::kBthType);
+    bytes.push_back(openmailstudio::ltp::kBthType);
     bytes.push_back(cb_key);
     bytes.push_back(cb_ent);
     bytes.push_back(0); // bIdxLevels: the array hidRoot names is already the leaf array
@@ -140,8 +140,8 @@ std::vector<uint8_t> row_id_array_bytes() {
 
 HnHeader tc_hn_header() {
     HnHeader header;
-    header.b_sig = ost2pst::ltp::kHnSignature;
-    header.b_client_sig = ost2pst::ltp::kClientSigTc;
+    header.b_sig = openmailstudio::ltp::kHnSignature;
+    header.b_client_sig = openmailstudio::ltp::kClientSigTc;
     header.hid_user_root = kHidTcHeader;
     return header;
 }
@@ -157,17 +157,17 @@ void check_tc_info_decoder() {
     const std::vector<uint8_t> bytes = tc_info_bytes(kCols, kRgib, kHidRowIndexHeader, 0x1234);
     Result<TcInfo> info = decode_tc_info(ByteView(bytes.data(), bytes.size(), 0x4000));
     TEST_OK(info, "TCINFO");
-    TEST_EQ(info.value().b_type, ost2pst::ltp::kClientSigTc, "bType");
+    TEST_EQ(info.value().b_type, openmailstudio::ltp::kClientSigTc, "bType");
     TEST_EQ(info.value().c_cols, kCols, "cCols");
-    TEST_EQ(info.value().rgib[ost2pst::ltp::kTcRgib4b], 12, "rgib TCI_4b");
-    TEST_EQ(info.value().rgib[ost2pst::ltp::kTcRgib2b], 14, "rgib TCI_2b");
-    TEST_EQ(info.value().rgib[ost2pst::ltp::kTcRgib1b], 15, "rgib TCI_1b");
-    TEST_EQ(info.value().rgib[ost2pst::ltp::kTcRgibBm], 16, "rgib TCI_bm");
+    TEST_EQ(info.value().rgib[openmailstudio::ltp::kTcRgib4b], 12, "rgib TCI_4b");
+    TEST_EQ(info.value().rgib[openmailstudio::ltp::kTcRgib2b], 14, "rgib TCI_2b");
+    TEST_EQ(info.value().rgib[openmailstudio::ltp::kTcRgib1b], 15, "rgib TCI_1b");
+    TEST_EQ(info.value().rgib[openmailstudio::ltp::kTcRgibBm], 16, "rgib TCI_bm");
     TEST_EQ(info.value().hid_row_index, kHidRowIndexHeader, "hidRowIndex");
     TEST_EQ(info.value().hnid_rows, 0x1234, "hnidRows");
 
     std::vector<uint8_t> wrong_type = tc_info_bytes(kCols, kRgib, kHidRowIndexHeader, 0);
-    wrong_type[0] = ost2pst::ltp::kClientSigPc;
+    wrong_type[0] = openmailstudio::ltp::kClientSigPc;
     TEST_ERROR(decode_tc_info(ByteView(wrong_type.data(), wrong_type.size(), 0x4000)),
                ErrorKind::kBadSignature, "TCINFO.bType", "bType is not bTypeTC");
 
@@ -208,7 +208,7 @@ void check_read_tc() {
 
 void check_read_tc_rejects() {
     HnHeader not_a_tc = tc_hn_header();
-    not_a_tc.b_client_sig = ost2pst::ltp::kClientSigPc;
+    not_a_tc.b_client_sig = openmailstudio::ltp::kClientSigPc;
     FakeHeap plain;
     fill_tc_heap(plain);
     TEST_ERROR(read_tc(not_a_tc, plain), ErrorKind::kBadField, "HNHDR.bClientSig", "bClientSig is not TC");
@@ -386,22 +386,22 @@ void check_geometry() {
 
     TcInfo info;
     info.c_cols = 4;
-    info.rgib[ost2pst::ltp::kTcRgib1b] = 15;
-    info.rgib[ost2pst::ltp::kTcRgibBm] = 16;
+    info.rgib[openmailstudio::ltp::kTcRgib1b] = 15;
+    info.rgib[openmailstudio::ltp::kTcRgibBm] = 16;
     TEST_EQ(tc_row_size(info), 16, "row size");
     TEST_EQ(tc_ceb_bytes(info), 1, "4 columns need one CEB byte");
     info.c_cols = 9;
     TEST_EQ(tc_ceb_bytes(info), 2, "9 columns need two CEB bytes");
 
     // [MS-PST] 2.3.4.4: rows never span a block, and every block but the last is 8192 bytes.
-    const uint64_t trailer = ost2pst::ndb::kPstBlockTrailerSize;
+    const uint64_t trailer = openmailstudio::ndb::kPstBlockTrailerSize;
     const uint64_t row = tc_row_size(info);
-    TEST_EQ(tc_rows_per_block(ost2pst::ltp::kTcDataBlockSize, row, trailer), 511,
+    TEST_EQ(tc_rows_per_block(openmailstudio::ltp::kTcDataBlockSize, row, trailer), 511,
             "rows in a full 8192-byte block");
     TEST_EQ(tc_rows_per_block(100, row, trailer), 5, "rows in a short block");
     TEST_EQ(tc_rows_per_block(row, row, trailer), 0, "no room for a row once the trailer is counted");
     uint64_t zero_row = 0;
-    TEST_EQ(tc_rows_per_block(ost2pst::ltp::kTcDataBlockSize, zero_row, trailer), 0, "zero row size");
+    TEST_EQ(tc_rows_per_block(openmailstudio::ltp::kTcDataBlockSize, zero_row, trailer), 0, "zero row size");
 }
 
 void check_row_id_decoder() {
@@ -428,5 +428,5 @@ int main() {
     check_cells();
     check_geometry();
     check_row_id_decoder();
-    return ost2pst::test::finish("ltp_tc_test");
+    return openmailstudio::test::finish("ltp_tc_test");
 }

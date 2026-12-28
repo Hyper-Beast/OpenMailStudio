@@ -12,7 +12,7 @@
 #include "../../src/gui/wizard.h"
 #include "../browse_fixture.h"
 #include "test_support.h"
-namespace gui = ost2pst::gui;
+namespace gui = openmailstudio::gui;
 void pump() {
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
@@ -103,7 +103,7 @@ int wmain(int argc, wchar_t** argv) {
     const auto com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     TEST_CHECK(SUCCEEDED(com));
     if (FAILED(com))
-        return ost2pst::test::finish("browse_native_test");
+        return openmailstudio::test::finish("browse_native_test");
     auto evidence = std::filesystem::path(argv[2]);
     std::filesystem::create_directories(evidence);
     auto source = evidence / L"synthetic.ost";
@@ -140,7 +140,7 @@ int wmain(int argc, wchar_t** argv) {
                          reinterpret_cast<LPARAM>(&partial_activated));
             HWND partial_reading = nullptr;
             TEST_CHECK(until([&] {
-                partial_reading = FindWindowW(L"OST2PST.ReadOnlyMessage", nullptr);
+                partial_reading = FindWindowW(L"OpenMailStudio.ReadOnlyMessage", nullptr);
                 return partial_reading != nullptr;
             }));
             TEST_CHECK(text(GetDlgItem(partial_reading, gui::kViewerStatus)) ==
@@ -202,7 +202,7 @@ int wmain(int argc, wchar_t** argv) {
             SendMessageW(window, WM_NOTIFY, gui::kViewerList, reinterpret_cast<LPARAM>(&activated));
             HWND reading = nullptr;
             TEST_CHECK(until([&] {
-                reading = FindWindowW(L"OST2PST.ReadOnlyMessage", nullptr);
+                reading = FindWindowW(L"OpenMailStudio.ReadOnlyMessage", nullptr);
                 return reading != nullptr;
             }));
             auto reader = viewer.reading_window(reading);
@@ -266,7 +266,7 @@ int wmain(int argc, wchar_t** argv) {
     // Production wizard integration: viewer conversion only enters destination selection.
     {
         auto engine = std::filesystem::path(gui::module_directory()) / L"engine";
-        auto worker = engine / L"ost2pst.exe";
+        auto worker = engine / L"openmailstudio-cli.exe";
         bool copied = !std::filesystem::exists(worker);
         if (copied) {
             std::filesystem::create_directories(engine);
@@ -277,7 +277,7 @@ int wmain(int argc, wchar_t** argv) {
         TEST_CHECK(text(wizard.window()) == L"OpenMailStudio");
         SetWindowTextW(GetDlgItem(wizard.window(), gui::kPath), source.c_str());
         SendMessageW(wizard.window(), WM_COMMAND, gui::kViewMailbox, 0);
-        HWND viewer = FindWindowW(L"OST2PST.ReadOnlyViewer", nullptr);
+        HWND viewer = FindWindowW(L"OpenMailStudio.ReadOnlyViewer", nullptr);
         TEST_CHECK(viewer != nullptr);
         if (viewer) {
             TEST_CHECK(text(viewer) == L"OpenMailStudio — Read-only mail");
@@ -303,5 +303,5 @@ int wmain(int argc, wchar_t** argv) {
         }
     }
     CoUninitialize();
-    return ost2pst::test::finish("browse_native_test");
+    return openmailstudio::test::finish("browse_native_test");
 }

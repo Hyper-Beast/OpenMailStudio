@@ -3,11 +3,11 @@
 #include <map>
 #include <vector>
 
-#include "ost2pst/util/value_spool.h"
+#include "openmailstudio/util/value_spool.h"
 
 #include "preview_profile.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 bool can_open_attachment(const std::wstring& name);
 class ShellFiles {
   public:
@@ -35,4 +35,4 @@ class ShellFiles {
 };
 // Returns "ok", "dismissed" or "error", independently of the caller's selection epoch.
 const char* choose_attachment_folder(HWND, std::wstring&);
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws

@@ -1,0 +1,27 @@
+{
+  "name": "openmailstudio-workspace",
+  "license": "GPL-3.0-only",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/model.test.mjs tests/folder-export.test.mjs",
+    "test:ui": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "@fluentui/react-calendar-compat": "0.4.9",
+    "@fluentui/react-components": "9.75.3",
+    "@fluentui/react-icons": "2.0.347",
+    "parse5": "7.3.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "esbuild": "0.28.2"
+  }
+}

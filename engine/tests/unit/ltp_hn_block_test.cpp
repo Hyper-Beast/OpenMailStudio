@@ -5,23 +5,23 @@
 #include <cstdint>
 #include <vector>
 
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockForm;
-using ost2pst::ltp::decode_hn_header;
-using ost2pst::ltp::HnBlock;
-using ost2pst::ltp::HnHeader;
-using ost2pst::ltp::read_hn_block;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::Result;
+using openmailstudio::ltp::BlockForm;
+using openmailstudio::ltp::decode_hn_header;
+using openmailstudio::ltp::HnBlock;
+using openmailstudio::ltp::HnHeader;
+using openmailstudio::ltp::read_hn_block;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::Result;
 
 constexpr uint64_t kBlockBase = 0x4000;
 constexpr size_t kBlockSize = 512;
@@ -61,7 +61,7 @@ ByteView view_of(const uint8_t *bytes, size_t size, uint64_t base = kBlockBase) 
     return ByteView(bytes, size, base);
 }
 
-bool same_bytes(ost2pst::util::ByteView view, const std::vector<uint8_t> &expected) {
+bool same_bytes(openmailstudio::util::ByteView view, const std::vector<uint8_t> &expected) {
     if (view.size() != expected.size()) {
         return false;
     }
@@ -81,7 +81,7 @@ void check_raw_block() {
         return;
     }
     TEST_EQ(static_cast<int>(block.value().form), static_cast<int>(BlockForm::kRaw), "raw form");
-    TEST_STR(ost2pst::ltp::block_form_name(block.value().form), "raw", "raw name");
+    TEST_STR(openmailstudio::ltp::block_form_name(block.value().form), "raw", "raw name");
     TEST_EQ(block.value().block_base, kBlockBase, "raw block_base");
     TEST_EQ(block.value().stream_bytes, 0u, "raw stream_bytes");
     TEST_EQ(block.value().leftover, 0u, "raw leftover");
@@ -99,7 +99,7 @@ void check_raw_block() {
 }
 
 void check_compressed_block() {
-    ost2pst::ltp::BlockBytes source{view_of(kCompressedHeapNode, sizeof(kCompressedHeapNode)),
+    openmailstudio::ltp::BlockBytes source{view_of(kCompressedHeapNode, sizeof(kCompressedHeapNode)),
                                     false, true, kBlockSize};
     TEST_CHECK(read_hn_block(source.view, source).ok());
     source.uncompressed_cb = kBlockSize - 1;
@@ -113,7 +113,7 @@ void check_compressed_block() {
     }
     TEST_EQ(static_cast<int>(block.value().form), static_cast<int>(BlockForm::kCompressed),
             "compressed form");
-    TEST_STR(ost2pst::ltp::block_form_name(block.value().form), "compressed", "compressed name");
+    TEST_STR(openmailstudio::ltp::block_form_name(block.value().form), "compressed", "compressed name");
     TEST_EQ(block.value().block_base, kBlockBase, "compressed block_base");
     TEST_EQ(block.value().stream_bytes, sizeof(kCompressedHeapNode), "compressed stream_bytes");
     TEST_EQ(block.value().leftover, 0u, "compressed leftover");
@@ -223,5 +223,5 @@ int main() {
     check_broken_compression();
     check_zlib_looking_raw_block();
     check_output_cap();
-    return ost2pst::test::finish("ltp_hn_block_test");
+    return openmailstudio::test::finish("ltp_hn_block_test");
 }

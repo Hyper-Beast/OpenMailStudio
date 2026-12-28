@@ -4,12 +4,12 @@
 #include <cstdlib>
 #include <map>
 
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/ltp_read.h"
-#include "ost2pst/ndb/block_reader.h"
-#include "ost2pst/util/file_reader.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/ltp_read.h"
+#include "openmailstudio/ndb/block_reader.h"
+#include "openmailstudio/util/file_reader.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 template <class T> T get(util::Result<T> value) {
     if (!value.ok()) {
         std::fprintf(stderr, "%s\n", util::format_error(value.error()).c_str());

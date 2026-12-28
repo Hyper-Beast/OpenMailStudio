@@ -20,7 +20,7 @@
 #include <windows.h>
 #include <wrl.h>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "../../src/gui/preview_profile.h"
 #include "../browse_fixture.h"
@@ -128,7 +128,7 @@ struct Lab {
     std::string html;
     std::vector<uint8_t> image;
     std::map<std::string, std::string> cid_routes;
-    std::function<std::optional<ost2pst::msg::InlineImage>(const std::string&)> resolve_cid;
+    std::function<std::optional<openmailstudio::msg::InlineImage>(const std::string&)> resolve_cid;
     std::wstring document_url, image_url, version;
     HRESULT error = S_OK;
     HRESULT check(HRESULT hr) {
@@ -195,7 +195,7 @@ struct Lab {
                         size_t size = 0;
                         const wchar_t* headers = nullptr;
                         std::wstring image_headers;
-                        std::optional<ost2pst::msg::InlineImage> selected_image;
+                        std::optional<openmailstudio::msg::InlineImage> selected_image;
                         if (method == L"GET" && uri == document_url &&
                             context == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT) {
                             data = reinterpret_cast<const uint8_t*>(html.data());
@@ -409,12 +409,12 @@ struct Lab {
                 .Get(),
             &watch->token)));
     }
-    bool show_mail(ost2pst::msg::BrowseSession& session, uint32_t nid,
+    bool show_mail(openmailstudio::msg::BrowseSession& session, uint32_t nid,
                    const std::string& extra = {}) {
         auto doc = session.document(nid);
         if (!doc.ok() || doc.value().kind != "html")
             return false;
-        auto prepared = ost2pst::msg::prepare_preview_html(
+        auto prepared = openmailstudio::msg::prepare_preview_html(
             std::string(doc.value().bytes.begin(), doc.value().bytes.end()) + extra, ++generation);
         if (!prepared.ok())
             return false;
@@ -422,7 +422,7 @@ struct Lab {
         html = std::move(value.html);
         cid_routes = std::move(value.images);
         resolve_cid = [&session,
-                       nid](const std::string& cid) -> std::optional<ost2pst::msg::InlineImage> {
+                       nid](const std::string& cid) -> std::optional<openmailstudio::msg::InlineImage> {
             auto image = session.inline_image(nid, cid);
             if (!image.ok())
                 return {};
@@ -485,13 +485,13 @@ int wmain(int argc, wchar_t** argv) {
         return 2;
     if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED)))
         return 2;
-    HWND window = CreateWindowExW(0, L"STATIC", L"OST2PST synthetic offline rendering experiment",
+    HWND window = CreateWindowExW(0, L"STATIC", L"OpenMailStudio synthetic offline rendering experiment",
                                   WS_OVERLAPPEDWINDOW | WS_VISIBLE, 50, 50, 1100, 740, nullptr,
                                   nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!window)
         return 2;
     Lab lab;
-    auto preview_profile = ost2pst::gui::PreviewProfile::create(output.wstring());
+    auto preview_profile = openmailstudio::gui::PreviewProfile::create(output.wstring());
     if (!preview_profile)
         return 2;
     auto plain_footprint = footprint();
@@ -560,7 +560,7 @@ int wmain(int argc, wchar_t** argv) {
     passed &= wait_until([&] { return lab.navigations > nav_before; }, 3);
     // Read original HTML/CID bytes through the actual OST session, not hardcoded browser data.
     passed &= browse_fixture::write(output / L"synthetic.ost", false, true);
-    auto opened = ost2pst::msg::BrowseSession::open((output / L"synthetic.ost").wstring());
+    auto opened = openmailstudio::msg::BrowseSession::open((output / L"synthetic.ost").wstring());
     if (!opened.ok())
         passed = false;
     auto session = opened.ok() ? opened.take() : nullptr;
@@ -633,9 +633,9 @@ int wmain(int argc, wchar_t** argv) {
     auto cleaned = preview_profile->cleanup();
     report << L"after_close_processes=" << after.processes << L"\nafter_close_private_bytes="
            << after.private_bytes << L"\nowned_children_exited=" << exited << L"\nprofile_removed="
-           << (cleaned == ost2pst::gui::PreviewCleanup::removed) << L'\n';
+           << (cleaned == openmailstudio::gui::PreviewCleanup::removed) << L'\n';
     report.close();
-    passed &= exited && cleaned == ost2pst::gui::PreviewCleanup::removed;
+    passed &= exited && cleaned == openmailstudio::gui::PreviewCleanup::removed;
     DestroyWindow(window);
     CoUninitialize();
     return passed && !lab.failed ? 0 : 1;

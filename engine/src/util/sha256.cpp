@@ -1,4 +1,4 @@
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 
 #include <algorithm>
 #include <bit>
@@ -6,7 +6,7 @@
 #include <limits>
 #include <vector>
 
-#include "ost2pst/util/file_writer.h"
+#include "openmailstudio/util/file_writer.h"
 #ifdef _WIN32
 #define NOMINMAX
 // bcrypt.h requires the Windows type declarations first.
@@ -16,7 +16,7 @@
 // clang-format on
 #endif
 
-namespace ost2pst::util {
+namespace openmailstudio::util {
 namespace {
 
 // RFC 6234 section 5.1, preserved locally in RFC 6234 (see THIRD_PARTY_NOTICES.txt).
@@ -220,4 +220,4 @@ Result<Sha256Digest> sha256_file(const RandomAccessFile& file) {
     return bounded_file_hash(file);
 }
 
-} // namespace ost2pst::util
+} // namespace openmailstudio::util

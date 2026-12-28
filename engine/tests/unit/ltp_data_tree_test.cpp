@@ -10,33 +10,33 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/nid_map.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/nid_map.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ltp::BlockSource;
-using ost2pst::ltp::DataTreeCounters;
-using ost2pst::ltp::HnFragment;
-using ost2pst::ltp::read_data_tree;
-using ost2pst::ndb::bid_index;
-using ost2pst::ndb::bid_is_internal;
-using ost2pst::ndb::bid_lookup_key;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::test::finish;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::make_error;
-using ost2pst::util::Result;
+using openmailstudio::ltp::BlockSource;
+using openmailstudio::ltp::DataTreeCounters;
+using openmailstudio::ltp::HnFragment;
+using openmailstudio::ltp::read_data_tree;
+using openmailstudio::ndb::bid_index;
+using openmailstudio::ndb::bid_is_internal;
+using openmailstudio::ndb::bid_lookup_key;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::test::finish;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::make_error;
+using openmailstudio::util::Result;
 
 // The 4k profile is the one an OST uses, and its hidBlockIndex width is what caps a node's data
 // tree.
@@ -100,14 +100,14 @@ class FakeBlocks : public BlockSource {
     }
     void drop(uint64_t bid) { blocks_.erase(bid_lookup_key(bid)); }
 
-    Result<ost2pst::ltp::BlockBytes> block(uint64_t bid) override {
+    Result<openmailstudio::ltp::BlockBytes> block(uint64_t bid) override {
         const auto found = blocks_.find(bid_lookup_key(bid));
         if (found == blocks_.end()) {
             return make_error(ErrorKind::kIo, "BlockSource.block", 0, bid,
                               "no such block in the fixture");
         }
         held_ = found->second;
-        return ost2pst::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid_index(bid) * 4096),
+        return openmailstudio::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid_index(bid) * 4096),
                                         bid_is_internal(found->first)};
     }
 
@@ -125,14 +125,14 @@ class LooseBlocks : public BlockSource {
         blocks_[bid_index(bid)] = Stored{std::move(bytes), bid_is_internal(bid)};
     }
 
-    Result<ost2pst::ltp::BlockBytes> block(uint64_t bid) override {
+    Result<openmailstudio::ltp::BlockBytes> block(uint64_t bid) override {
         const auto found = blocks_.find(bid_index(bid));
         if (found == blocks_.end()) {
             return make_error(ErrorKind::kIo, "BlockSource.block", 0, bid,
                               "no such block in the fixture");
         }
         held_ = found->second.bytes;
-        return ost2pst::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid_index(bid) * 4096),
+        return openmailstudio::ltp::BlockBytes{ByteView(held_.data(), held_.size(), bid_index(bid) * 4096),
                                         found->second.internal};
     }
 
@@ -342,9 +342,9 @@ void check_shared_blocks() {
             TEST_EQ(counters.cycles, 0u, "sharing is not recursion");
             counters = {};
             actual.clear();
-            const auto streamed = ost2pst::ltp::stream_data_tree(
+            const auto streamed = openmailstudio::ltp::stream_data_tree(
                 blocks, root, profile, counters, failures,
-                [&](ByteView bytes) -> ost2pst::util::Status {
+                [&](ByteView bytes) -> openmailstudio::util::Status {
                     actual.insert(actual.end(), bytes.data(), bytes.data() + bytes.size());
                     return {};
                 });
@@ -359,9 +359,9 @@ void check_shared_blocks() {
                    ErrorKind::kBadField, "XBLOCK.lcbTotal",
                    "lcbTotal must count each reference, not just unique data");
         uint64_t delivered = 0;
-        auto result = ost2pst::ltp::stream_data_tree(
+        auto result = openmailstudio::ltp::stream_data_tree(
             blocks, kXblockBid, profile, counters, failures,
-            [&](ByteView view) -> ost2pst::util::Status {
+            [&](ByteView view) -> openmailstudio::util::Status {
                 delivered += view.size();
                 return {};
             });
@@ -435,7 +435,7 @@ void check_reference_with_the_reserved_bit() {
 // [MS-PST] 2.3.1.1: a node's data tree cannot hold more data blocks than its HID can name, so the
 // walk caps the work instead of trusting a runaway table.
 void check_data_block_cap() {
-    const uint64_t cap = ost2pst::ltp::data_tree_max_blocks(kProfile);
+    const uint64_t cap = openmailstudio::ltp::data_tree_max_blocks(kProfile);
     FakeBlocks blocks;
     std::vector<uint64_t> first;
     std::vector<uint64_t> second;
@@ -488,7 +488,7 @@ void check_merge_counters() {
     from.errors["XBLOCK.lcbTotal"] = 5;
     from.errors["XBLOCK.cLevel"] = 1;
 
-    ost2pst::ltp::merge_data_tree_counters(into, from);
+    openmailstudio::ltp::merge_data_tree_counters(into, from);
     TEST_EQ(into.trees, 3u, "trees added");
     TEST_EQ(into.tables, 3u, "tables added");
     TEST_EQ(into.xxblock_tables, 1u, "XXBLOCKs added");
@@ -517,9 +517,9 @@ int main() {
         FailureLog failures;
         std::vector<uint8_t> streamed;
         size_t max_chunk = 0;
-        auto read = ost2pst::ltp::stream_data_tree(
+        auto read = openmailstudio::ltp::stream_data_tree(
             blocks, kXxblockBid, kProfile, streamed_counters, failures,
-            [&](ByteView part) -> ost2pst::util::Status {
+            [&](ByteView part) -> openmailstudio::util::Status {
                 max_chunk = std::max(max_chunk, part.size());
                 streamed.insert(streamed.end(), part.data(), part.data() + part.size());
                 return {};
@@ -542,22 +542,22 @@ int main() {
                 "same verified source blocks");
         TEST_EQ(streamed_counters.data_blocks, legacy_counters.data_blocks,
                 "same validated external population");
-        ost2pst::util::ByteBudget small_budget(1);
+        openmailstudio::util::ByteBudget small_budget(1);
         DataTreeCounters budget_counters;
         TEST_ERROR(
             read_data_tree(blocks, kXxblockBid, kProfile, budget_counters, failures, &small_budget),
             ErrorKind::kUnsupported, "data_tree.workspace",
             "materialization refuses insufficient workspace");
         TEST_EQ(small_budget.used(), 0u, "failed reservation does not allocate fragments");
-        ost2pst::util::ByteBudget enough_budget(2 * 1024 * 1024);
+        openmailstudio::util::ByteBudget enough_budget(2 * 1024 * 1024);
         auto bounded = read_data_tree(blocks, kXxblockBid, kProfile, budget_counters, failures,
                                       &enough_budget);
         TEST_OK(bounded, "materialization with sufficient workspace");
         TEST_CHECK(enough_budget.used() <= 2 * 1024 * 1024);
         DataTreeCounters failed_counters;
-        auto sink_failure = ost2pst::ltp::stream_data_tree(
+        auto sink_failure = openmailstudio::ltp::stream_data_tree(
             blocks, kXxblockBid, kProfile, failed_counters, failures,
-            [](ByteView) -> ost2pst::util::Status {
+            [](ByteView) -> openmailstudio::util::Status {
                 return make_error(ErrorKind::kIo, "test.spill_write", 0, 0, "disk full");
             });
         TEST_ERROR(sink_failure, ErrorKind::kIo, "test.spill_write", "consumer I/O propagates");
@@ -565,15 +565,15 @@ int main() {
         blocks.add(kXxblockBid, jump_table(2, {kXblockBid, kXblockBid2}, 105538));
         failed_counters = {};
         auto length_failure =
-            ost2pst::ltp::stream_data_tree(blocks, kXxblockBid, kProfile, failed_counters, failures,
-                                           [](ByteView) -> ost2pst::util::Status { return {}; });
+            openmailstudio::ltp::stream_data_tree(blocks, kXxblockBid, kProfile, failed_counters, failures,
+                                           [](ByteView) -> openmailstudio::util::Status { return {}; });
         TEST_ERROR(length_failure, ErrorKind::kBadField, "XBLOCK.lcbTotal",
                    "streaming retains parent length checks after a delivered prefix");
         blocks.drop(kDataBid2);
         failed_counters = {};
         auto source_failure =
-            ost2pst::ltp::stream_data_tree(blocks, kXxblockBid, kProfile, failed_counters, failures,
-                                           [](ByteView) -> ost2pst::util::Status { return {}; });
+            openmailstudio::ltp::stream_data_tree(blocks, kXxblockBid, kProfile, failed_counters, failures,
+                                           [](ByteView) -> openmailstudio::util::Status { return {}; });
         TEST_ERROR(source_failure, ErrorKind::kIo, "BlockSource.block",
                    "later source I/O cannot turn a delivered prefix into success");
     }

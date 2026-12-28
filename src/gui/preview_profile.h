@@ -9,7 +9,7 @@
 #endif
 #include <windows.h>
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 enum class PreviewCleanup { removed, busy, unsafe, failed };
 // A new user-only directory for an optional renderer. Never adopts/deletes an existing
 // profile. Crashes or failed cleanup retain the directory; the source mailbox is unrelated.
@@ -30,4 +30,4 @@ class PreviewProfile {
     BY_HANDLE_FILE_INFORMATION identity_{};
     bool removed_ = false;
 };
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

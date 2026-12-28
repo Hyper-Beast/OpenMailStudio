@@ -7,7 +7,7 @@
 
 #include "../gui/protocol.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 void GuiEvents::emit(const std::string& fields) {
     if (!enabled_)
         return;
@@ -60,4 +60,4 @@ bool GuiEvents::result(int code, const std::wstring& output) {
          (report.empty() ? "" : ",\"report\":" + report));
     return true;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

@@ -1,4 +1,4 @@
-#include "ost2pst/ltp/name_id.h"
+#include "openmailstudio/ltp/name_id.h"
 
 #include <cstdio>
 #include <set>
@@ -6,11 +6,11 @@
 #include <unordered_map>
 #include <utility>
 
-#include "ost2pst/util/crc32.h"
+#include "openmailstudio/util/crc32.h"
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using ndb::FailureLog;
 using util::ByteView;
@@ -688,4 +688,4 @@ std::string display_utf16le(ByteView bytes) {
         true);
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

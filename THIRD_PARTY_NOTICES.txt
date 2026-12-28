@@ -84,7 +84,7 @@ are distributed in this copy. See engine/tests/tools for the API probes.
 That directory's libpff-export-member-read.patch is the retained small change to upstream
 pfftools/export_handle.c used in the accepted external export comparison. It is
 a modification of LGPL-3.0-or-later code; retain that component's notices when
-applying/distributing it. The project's MIT license does not relicense this patch.
+applying/distributing it. This patch retains its upstream license.
 The accompanying licenses/COPYING.txt and licenses/COPYING.LESSER.txt contain
 the full GNU GPL/LGPL 3 texts for that optional patch's upstream component.
 

@@ -1,11 +1,11 @@
 #include <filesystem>
 #include <set>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "../browse_fixture.h"
 #include "test_support.h"
-namespace msg = ost2pst::msg;
+namespace msg = openmailstudio::msg;
 namespace fixture = browse_fixture;
 int main() {
     auto continuous = msg::MailQuery::parse("采购合同");
@@ -35,7 +35,7 @@ int main() {
             TEST_CHECK(q.value().field(suffix,direct)==expected && direct==reference);
         }
     }
-    auto path = std::filesystem::path(OST2PST_FIXTURE_DIR) / "mail-search.ost";
+    auto path = std::filesystem::path(OPENMAILSTUDIO_FIXTURE_DIR) / "mail-search.ost";
     TEST_CHECK(fixture::write(path, true));
     auto opened = msg::BrowseSession::open(path.wstring());
     TEST_CHECK(opened.ok());
@@ -184,5 +184,5 @@ int main() {
     TEST_CHECK(clean.ok() && clean.value().matches==wanted.size() && clean.value().incomplete==incomplete);
     session.reset();
     std::filesystem::remove(path);
-    return ost2pst::test::finish("mail_search_test");
+    return openmailstudio::test::finish("mail_search_test");
 }

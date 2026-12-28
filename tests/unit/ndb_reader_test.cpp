@@ -11,46 +11,46 @@
 #include <vector>
 #include <windows.h>
 
-#include "ost2pst/ndb/bbt_index.h"
-#include "ost2pst/ndb/block_reader.h"
-#include "ost2pst/ndb/btree.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/ndb_read.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/ndb/trailer.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/file_reader.h"
-#include "ost2pst/util/sig.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ndb/bbt_index.h"
+#include "openmailstudio/ndb/block_reader.h"
+#include "openmailstudio/ndb/btree.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/ndb_read.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/ndb/trailer.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/file_reader.h"
+#include "openmailstudio/util/sig.h"
+#include "openmailstudio/util/status.h"
 #include "test_support.h"
 
 namespace {
 
-using ost2pst::ndb::AMapBitOrder;
-using ost2pst::ndb::BbtIndex;
-using ost2pst::ndb::BlockData;
-using ost2pst::ndb::BlockReadCounters;
-using ost2pst::ndb::BTreeWalker;
-using ost2pst::ndb::FailureLog;
-using ost2pst::ndb::FileProfile;
-using ost2pst::ndb::for_each_allocated_unit;
-using ost2pst::ndb::kPageTypeBBT;
-using ost2pst::ndb::NdbReadOptions;
-using ost2pst::ndb::NdbReadReport;
-using ost2pst::ndb::NidTypeCount;
-using ost2pst::ndb::ProbeFailure;
-using ost2pst::ndb::read_block;
-using ost2pst::ndb::read_ndb;
-using ost2pst::test::fixture_path;
-using ost2pst::test::golden_number;
-using ost2pst::test::golden_path;
-using ost2pst::test::golden_value;
-using ost2pst::test::read_text;
-using ost2pst::util::ByteView;
-using ost2pst::util::ErrorKind;
-using ost2pst::util::FileReader;
-using ost2pst::util::Result;
+using openmailstudio::ndb::AMapBitOrder;
+using openmailstudio::ndb::BbtIndex;
+using openmailstudio::ndb::BlockData;
+using openmailstudio::ndb::BlockReadCounters;
+using openmailstudio::ndb::BTreeWalker;
+using openmailstudio::ndb::FailureLog;
+using openmailstudio::ndb::FileProfile;
+using openmailstudio::ndb::for_each_allocated_unit;
+using openmailstudio::ndb::kPageTypeBBT;
+using openmailstudio::ndb::NdbReadOptions;
+using openmailstudio::ndb::NdbReadReport;
+using openmailstudio::ndb::NidTypeCount;
+using openmailstudio::ndb::ProbeFailure;
+using openmailstudio::ndb::read_block;
+using openmailstudio::ndb::read_ndb;
+using openmailstudio::test::fixture_path;
+using openmailstudio::test::golden_number;
+using openmailstudio::test::golden_path;
+using openmailstudio::test::golden_value;
+using openmailstudio::test::read_text;
+using openmailstudio::util::ByteView;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::FileReader;
+using openmailstudio::util::Result;
 
 constexpr FileProfile kProfile = FileProfile::kOst;
 constexpr const char *kFixture = "synthetic-ost.bin";
@@ -59,7 +59,7 @@ constexpr const char *kTruncated = "synthetic-ost-truncated.bin";
 std::string golden(const std::string &text, const std::string &key) {
     const std::optional<std::string> value = golden_value(text, key);
     if (!value) {
-        ost2pst::test::report_failure(__FILE__, __LINE__, "golden key missing: " + key);
+        openmailstudio::test::report_failure(__FILE__, __LINE__, "golden key missing: " + key);
         return {};
     }
     return *value;
@@ -196,7 +196,7 @@ void check_blocks_resolve() {
         TEST_EQ(value.cb, golden_number(gold, "block_cb_" + name), "block cb from BBTENTRY.cb");
         TEST_EQ(value.data.size(), value.cb, "read_block hands back exactly cb bytes");
         const ByteView data(value.data.data(), value.data.size(), value.ib);
-        TEST_EQ(ost2pst::util::crc32(data), golden_number(gold, "block_crc_" + name),
+        TEST_EQ(openmailstudio::util::crc32(data), golden_number(gold, "block_crc_" + name),
                 "block bytes match the golden CRC");
     }
 
@@ -332,7 +332,7 @@ void check_options() {
                                       golden_number(gold, "block_ib_0x14"),
                                       golden_number(gold, "block_ib_0x18")};
     for (const uint64_t ib : block_offsets) {
-        const uint64_t unit = ib / ost2pst::ndb::block_granularity(kProfile);
+        const uint64_t unit = ib / openmailstudio::ndb::block_granularity(kProfile);
         TEST_CHECK(std::find(measured_order.begin(), measured_order.end(), unit) !=
                    measured_order.end());
         TEST_CHECK(std::find(flipped_order.begin(), flipped_order.end(), unit) == flipped_order.end());
@@ -349,7 +349,7 @@ void check_permuted_pst_blocks() {
     // First eight entries of the independent forward table in [MS-PST] 5.1.
     const std::vector<uint8_t> stored{65, 54, 19, 98, 168, 33, 110, 187};
     const std::vector<uint8_t> decoded{0, 1, 2, 3, 4, 5, 6, 7};
-    std::unordered_map<uint64_t, ost2pst::ndb::BbtEntry> entries;
+    std::unordered_map<uint64_t, openmailstudio::ndb::BbtEntry> entries;
     {
         std::ofstream out(std::filesystem::path{name}, std::ios::binary);
         uint64_t ib = 0;
@@ -361,8 +361,8 @@ void check_permuted_pst_blocks() {
                     b[offset + j] = static_cast<uint8_t>(value >> (8 * j));
             };
             put(48, 8, 2);
-            put(50, ost2pst::util::compute_sig(ib, bid), 2);
-            put(52, ost2pst::util::crc32(ByteView(stored.data(), stored.size())), 4);
+            put(50, openmailstudio::util::compute_sig(ib, bid), 2);
+            put(52, openmailstudio::util::crc32(ByteView(stored.data(), stored.size())), 4);
             put(56, bid, 8);
             if (bid == 12) b[3] ^= 1;
             out.write(reinterpret_cast<const char*>(b.data()), b.size());
@@ -395,5 +395,5 @@ int main() {
     check_permuted_pst_blocks();
     check_truncated_fixture();
     check_options();
-    return ost2pst::test::finish("ndb_reader_test");
+    return openmailstudio::test::finish("ndb_reader_test");
 }

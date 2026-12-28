@@ -3,7 +3,7 @@
 #include <chrono>
 
 #include "worker.h"
-namespace ost2pst::gui::mcp {
+namespace openmailstudio::gui::mcp {
 inline uint64_t day(S s, bool next) {
     using namespace std::chrono;
     require(s.size() == 10 && s[4] == '-' && s[7] == '-' &&
@@ -667,4 +667,4 @@ struct Catalog {
         return result;
     }
 };
-} // namespace ost2pst::gui::mcp
+} // namespace openmailstudio::gui::mcp

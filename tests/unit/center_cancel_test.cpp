@@ -6,19 +6,19 @@
 #include "../browse_fixture.h"
 #include "test_support.h"
 
-namespace wire = ost2pst::gui::browse;
-namespace cli = ost2pst::cli;
+namespace wire = openmailstudio::gui::browse;
+namespace cli = openmailstudio::cli;
 namespace fs = std::filesystem;
 
 int main() {
     auto root =
-        fs::path(OST2PST_FIXTURE_DIR) / ("center-cancel-" + std::to_string(GetCurrentProcessId()));
+        fs::path(OPENMAILSTUDIO_FIXTURE_DIR) / ("center-cancel-" + std::to_string(GetCurrentProcessId()));
     if (!fs::create_directory(root))
         return 1;
     auto path = root / "sample.ost";
     if (!browse_fixture::write(path))
         return 1;
-    auto opened = ost2pst::msg::BrowseSession::open(path.wstring());
+    auto opened = openmailstudio::msg::BrowseSession::open(path.wstring());
     if (!opened.ok())
         return 1;
     auto session = opened.take();
@@ -26,7 +26,7 @@ int main() {
     wire::Request request;
     request.op = "center";
     request.id = 0;
-    auto run = [&](const char* action, ost2pst::gui::Json args = wire::object()) {
+    auto run = [&](const char* action, openmailstudio::gui::Json args = wire::object()) {
         ++request.id;
         args.object["action"] = wire::string(action);
         args.object["job"] = wire::number(1);
@@ -78,5 +78,5 @@ int main() {
     session.reset();
     fs::remove(path);
     fs::remove(root);
-    return ost2pst::test::finish("center_cancel_test");
+    return openmailstudio::test::finish("center_cancel_test");
 }

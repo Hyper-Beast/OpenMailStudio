@@ -1,11 +1,11 @@
 #include <filesystem>
 #include <string>
 
-#include "ost2pst/msg/browse.h"
+#include "openmailstudio/msg/browse.h"
 
 #include "../browse_fixture.h"
 #include "test_support.h"
-namespace msg = ost2pst::msg;
+namespace msg = openmailstudio::msg;
 namespace fixture = browse_fixture;
 int main() {
     const std::string embedded =
@@ -140,7 +140,7 @@ int main() {
                custom.value().images.at("https://mail.invalid/17/image/0") == "visible" &&
                custom.value().html.find("<img-custom src='cid:literal'>") == 0 &&
                custom.value().html.find("<img2 src='cid:also-literal'>") != std::string::npos);
-    auto path = std::filesystem::path(OST2PST_FIXTURE_DIR) / "preview-document.ost";
+    auto path = std::filesystem::path(OPENMAILSTUDIO_FIXTURE_DIR) / "preview-document.ost";
     TEST_CHECK(fixture::write(path, false, true));
     auto opened = msg::BrowseSession::open(path.wstring());
     TEST_CHECK(opened.ok());
@@ -198,7 +198,7 @@ int main() {
                lzfu_text.value().text == "采购 LzfuOnlyNeedle");
     auto unsupported_rtf = session->body(fixture::message(36));
     TEST_CHECK(!unsupported_rtf.ok() &&
-               unsupported_rtf.error().kind == ost2pst::util::ErrorKind::kUnsupported);
+               unsupported_rtf.error().kind == openmailstudio::util::ErrorKind::kUnsupported);
     auto preserved_rtf = session->document(fixture::message(36));
     TEST_CHECK(preserved_rtf.ok() && preserved_rtf.value().kind == "rtf");
     if (preserved_rtf.ok()) {
@@ -224,5 +224,5 @@ int main() {
     TEST_CHECK(session->metrics().index_builds == 1);
     session.reset();
     std::filesystem::remove(path);
-    return ost2pst::test::finish("preview_document_test");
+    return openmailstudio::test::finish("preview_document_test");
 }

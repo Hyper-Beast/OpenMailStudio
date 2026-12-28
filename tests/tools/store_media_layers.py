@@ -23,7 +23,7 @@ def assemble(path,repair_only=False):
         body = load('body.png')
         assert list(body.size) == [bw, bh] == proof['bodyViewport'][:2]
         shell = load('shell.png')
-        shell.paste(body, (bx-wx, by-wy))
+        shell.paste(body, (bx-wx, by-wy-proof['caption']))
         save(shell, '02-message.png')
         assert not proof['batchHasRich']
         save(load('batch.png'), '03-batch-export.png')
@@ -37,9 +37,10 @@ def assemble(path,repair_only=False):
         left, top, right, bottom = geom['frame']
         cx, cy, cw, ch = geom['client']
         frame, client, back = load(framefile), load(surface), load(background)
-        assert frame.size == (right-left,bottom-top) and client.size == (cw,ch)
+        my += proof['caption']
+        assert frame.size == (right-left,bottom-top) and client.size == (cw,ch-proof['caption'])
         assert left>=mx and top>=my and right<=mx+back.width and bottom<=my+back.height
-        frame.paste(client, (cx-left,cy-top))
+        frame.paste(client, (cx-left,cy-top+proof['caption']))
         frame = frame.crop((cx-left, 0, cx-left+cw, cy-top+ch))
         back.paste(frame, (cx-mx,top-my))
         save(back, dest)

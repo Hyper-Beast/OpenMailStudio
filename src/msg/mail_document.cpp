@@ -1,14 +1,14 @@
-#include "ost2pst/msg/mail_document.h"
+#include "openmailstudio/msg/mail_document.h"
 
 #include <algorithm>
 #include <array>
 #include <string_view>
 
-#include "ost2pst/msg/body_text.h"
+#include "openmailstudio/msg/body_text.h"
 #include "rtf_html.h"
 #include "mime_base64.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 // RFC 2397. Only explicit base64 raster types whose signatures agree may
 // enter the same isolated image pipeline as message-local attachments.
@@ -430,4 +430,4 @@ util::Result<PreparedHtml> prepare_preview_html(const std::string& html, uint64_
         return invalid();
     return result;
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

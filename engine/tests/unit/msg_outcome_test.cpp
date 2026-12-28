@@ -2,19 +2,19 @@
 #include <filesystem>
 #include <limits>
 
-#include "ost2pst/msg/outcome.h"
-#include "ost2pst/writer/content.h"
+#include "openmailstudio/msg/outcome.h"
+#include "openmailstudio/writer/content.h"
 
 #include "test_support.h"
 
 namespace {
-namespace msg = ost2pst::msg;
-namespace writer = ost2pst::writer;
-using ost2pst::util::ErrorKind;
+namespace msg = openmailstudio::msg;
+namespace writer = openmailstudio::writer;
+using openmailstudio::util::ErrorKind;
 
 void check_durable_accounting() {
     const auto suffix = std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    const auto directory = std::filesystem::temp_directory_path() / ("ost2pst-outcomes-" + suffix);
+    const auto directory = std::filesystem::temp_directory_path() / ("openmailstudio-outcomes-" + suffix);
     std::filesystem::create_directory(directory);
     const auto data_path = directory / "data";
     const auto journal_path = directory / "journal";
@@ -22,11 +22,11 @@ void check_durable_accounting() {
     manifest.items = {{0x104, 0x122, 0x200024, 0x8082, false},
                       {0x128, 0x122, 0x100028, 0x8082, true},
                       {0x144, 0x122, 0x200044, 0x8082, false}};
-    ost2pst::util::Sha256Digest binding{};
+    openmailstudio::util::Sha256Digest binding{};
     binding[0] = 19;
     {
-        auto data = ost2pst::util::FileWriter::create_new(data_path.native());
-        auto file = ost2pst::util::FileWriter::create_new(journal_path.native());
+        auto data = openmailstudio::util::FileWriter::create_new(data_path.native());
+        auto file = openmailstudio::util::FileWriter::create_new(journal_path.native());
         TEST_OK(data, "outcome data");
         TEST_OK(file, "outcome journal");
         if (!data.ok() || !file.ok())
@@ -40,8 +40,8 @@ void check_durable_accounting() {
         // Result::value is const; take transfers ownership of the handles and journal.
     }
     {
-        auto data_result = ost2pst::util::FileWriter::open_existing(data_path.native());
-        auto file_result = ost2pst::util::FileWriter::open_existing(journal_path.native());
+        auto data_result = openmailstudio::util::FileWriter::open_existing(data_path.native());
+        auto file_result = openmailstudio::util::FileWriter::open_existing(journal_path.native());
         TEST_OK(data_result, "reopen data");
         TEST_OK(file_result, "reopen journal");
         if (!data_result.ok() || !file_result.ok())
@@ -105,8 +105,8 @@ void check_durable_accounting() {
         TEST_EQ(ledger.totals().unknown_source, 1u, "partial descendant census is explicit");
     }
     {
-        auto data_result = ost2pst::util::FileWriter::open_existing(data_path.native());
-        auto file_result = ost2pst::util::FileWriter::open_existing(journal_path.native());
+        auto data_result = openmailstudio::util::FileWriter::open_existing(data_path.native());
+        auto file_result = openmailstudio::util::FileWriter::open_existing(journal_path.native());
         if (!data_result.ok() || !file_result.ok()) {
             TEST_CHECK(false);
             return;
@@ -201,5 +201,5 @@ void check_overflow_and_status() {
 int main() {
     check_durable_accounting();
     check_overflow_and_status();
-    return ost2pst::test::finish("msg_outcome_test");
+    return openmailstudio::test::finish("msg_outcome_test");
 }

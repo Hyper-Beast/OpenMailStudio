@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "ost2pst/util/directory_pin.h"
-#include "ost2pst/writer/staging_workspace.h"
+#include "openmailstudio/util/directory_pin.h"
+#include "openmailstudio/writer/staging_workspace.h"
 
 #include "test_support.h"
 #include "windows_process.h"
@@ -17,8 +17,8 @@
 #endif
 
 namespace {
-using namespace ost2pst::util;
-using namespace ost2pst::writer;
+using namespace openmailstudio::util;
+using namespace openmailstudio::writer;
 
 ConversionIdentity identity() {
     ConversionIdentity value;
@@ -51,7 +51,7 @@ struct Fixture {
     std::filesystem::path root, output, work;
     Fixture() {
         root = std::filesystem::temp_directory_path() /
-               ("ost2pst_workspace_" +
+               ("openmailstudio_workspace_" +
                 std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
         TEST_CHECK(std::filesystem::create_directory(root));
         output = root / L"mail \u90ae\u4ef6.pst";
@@ -107,7 +107,7 @@ void check_resume_and_ownership() {
         TEST_EQ(std::filesystem::file_size(data), 3u, "uncommitted suffix trimmed");
         TEST_CHECK(!StagingWorkspace::resume(fixture.output.wstring(), identity()).ok());
 #ifdef _WIN32
-        TEST_EQ(ost2pst::test::run_self({L"--resume", fixture.output.wstring()}), 7u,
+        TEST_EQ(openmailstudio::test::run_self({L"--resume", fixture.output.wstring()}), 7u,
                 "another process cannot own run");
 #endif
         std::error_code error;
@@ -118,7 +118,7 @@ void check_resume_and_ownership() {
         TEST_OK(moved.journal().commit(), "commit after wrapper move");
     }
 #ifdef _WIN32
-    TEST_EQ(ost2pst::test::run_self({L"--resume", fixture.output.wstring()}), 0u,
+    TEST_EQ(openmailstudio::test::run_self({L"--resume", fixture.output.wstring()}), 0u,
             "another process can resume after owner closes");
 #endif
     auto preserved = read_bytes((fixture.work / "foreign.txt"));
@@ -346,5 +346,5 @@ int main() {
 #endif
     check_alias_and_output_refusals();
     check_bad_paths();
-    return ost2pst::test::finish("writer_staging_workspace_test");
+    return openmailstudio::test::finish("writer_staging_workspace_test");
 }

@@ -1,22 +1,22 @@
 // Read-back checks independent of the writer's layout and reference plan.
-#include "ost2pst/msg/pst_consistency.h"
+#include "openmailstudio/msg/pst_consistency.h"
 
 #include <algorithm>
 #include <array>
 #include <optional>
 
-#include "ost2pst/ltp/data_tree.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/prop_type.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/probe.h"
-#include "ost2pst/util/sha256.h"
-#include "ost2pst/writer/nid.h"
+#include "openmailstudio/ltp/data_tree.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/prop_type.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/probe.h"
+#include "openmailstudio/util/sha256.h"
+#include "openmailstudio/writer/nid.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 namespace {
 using namespace ltp;
 using util::ByteView;
@@ -842,4 +842,4 @@ Status verify_attachment_metadata(const SubsetMessage& message) {
     }
     return {};
 }
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

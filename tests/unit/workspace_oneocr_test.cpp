@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string_view>
 
-namespace ws = ost2pst::gui::ws;
+namespace ws = openmailstudio::gui::ws;
 
 static std::vector<uint8_t> picture() {
     BITMAPINFO info{};

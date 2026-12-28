@@ -3,13 +3,13 @@
 #include <fstream>
 #include <string>
 
-#include "ost2pst/util/file_reader.h"
+#include "openmailstudio/util/file_reader.h"
 
 #include "test_support.h"
 
 namespace {
-using ost2pst::util::ErrorKind;
-using ost2pst::util::FileReader;
+using openmailstudio::util::ErrorKind;
+using openmailstudio::util::FileReader;
 
 void check_closed_handle() {
     FileReader closed;
@@ -17,7 +17,7 @@ void check_closed_handle() {
 }
 
 void check_identity_and_lock() {
-    const auto stem = "ost2pst_identity_" +
+    const auto stem = "openmailstudio_identity_" +
                       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
     const auto path = std::filesystem::temp_directory_path() / (stem + ".bin");
     const auto alias = std::filesystem::temp_directory_path() / (stem + "_link.bin");
@@ -103,5 +103,5 @@ void check_identity_and_lock() {
 int main() {
     check_closed_handle();
     check_identity_and_lock();
-    return ost2pst::test::finish("file_identity_test");
+    return openmailstudio::test::finish("file_identity_test");
 }

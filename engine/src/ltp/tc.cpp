@@ -1,10 +1,10 @@
-#include "ost2pst/ltp/tc.h"
+#include "openmailstudio/ltp/tc.h"
 
 #include <string>
 
 #include "internal/take.h"
 
-namespace ost2pst::ltp {
+namespace openmailstudio::ltp {
 
 using util::ByteView;
 using util::DataError;
@@ -287,4 +287,4 @@ Result<TcCell> tc_column_cell(const TcTable &table, const TcColumn &column, Byte
     return cell;
 }
 
-} // namespace ost2pst::ltp
+} // namespace openmailstudio::ltp

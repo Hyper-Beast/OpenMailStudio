@@ -1,9 +1,9 @@
 #pragma once
 #include <filesystem>
 #include <string>
-#include "ost2pst/util/windows_filename.h"
+#include "openmailstudio/util/windows_filename.h"
 
-namespace ost2pst::gui {
+namespace openmailstudio::gui {
 inline std::wstring recovery_pst_filename(const std::filesystem::path& source, int copy = 1) {
     std::wstring suffix = L"_recovery";
     if (copy > 1)
@@ -19,4 +19,4 @@ inline std::wstring recovery_pst_filename(const std::filesystem::path& source, i
     }
     return stem + suffix;
 }
-} // namespace ost2pst::gui
+} // namespace openmailstudio::gui

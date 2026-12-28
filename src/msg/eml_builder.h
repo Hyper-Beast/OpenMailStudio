@@ -7,13 +7,13 @@
 #include <map>
 #include <set>
 
-#include "ost2pst/msg/body_text.h"
-#include "ost2pst/msg/message_export.h"
+#include "openmailstudio/msg/body_text.h"
+#include "openmailstudio/msg/message_export.h"
 
 #include "export_content_budget.h"
 #include "mail_address.h"
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 using util::ByteView;
 using util::Status;
 using Values = std::vector<SubsetValue>;
@@ -88,4 +88,4 @@ class Build {
     Part calendar(const SubsetMessage& m);
     Part message(const SubsetMessage& m, unsigned depth = 0);
 };
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail

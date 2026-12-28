@@ -1,14 +1,14 @@
-#include "ost2pst/ndb/btree.h"
+#include "openmailstudio/ndb/btree.h"
 
 #include <string>
 
-#include "ost2pst/util/crc32.h"
-#include "ost2pst/util/diagnostic_limits.h"
-#include "ost2pst/util/sig.h"
+#include "openmailstudio/util/crc32.h"
+#include "openmailstudio/util/diagnostic_limits.h"
+#include "openmailstudio/util/sig.h"
 
 #include "internal/take.h"
 
-namespace ost2pst::ndb {
+namespace openmailstudio::ndb {
 
 using util::ByteView;
 using util::DataError;
@@ -357,4 +357,4 @@ Status BTreeWalker::walk(const util::FileReader& file, uint64_t root_ib) {
     return Status();
 }
 
-} // namespace ost2pst::ndb
+} // namespace openmailstudio::ndb

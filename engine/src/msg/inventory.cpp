@@ -9,7 +9,7 @@
 // The subnode walk mirrors src/ltp/nid_map.cpp's production descent ([MS-PST] 2.2.2.8.3.3) but enumerates
 // every SLENTRY instead of searching for one NID, because the inventory has to count what is there rather
 // than answer a lookup. ltp::find_subnode is left untouched.
-#include "ost2pst/msg/inventory.h"
+#include "openmailstudio/msg/inventory.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -23,21 +23,21 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/bth.h"
-#include "ost2pst/ltp/hn.h"
-#include "ost2pst/ltp/hn_block.h"
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/name_id.h"
-#include "ost2pst/ltp/node_open.h"
-#include "ost2pst/ltp/node_value.h"
-#include "ost2pst/ltp/pc.h"
-#include "ost2pst/ltp/tc.h"
-#include "ost2pst/ndb/layout.h"
-#include "ost2pst/ndb/report.h"
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/status.h"
+#include "openmailstudio/ltp/bth.h"
+#include "openmailstudio/ltp/hn.h"
+#include "openmailstudio/ltp/hn_block.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/name_id.h"
+#include "openmailstudio/ltp/node_open.h"
+#include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/tc.h"
+#include "openmailstudio/ndb/layout.h"
+#include "openmailstudio/ndb/report.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/status.h"
 
-namespace ost2pst::msg {
+namespace openmailstudio::msg {
 
 namespace {
 
@@ -1317,4 +1317,4 @@ util::Result<InventoryReport> build_inventory(const ltp::LtpReadReport &source, 
     return report;
 }
 
-} // namespace ost2pst::msg
+} // namespace openmailstudio::msg

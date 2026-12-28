@@ -7,12 +7,12 @@
 
 #include <wincrypt.h>
 
-#include "ost2pst/util/byte_view.h"
-#include "ost2pst/util/file_reader.h"
+#include "openmailstudio/util/byte_view.h"
+#include "openmailstudio/util/file_reader.h"
 
-namespace ost2pst::cli {
+namespace openmailstudio::cli {
 namespace {
-constexpr std::string_view magic = "OST2PST-ACCOUNT\x01";
+constexpr std::string_view magic = "OPENMAILSTUDIO-ACCOUNT\x01";
 constexpr size_t limit = 64 * 1024;
 constexpr std::array<uint32_t, 6> tags{0x65e20102, 0x300b0102, 0x1035001f,
                                        0x00710102, 0x8580001f, 0x8581001f};
@@ -117,4 +117,4 @@ util::Result<msg::MsgAccountValues> read_msg_account(const std::wstring& path,
         return bad("candidate.account_trailing", pos);
     return output;
 }
-} // namespace ost2pst::cli
+} // namespace openmailstudio::cli

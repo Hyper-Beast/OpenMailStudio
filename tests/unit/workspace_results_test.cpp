@@ -1,6 +1,6 @@
 #include "../../src/gui/workspace_results.h"
 
-using namespace ost2pst::gui;
+using namespace openmailstudio::gui;
 
 int main() {
     ws::WorkspaceResults db;

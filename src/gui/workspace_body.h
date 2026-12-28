@@ -4,15 +4,16 @@
 #include <shlwapi.h>
 #include <wrl/client.h>
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // A sibling HWND keeps the untrusted email renderer out of the application WebView
 // (separate environment/profile, no JS, web messages or host objects).
 class WorkspaceBody {
   public:
-    void initialize(HWND owner, OfflinePreview::Send send, std::shared_ptr<PreviewEnvironmentGroup> group) {
+    void initialize(HWND owner, OfflinePreview::Send send, std::shared_ptr<PreviewEnvironmentGroup> group,
+                    OfflinePreview::CopyMenu menu) {
         owner_ = owner;
         WNDCLASSW wc{};
-        wc.lpszClassName = L"OST2PSTWorkspaceBody";
+        wc.lpszClassName = L"OpenMailStudioWorkspaceBody";
         wc.lpfnWndProc = [](HWND h, UINT m, WPARAM w, LPARAM l) -> LRESULT {
             if (m==WM_NCCREATE)
                 SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(
@@ -34,6 +35,7 @@ class WorkspaceBody {
         panel_ = CreateWindowExW(0,wc.lpszClassName,nullptr,WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS,
                                  0,0,0,0,owner,nullptr,wc.hInstance,this);
         if (panel_) reader_ = std::make_unique<OfflinePreview>(panel_,std::move(send),std::move(group),PreviewSurface::workspace);
+        if (reader_) reader_->set_copy_menu(std::move(menu));
     }
     void select(uint32_t nid) {
         cancelFrame();
@@ -98,10 +100,17 @@ class WorkspaceBody {
         }
         position();
     }
+    void setViewportTop(LONG top) {
+        viewportTop_ = top;
+        position();
+    }
+    LONG viewportTop() const { return viewportTop_; }
     void position() {
         if (!panel_) return;
         RECT client{},box{};
         GetClientRect(owner_,&client);
+        // Body and menu coordinates are relative to the shell WebView.
+        client.bottom -= viewportTop_;
         if (IsIconic(owner_) || !IntersectRect(&box,&client,&rect_)) {
             if (pendingFrame_) cancelFrame(); // A hidden tab need not produce a compositor frame.
             hide();return;
@@ -114,7 +123,7 @@ class WorkspaceBody {
         reader_->bounds({0,0,w,h});
         // Keep the native surface at its final size *and visible* under the opaque shell.
         // Raising it after composition avoids the cold first-show allocation on screen.
-        SetWindowPos(panel_,present?HWND_TOP:HWND_BOTTOM,box.left,box.top,w,h,SWP_NOACTIVATE|SWP_SHOWWINDOW);
+        SetWindowPos(panel_,present?HWND_TOP:HWND_BOTTOM,box.left,box.top+viewportTop_,w,h,SWP_NOACTIVATE|SWP_SHOWWINDOW);
         if (phase==PreviewPhase::shown && !warm_ && !pendingFrame_) awaitFrame();
     }
     PictureSet takePictures() {
@@ -139,6 +148,7 @@ class WorkspaceBody {
         return phase;
     }
   private:
+    LONG viewportTop_ = 0;
     std::string lastTableMode_;
     RECT menu_{}, clippedBox_{}, clippedMenu_{};
     bool applyMenuClip(const RECT& box) {

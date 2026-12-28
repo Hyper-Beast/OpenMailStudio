@@ -1,10 +1,10 @@
 #include "eml_builder.h"
-#include "ost2pst/util/sha256.h"
+#include "openmailstudio/util/sha256.h"
 #include "source_text.h"
 #define NOMINMAX
 #include <windows.h>
 
-namespace ost2pst::msg::eml_detail {
+namespace openmailstudio::msg::eml_detail {
 std::string Build::mailbox(const Values& v, uint16_t name, uint16_t smtp, uint16_t kind,
                            uint16_t email, const char* role) {
     auto addr = heading(v, smtp);
@@ -15,7 +15,7 @@ std::string Build::mailbox(const Values& v, uint16_t name, uint16_t smtp, uint16
         if (auto resolved = resolution(type, original)) {
             addr = resolved->smtp;
             append_extra(
-                "X-OST2PST-Resolved-Address: " +
+                "X-OPENMAILSTUDIO-Resolved-Address: " +
                 words("{\"role\":" + json_string(role) + ",\"type\":" + json_string(type) +
                       ",\"address\":" + json_string(original) + ",\"smtp\":" + json_string(addr) +
                       ",\"source_nid\":" + std::to_string(resolved->source_nid) +
@@ -28,7 +28,7 @@ std::string Build::mailbox(const Values& v, uint16_t name, uint16_t smtp, uint16
         // group, never a made-up SMTP mailbox. Preserve every available source field.
         notices.insert(type.empty() && original.empty() ? "eml_export.address_missing"
                                                         : "eml_export.address_non_smtp");
-        append_extra("X-OST2PST-Source-Address: " +
+        append_extra("X-OPENMAILSTUDIO-Source-Address: " +
                      words("{\"role\":" + json_string(role) + ",\"name\":" + json_string(label) +
                            ",\"type\":" + json_string(type) +
                            ",\"address\":" + json_string(original) + "}") +
@@ -96,7 +96,7 @@ void Build::transport(const Values& v) {
             std::any_of(line.begin(), line.end(), [](unsigned char c) { return c >= 128; }) &&
             std::none_of(line.begin(), line.end(),
                          [](unsigned char c) { return c < 32 || c == 127; })) {
-            append_extra("X-OST2PST-Unparsed-Transport-Line: " + words(line) + "\r\n");
+            append_extra("X-OPENMAILSTUDIO-Unparsed-Transport-Line: " + words(line) + "\r\n");
             notices.insert("eml_export.transport_line_archived");
             continue;
         }
@@ -180,7 +180,7 @@ std::string Build::id(const Values& v, uint16_t tag, const char* raw_name, bool 
             return std::string{};
         }
         notices.insert("eml_export.identifier_mapped");
-        return "<ost2pst-" + util::sha256_hex(digest.digest()) + "@id.invalid>";
+        return "<openmailstudio-" + util::sha256_hex(digest.digest()) + "@id.invalid>";
     };
     // MAPI References can contain comma-separated msg-ids. Keep the source
     // field as provenance and emit RFC 5322's whitespace-separated list.
@@ -214,7 +214,7 @@ std::string Build::id(const Values& v, uint16_t tag, const char* raw_name, bool 
     if (!s.empty() && (opaque || canonical.empty() || !identifiers(canonical, single)))
         canonical = mapped(original);
     if (!s.empty() && canonical != s)
-        append_extra("X-OST2PST-Original-" + std::string(raw_name) + ": " + words(original) +
+        append_extra("X-OPENMAILSTUDIO-Original-" + std::string(raw_name) + ": " + words(original) +
                      "\r\n");
     s = std::move(canonical);
     // Fold between identifiers, never inside one.
@@ -261,7 +261,7 @@ std::string Build::headers(const SubsetMessage& m) {
         !archive_item)
         fail("eml_export.message_class");
     if (signed_message || voicemail || delivery_report)
-        append_extra("X-OST2PST-Message-Class: " + message_class + "\r\n");
+        append_extra("X-OPENMAILSTUDIO-Message-Class: " + message_class + "\r\n");
     if (message_template) {
         // MS-OXORULE 3.1.4.2.5: reply templates contain message subject/body;
         // saving that content does not reinstall a rule or activate automatic replies.
@@ -269,12 +269,12 @@ std::string Build::headers(const SubsetMessage& m) {
         const bool encode =
             message_class.size() > 52 || std::any_of(message_class.begin(), message_class.end(),
                                                      [](unsigned char c) { return c >= 127; });
-        append_extra("X-OST2PST-Message-Class: " + (encode ? words(message_class) : message_class) +
+        append_extra("X-OPENMAILSTUDIO-Message-Class: " + (encode ? words(message_class) : message_class) +
                      "\r\n");
     }
     if (source_record) {
         notices.insert("eml_export.source_record");
-        append_extra("X-OST2PST-Source-Record: " + message_class + "\r\n");
+        append_extra("X-OPENMAILSTUDIO-Source-Record: " + message_class + "\r\n");
     }
     std::string out = "Subject: " + words(heading(m.values, 0x0037)) + "\r\n";
     const bool represented =
@@ -296,11 +296,11 @@ std::string Build::headers(const SubsetMessage& m) {
     // PidTagCreationTime canonical property: 0x3007, PtypTime.
     if (!sent && (source_record || archive_item)) {
         sent = number(m.values, 0x3007, 0x0040, 8);
-        append_extra("X-OST2PST-Date-Source: record-creation-time\r\n");
+        append_extra("X-OPENMAILSTUDIO-Date-Source: record-creation-time\r\n");
     }
     // RFC 5322 Date has whole seconds. Retain finer source precision separately.
     if (sent % 10000000)
-        append_extra("X-OST2PST-Date-FileTime: " + std::to_string(sent) + "\r\n");
+        append_extra("X-OPENMAILSTUDIO-Date-FileTime: " + std::to_string(sent) + "\r\n");
     FILETIME ft{DWORD(sent), DWORD(sent >> 32)};
     SYSTEMTIME date{};
     const auto submit_property = find(m.values, 0x39);
@@ -321,7 +321,7 @@ std::string Build::headers(const SubsetMessage& m) {
     }
     if (archive_item) {
         notices.insert("eml_export.outlook_object_tnef");
-        append_extra("X-OST2PST-Message-Class: " + message_class + "\r\n");
+        append_extra("X-OPENMAILSTUDIO-Message-Class: " + message_class + "\r\n");
     }
     if ((m.recipient_table && !m.recipient_table_read) ||
         (!m.recipient_table && !m.recipients.empty()) || m.recipients.size() > 4096)
@@ -375,7 +375,7 @@ std::string Build::headers(const SubsetMessage& m) {
         if (phrase.starts_with("\"=?") && phrase.ends_with("?=\"") &&
             phrase.substr(1, phrase.size() - 2).find_first_of("\"\\") == std::string::npos) {
             value = phrase.substr(1, phrase.size() - 2) + " " + value.substr(open);
-            append_extra("X-OST2PST-Original-Reply-To: " + words(raw["reply-to"]) + "\r\n");
+            append_extra("X-OPENMAILSTUDIO-Original-Reply-To: " + words(raw["reply-to"]) + "\r\n");
         }
         if (!reply_mailbox(value) || (value != raw["reply-to"] &&
                                       value.size() + std::string_view("Reply-To: ").size() > 998))
@@ -390,4 +390,4 @@ std::string Build::headers(const SubsetMessage& m) {
         fail("eml_export.header_limit");
     return out;
 }
-} // namespace ost2pst::msg::eml_detail
+} // namespace openmailstudio::msg::eml_detail

@@ -1,11 +1,11 @@
 #include <filesystem>
 #include <iostream>
 
-#include "ost2pst/util/file_writer.h"
+#include "openmailstudio/util/file_writer.h"
 
 #include "../src/cli/rebuild_pst.h"
 
-using namespace ost2pst;
+using namespace openmailstudio;
 
 // Inject a synthetic replacement at the read-back boundary, without exposing a
 // fault switch in the shipping worker or opening its private file by name.

@@ -7,7 +7,7 @@
 
 #include "workspace_brand.h"
 
-namespace ost2pst::gui::webview {
+namespace openmailstudio::gui::webview {
 bool runtime_available() {
     LPWSTR version = nullptr;
     const auto hr = GetAvailableCoreWebView2BrowserVersionString(nullptr, &version);
@@ -82,4 +82,4 @@ RuntimeChoice ensure_runtime(HWND owner, const Strings& strings, RuntimeActions 
            : result == fallbackButton ? RuntimeChoice::fallback
                                       : RuntimeChoice::canceled;
 }
-} // namespace ost2pst::gui::webview
+} // namespace openmailstudio::gui::webview

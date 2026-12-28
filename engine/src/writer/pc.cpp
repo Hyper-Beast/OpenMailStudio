@@ -1,4 +1,4 @@
-#include "ost2pst/writer/pc.h"
+#include "openmailstudio/writer/pc.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -6,13 +6,13 @@
 #include <utility>
 #include <vector>
 
-#include "ost2pst/ltp/layout.h"
-#include "ost2pst/ltp/prop_type.h"
+#include "openmailstudio/ltp/layout.h"
+#include "openmailstudio/ltp/prop_type.h"
 
 #include "internal/compatibility.h"
 #include "internal/put.h"
 
-namespace ost2pst::writer {
+namespace openmailstudio::writer {
 
 using util::ErrorKind;
 using util::make_error;
@@ -244,4 +244,4 @@ Result<PcNode> build_pc(const std::vector<PcProperty>& properties, LocalNids& lo
     return node;
 }
 
-} // namespace ost2pst::writer
+} // namespace openmailstudio::writer

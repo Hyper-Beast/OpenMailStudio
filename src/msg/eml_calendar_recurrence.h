@@ -6,7 +6,7 @@
 
 // MS-OXOCAL 2.2.1.44.1-5. Bounded weekly AppointmentRecurrencePattern decoder.
 // Other pattern/calendar types remain explicit refusals, never single events.
-namespace ost2pst::msg::eml_calendar {
+namespace openmailstudio::msg::eml_calendar {
 struct Exception {
     uint32_t start{}, end{}, original{};
     uint16_t flags{};
@@ -175,4 +175,4 @@ inline util::Result<Weekly> weekly(util::ByteView bytes) {
         return recurrence_error();
     return w;
 }
-} // namespace ost2pst::msg::eml_calendar
+} // namespace openmailstudio::msg::eml_calendar

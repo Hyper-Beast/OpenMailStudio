@@ -7,7 +7,7 @@
 
 #include "browse_protocol.h"
 
-namespace ost2pst::gui::ws {
+namespace openmailstudio::gui::ws {
 // The WebView profile is disposable. Store one explicit preset per registry value.
 // No source/session identifiers or result records are accepted by this schema.
 inline bool valid_preset(const Json& v) {
@@ -108,4 +108,4 @@ inline bool named_searches(HKEY settings, std::string_view op, const std::wstrin
     }
     return true;
 }
-} // namespace ost2pst::gui::ws
+} // namespace openmailstudio::gui::ws
