@@ -1,4 +1,4 @@
-# OpenMailStudio — 免費的 Windows OST 和 PST 檢視器
+# OpenMailStudio — 免費 OST、PST 檢視器與 OST 轉 PST 工具
 
 [English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · **繁體中文** · [日本語](../../docs/i18n/README.ja-JP.md) · [한국어](../../docs/i18n/README.ko-KR.md) · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
 
@@ -9,6 +9,12 @@ OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件
 **[下載內含 WebView2 的離線版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 適用於未安裝執行階段的電腦。 [Windows 10 使用說明](../WebView2-README.md)
 
 ![預覽 HTML 郵件](../../docs/screenshots/02-message.png)
+
+## 原本的 Exchange 帳戶已刪除，還能開啟 OST 或舊的 PST 備份嗎？
+
+可以。直接用 OpenMailStudio 開啟本機副本，無須安裝 Outlook 或登入原帳戶。支援 Unicode OST（含 4 KiB 分頁的 v36）和 Unicode PST（512 位元組分頁的 v23），不支援舊式 ANSI PST。只能讀取本機已有的內容，無法取回僅存於伺服器的郵件。
+
+匯出郵件沒有數量配額，單一附件上限為 150 MiB。 [搜尋與匯出實測（英文）](../verification.md) · [命令列轉換工具 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 快速入門
 

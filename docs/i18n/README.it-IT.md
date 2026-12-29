@@ -1,4 +1,4 @@
-# OpenMailStudio — Visualizzatore gratuito di OST e PST per Windows
+# OpenMailStudio — Visualizzatore OST e PST e convertitore da OST a PST gratuiti
 
 [English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · [繁體中文](../../docs/i18n/README.zh-TW.md) · [日本語](../../docs/i18n/README.ja-JP.md) · [한국어](../../docs/i18n/README.ko-KR.md) · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · **Italiano** · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
 
@@ -9,6 +9,12 @@ OpenMailStudio è un visualizzatore di email e convertitore da OST a PST **compl
 **[ZIP offline con WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Per PC senza WebView2 installato. [Istruzioni per Windows 10](../WebView2-README.md)
 
 ![Anteprima HTML](../../docs/screenshots/02-message.png)
+
+## Posso aprire un file OST o un vecchio backup PST dopo la rimozione del mio account Exchange?
+
+Sì. Apri direttamente una copia locale senza Outlook né l’account originale. Sono supportati i file OST Unicode (inclusa la v36 con pagine da 4 KiB) e PST Unicode (v23 con pagine da 512 byte). Non puoi leggere i vecchi PST ANSI o i messaggi rimasti solo sul server.
+
+Non ci sono quote sul numero di messaggi esportati. Il limite per ogni allegato è di 150 MiB. [Test di ricerca ed esportazione (in inglese)](../verification.md) · [Conversione da riga di comando con OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## Primi passi
 

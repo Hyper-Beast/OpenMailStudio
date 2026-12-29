@@ -1,4 +1,4 @@
-# OpenMailStudio — Windows용 무료 OST 및 PST 뷰어
+# OpenMailStudio — 무료 OST·PST 뷰어 및 OST에서 PST로 변환하는 도구
 
 [English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · [繁體中文](../../docs/i18n/README.zh-TW.md) · [日本語](../../docs/i18n/README.ja-JP.md) · **한국어** · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
 
@@ -9,6 +9,12 @@ OpenMailStudio는 Windows x64용 **완전 무료 오픈 소스** 이메일 뷰�
 **[WebView2가 포함된 오프라인 버전](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 런타임이 설치되지 않은 PC에서 사용하세요. [Windows 10 안내](../WebView2-README.md)
 
 ![HTML 메일 미리 보기](../../docs/screenshots/02-message.png)
+
+## Exchange 계정을 삭제한 후에도 OST 파일이나 예전 PST 백업을 열 수 있나요?
+
+네. Outlook이나 기존 계정 없이 로컬 복사본을 바로 열 수 있습니다. 유니코드 OST(4 KiB 페이지를 사용하는 v36 포함)와 유니코드 PST(512바이트 페이지를 사용하는 v23)를 지원합니다. 구형 ANSI PST는 지원하지 않으며 서버에만 있는 메일은 읽을 수 없습니다.
+
+메일 내보내기 건수에는 제한이 없습니다. 첨부 파일 하나의 크기 제한은 150 MiB입니다. [검색 및 내보내기 테스트 결과(영어)](../verification.md) · [명령줄 변환 도구 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 시작하기
 

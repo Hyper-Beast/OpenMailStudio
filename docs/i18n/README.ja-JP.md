@@ -1,4 +1,4 @@
-# OpenMailStudio — Windows 用の無料 OST・PST ビューアー
+# OpenMailStudio — 無料の OST・PST ビューアー兼 OST から PST への変換ツール
 
 [English](../../README.md) · [简体中文](../../docs/i18n/README.zh-CN.md) · [繁體中文](../../docs/i18n/README.zh-TW.md) · **日本語** · [한국어](../../docs/i18n/README.ko-KR.md) · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
 
@@ -9,6 +9,12 @@ OpenMailStudio は Windows x64 向けの**完全無料のオープンソース**
 **[WebView2 同梱のオフライン版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — ランタイムが未インストールの PC 向けです。 [Windows 10 の手順](../WebView2-README.md)
 
 ![HTML メールのプレビュー](../../docs/screenshots/02-message.png)
+
+## Exchange アカウントを削除した後も OST や古い PST バックアップを開けますか？
+
+はい。Outlook や元のアカウントは不要です。手元のコピーを直接開いてください。Unicode OST（4 KiB ページの v36 を含む）と Unicode PST（512 バイトページの v23）に対応しています。旧形式の ANSI PST や、サーバーにしか残っていないメールは読めません。
+
+メールのエクスポート件数に制限はありません。添付ファイルの上限は 1 件あたり 150 MiB です。 [検索とエクスポートの実測結果（英語）](../verification.md) · [コマンドライン変換ツール OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 使い始めるには
 

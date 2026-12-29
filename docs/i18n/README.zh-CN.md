@@ -1,4 +1,4 @@
-# OpenMailStudio — 免费的 Windows OST 和 PST 查看器
+# OpenMailStudio — 免费 OST、PST 查看器和 OST 转 PST 工具
 
 [English](../../README.md) · **简体中文** · [繁體中文](../../docs/i18n/README.zh-TW.md) · [日本語](../../docs/i18n/README.ja-JP.md) · [한국어](../../docs/i18n/README.ko-KR.md) · [Deutsch](../../docs/i18n/README.de-DE.md) · [Français](../../docs/i18n/README.fr-FR.md) · [Español](../../docs/i18n/README.es-ES.md) · [Italiano](../../docs/i18n/README.it-IT.md) · [Português (Brasil)](../../docs/i18n/README.pt-BR.md)
 
@@ -9,6 +9,12 @@ OpenMailStudio 是一款**完全免费、开源**的 Windows x64 邮件查看器
 **[下载自带 WebView2 的离线版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 适合未安装运行库的电脑。 [Windows 10 使用说明](../WebView2-README.md)
 
 ![HTML 邮件预览](../../docs/screenshots/02-message.png)
+
+## 原 Exchange 账号已删除，还能打开 OST 或旧 PST 备份吗？
+
+可以。用 OpenMailStudio 直接打开本地副本，无需安装 Outlook 或登录原账号。支持 Unicode OST（包括 4 KiB 页的 v36）和 Unicode PST（512 字节页的 v23），不支持旧版 ANSI PST。只能读取已缓存的内容，无法找回仅保存在服务器上的邮件。
+
+导出邮件没有数量配额，单个附件上限为 150 MiB。 [搜索和导出实测（英文）](../verification.md) · [命令行转换工具 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 快速开始
 

@@ -1,8 +1,10 @@
-# OpenMailStudio — Free OST and PST viewer for Windows
+# OpenMailStudio — Free OST Viewer, PST Viewer and OST to PST Converter
 
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja-JP.md) · [한국어](docs/i18n/README.ko-KR.md) · [Deutsch](docs/i18n/README.de-DE.md) · [Français](docs/i18n/README.fr-FR.md) · [Español](docs/i18n/README.es-ES.md) · [Italiano](docs/i18n/README.it-IT.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md)
 
-OpenMailStudio is a **completely free, open-source** email viewer and OST to PST converter for Windows x64. Open OST, PST, MSG and EML files offline without Outlook, a mailbox login or an upload.
+OpenMailStudio is a **free, open-source OST viewer, PST viewer and OST to PST converter for Windows x64**. Open a supported orphaned OST or an old PST backup without Microsoft Outlook, Exchange access or the original email account. You can read only what is available in the local file.
+
+Search message bodies across mailboxes, extract attachments and export email to PDF, EML or MSG offline. **All features are free**, with no trial, registration, paid upgrades or export quotas. [GPL-3.0-only](LICENSE) · [Supported formats](#what-outlook-file-formats-are-supported) · [Test results](#what-have-we-tested)
 
 **[Download the portable ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [All releases](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
@@ -10,7 +12,7 @@ OpenMailStudio is a **completely free, open-source** email viewer and OST to PST
 
 **[How to search your email with AI](docs/mcp-local.md)** — Connect ChatGPT (Codex), Claude Desktop or DeepSeek Harness and try the sample prompts.
 
-![HTML email preview](docs/screenshots/02-message.png)
+![An HTML reply in OpenMailStudio with a quoted email, a table and an inline image](docs/screenshots/02-message.png)
 
 ## Getting started
 
@@ -18,7 +20,45 @@ Extract the entire ZIP to a new local folder and run **OpenMailStudio.exe**. The
 
 ## Is every feature really free?
 
-Yes. All features are completely free, and we have no plans to charge for them. There is no trial period, paid upgrade, subscription or product account. Donations are optional. The local MCP server is free too.
+Yes. All features are completely free, and we have no plans to charge for them. No subscription or product account is required. Donations are optional.
+
+| Task | Included for free |
+| --- | --- |
+| Open Outlook files | Read local OST, PST, MSG and EML files without uploading them |
+| Find messages | Search subjects, senders, recipients and message bodies across multiple mailboxes |
+| Save attachments | Filter, extract in bulk, group files and skip duplicate content |
+| Export email | Save individual messages as PDF, EML or MSG, or combine messages into a PDF |
+| Convert OST to PST | Convert a whole mailbox or select folders and messages |
+| Manage PST archives | Check, repair, split and merge into new files |
+| Automate local tasks | Use the [local MCP server](docs/mcp-local.md) with a client you authorize |
+
+There is no paid tier or quota on the number of messages you can export. [Technical limits](#what-are-the-limitations-of-openmailstudio) still apply, including 150 MiB per attachment.
+
+## How do I open an OST file without Outlook?
+
+Close Outlook if it is running, copy the OST to a local drive and open the copy in OpenMailStudio. Select a folder to read mail or search across the mailbox. You can view messages directly without converting the OST to PST.
+
+### Can I open an orphaned OST after my Exchange account was deleted?
+
+Yes, if you have permission to read the file and it uses a supported format. OpenMailStudio reads the local cache without signing in. If Outlook downloaded only headers or a limited date range, server-only messages and missing bodies cannot be recovered from that file.
+
+## How do I open a PST file or old Outlook backup without installing Outlook?
+
+Open a copy of the Unicode PST in OpenMailStudio. Browse folders, search for a sender or select **Include body** to find a phrase in a message. You do not need to import the archive into a live mailbox. Older ANSI PST files are unsupported.
+
+## What Outlook file formats are supported?
+
+| File | What the viewer can read |
+| --- | --- |
+| OST | Supported Unicode offline caches, including the 4 KiB page layout (version 36) |
+| PST | Unicode archives with 512-byte pages (version 23), including Permute-encoded PSTs for browsing |
+| MSG and EML | Individual messages and supported message attachments in the built-in reader |
+
+Compatibility depends on the file structure and encoding. See the [header checks](engine/src/ndb/header.cpp) and [page layout detection](engine/src/ndb/profile.cpp).
+
+### What are the limitations of OpenMailStudio?
+
+ANSI files, Windows Information Protection (version 37) and unsupported encryption are outside the supported formats. The read-only PST checker cannot check Permute-encoded files. Repair can recover only verifiable items. Missing data, unsupported message formats, disk space and memory can limit an export. Review the report before relying on the output.
 
 ## What can I preview without Outlook?
 
@@ -36,13 +76,19 @@ Right-click one or more messages. Save separate files or combine the selection i
 
 ## Can I extract attachments in bulk and skip duplicates?
 
+To extract attachments from a PST or OST, open **Attachment Center**, select the mailbox and search without a filename filter. Select all matching attachments and save them to a new folder. Check the result for skipped or unreadable items.
+
 In **Attachment Center**, try `*.pdf -draft` to exclude drafts. Filter by file type, sender or date, open the original message, group files by sender, rename them and skip identical content. Export the inventory as CSV. Search covers filenames and mail metadata only. The per-attachment limit is 150 MiB.
 
 [![Attachment Center](docs/screenshots/08-attachments.png)](docs/screenshots/08-attachments.png)
 
 ## How do I convert OST to PST for free?
 
-Choose the whole mailbox or select folders, dates, senders and keywords. Write to a new PST and check the report. To resume, keep the working files, original inputs, settings and destination unchanged. Conversion cannot recreate mail missing from the local cache.
+Choose the OST to PST converter and open a copy of your OST. Choose the whole mailbox or select folders, dates, senders and keywords. Write to a new PST, check the report and reopen the output to verify the messages and attachments. To resume, keep the working files, original inputs, settings and destination unchanged.
+
+### Is there a free OST to PST converter without export quotas?
+
+Yes. OpenMailStudio includes full and selective conversion without a per-folder trial limit. For a dedicated Windows wizard or command-line conversion, use [OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage) from the same developer. OpenMailStudio integrates its [conversion engine](engine/README.md) and adds direct viewing, search and archive tools.
 
 ## Can I check, repair, split or merge PST files?
 
@@ -59,6 +105,18 @@ You can ask follow-up questions, export matches and check job progress in the sa
 ## Do I need to pay for a third-party AI service?
 
 No AI service is required to use OpenMailStudio. If you connect an AI client, its provider may charge for a subscription or token usage. OpenMailStudio includes no AI credits.
+
+## What have we tested?
+
+We ran the portable Windows x64 release on synthetic PST files. See the [reproducible test and hardware details](docs/verification.md).
+
+| Test | Observed result |
+| --- | --- |
+| Search **40,000 messages** including plain text, HTML and compressed RTF bodies | The expected count of 168 matches in all six searches, each taking 1.70–2.03 seconds |
+| Export **10,000 plain-text messages** without attachments to EML | 10,000 files in 37.2 seconds on the verification run. All subjects and plain-text bodies matched the generated values |
+| Try the same export on 10,000 minimal search records missing send times | All 10,000 were reported as unsupported. No EML files were written |
+
+For historical OST conversion measurements, see [OST2PST’s separate results](https://github.com/Hyper-Beast/OST2PST#measured-results). Those timings apply to that converter and its test files.
 
 ## Screenshots
 

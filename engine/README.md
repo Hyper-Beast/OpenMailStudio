@@ -1,6 +1,6 @@
 # OpenMailStudio 转换引擎
 
-本目录是主程序的组成部分。源码基线来自已归档的 [OST2PST](https://github.com/Hyper-Beast/OST2PST)，主线提交 `3ba505ccd7a192b95ffd2fb1c51531a314482d7c`，引擎代码对应 `v1.3.0.0`。独立版本记录保留在原仓库。
+本目录是主程序的组成部分。源码基线来自 [OST2PST](https://github.com/Hyper-Beast/OST2PST) 的主线提交 [`3ba505c`](https://github.com/Hyper-Beast/OST2PST/tree/3ba505ccd7a192b95ffd2fb1c51531a314482d7c)，引擎代码对应 `v1.3.0.0`。独立版本记录保留在原仓库。
 
 在项目根目录按 [OpenMailStudio 构建说明](../README.md#build-and-test)编译。引擎的 [CMake 配置](CMakeLists.txt)只构建静态库，应用通过 `OpenMailStudio::Converter` 链接转换入口。应用入口、窗口资源和发行版本由根项目管理。
 
