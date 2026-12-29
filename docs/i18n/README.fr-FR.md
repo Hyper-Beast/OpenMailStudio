@@ -46,6 +46,10 @@ Effectuez une vérification en lecture seule ou analysez un PST endommagé pour 
 
 ## Un assistant IA peut-il rechercher mes courriels ?
 
+[Configurer un assistant IA et essayer les exemples (en anglais)](../mcp-local.md)
+
+> Avec OpenMailStudio, cherche dans `D:\Mail\sample.pst` les pièces jointes PDF reçues le mois dernier. Donne-moi d’abord uniquement leur nombre.
+
 Autorisez séparément Codex, Claude Desktop ou DeepSeek Harness dans MCP. Lancez des recherches, exportez les résultats, suivez les tâches et révoquez les accès. Les clients autorisés peuvent lire les archives accessibles même fermées et transmettre des données à leur fournisseur. La consultation et la conversion fonctionnent localement sans IA.
 
 ## Les services d’IA externes sont-ils payants ?

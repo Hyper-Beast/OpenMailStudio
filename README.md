@@ -6,6 +6,8 @@ OpenMailStudio is a **completely free, open-source** email viewer and OST to PST
 
 **[Download the portable ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [All releases](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[How to search your email with AI](docs/mcp-local.md)** — Connect ChatGPT (Codex), Claude Desktop or DeepSeek Harness and try the sample prompts.
+
 ![HTML email preview](docs/screenshots/02-message.png)
 
 ## Getting started
@@ -46,7 +48,11 @@ Run a read-only check or scan a damaged PST and save verified messages to a new 
 
 ## Can an AI assistant search my mail?
 
-Authorize Codex, Claude Desktop or DeepSeek Harness individually in MCP. Search archives, export results, review jobs and revoke access. Authorized clients can read accessible archives even when closed and may send data to their providers. Ordinary viewing and conversion run locally without AI.
+Open **MCP service** in the sidebar and authorize a trusted client. Follow the [AI setup guide](docs/mcp-local.md) for your client, then try this prompt with your own mailbox path.
+
+> Use OpenMailStudio to find PDF attachments I received last month in `D:\Mail\sample.pst`. Give me just the count for now.
+
+You can ask follow-up questions, export matches and check job progress in the same conversation. Authorized clients can read accessible archives even when closed and may send data to their providers. Revoke access from **MCP service**. Ordinary viewing and conversion run locally without AI.
 
 ## Do I need to pay for a third-party AI service?
 

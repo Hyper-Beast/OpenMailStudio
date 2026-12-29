@@ -46,6 +46,10 @@ OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件
 
 ## AI 助理能搜尋我的郵件嗎？
 
+[查看 AI 設定指南與對話範例（英文）](../mcp-local.md)
+
+> 用 OpenMailStudio 在 `D:\Mail\sample.pst`中找出上個月收到的 PDF 附件，先只告訴我數量。
+
 在 MCP 中分別授權 Codex、Claude Desktop 或 DeepSeek Harness，即可查詢封存檔、匯出結果、檢視工作及撤銷授權。已授權的用戶端能讀取有權存取的封存檔，包括尚未開啟的檔案，也可能向服務商傳送資料。一般閱讀和轉換都在本機完成，無須 AI。
 
 ## 使用第三方 AI 需要付費嗎？

@@ -75,7 +75,7 @@ AttachmentTarget attachment_target(const std::wstring& name) {
     if (dot == name.npos)
         return AttachmentTarget::saveOnly;
     const auto ext = name.c_str() + dot;
-    // Windows may associate these files with this executable and start a second workspace.
+    // Open attached messages in the reader regardless of Windows file associations.
     if (!_wcsicmp(ext, L".msg") || !_wcsicmp(ext, L".eml"))
         return AttachmentTarget::reader;
     // AssocIsDangerous expects the association (".ext"), not the filename.

@@ -46,6 +46,10 @@ ZIP 파일의 압축을 모두 풀고 **OpenMailStudio.exe** 를 실행하세요
 
 ## AI 도우미로 메일을 검색할 수 있나요?
 
+[AI 설정 방법과 대화 예시 보기(영어)](../mcp-local.md)
+
+> OpenMailStudio로 `D:\Mail\sample.pst`에서 지난달에 받은 PDF 첨부 파일을 찾아 우선 개수만 알려 주세요.
+
 MCP에서 Codex, Claude Desktop 또는 DeepSeek Harness에 개별적으로 권한을 부여하세요. 검색, 결과 내보내기, 작업 검토 및 권한 취소가 가능합니다. 승인된 클라이언트는 열지 않은 보관 파일에도 접근할 수 있고 서비스 제공업체에 데이터를 보낼 수 있습니다. 일반 열람과 변환은 AI 없이 로컬에서 처리합니다.
 
 ## 외부 AI 서비스는 유료인가요?

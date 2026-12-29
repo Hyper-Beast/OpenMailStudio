@@ -38,6 +38,8 @@ def identity(manifest):
     if ((ident["Name"], ident["Publisher"], ident["ProcessorArchitecture"]) != (NAME, PUBLISHER, "x64")
             or len(apps) != 1 or apps[0].get("Executable") != ENTRY):
         raise ValueError("Wrong product identity, architecture or application entry")
+    if root.find(".//{*}Extension[@Category='windows.fileTypeAssociation']") is not None:
+        raise ValueError("OpenMailStudio must not register Windows file associations")
     aliases = apps[0].findall("./{*}Extensions/{*}Extension[@Category='windows.appExecutionAlias']")
     if (len(aliases) != 1 or aliases[0].get("Executable") != ENTRY or
             [a.get("Alias") for a in aliases[0].iter() if a.tag.endswith("}ExecutionAlias")] != ["OpenMailStudioMcp.exe"]):

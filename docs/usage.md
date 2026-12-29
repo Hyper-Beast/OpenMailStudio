@@ -4,6 +4,8 @@
 
 ## Search and read mail
 
+OpenMailStudio does not register Windows file associations for MSG, EML, OST or PST files. Open these files from within the app. Attached MSG and EML messages open in the built-in reader regardless of your Windows defaults. Other supported attachments open with the default Windows application for that file type.
+
 When you open a mailbox or enter the multi-mailbox workspace, OpenMailStudio uses available memory and the number of logical processors to set the memory limit for background readers and the number of decoding threads for searches.
 
 Open an OST or PST and select a folder in the sidebar to narrow your search. By default, keywords match the subject, sender and recipients. Select **Include body** to read each message individually. If some content is missing from the cache, check how many messages the search could not examine.

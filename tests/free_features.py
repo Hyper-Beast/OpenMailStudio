@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import xml.etree.ElementTree as ET
 
 from center_fixture import Worker, ok
 from mcp_test import Client, fixtures, run, source
@@ -41,7 +42,9 @@ def verify(root, worker, builder, release):
         desktop.close()
 
     with Client(release, token) as app:
-        assert app.version == "1.0.0", app.version
+        manifest = Path(__file__).resolve().parents[1] / "store/windows/AppxManifest.xml"
+        expected = ET.parse(manifest).find("{*}Identity").get("Version").removesuffix(".0")
+        assert app.version == expected, app.version
         for _ in range(51):
             count = run(app, "search_messages", sources=[source(root, 21)], view="count")
             assert count["total"] == 21 and count["coverage"] == "complete"

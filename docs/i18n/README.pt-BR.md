@@ -46,6 +46,10 @@ Execute uma verificação somente leitura ou examine um PST danificado e salve a
 
 ## Um assistente de IA pode pesquisar meus emails?
 
+[Configure seu assistente de IA e teste os exemplos (em inglês)](../mcp-local.md)
+
+> Use o OpenMailStudio para encontrar em `D:\Mail\sample.pst` os anexos em PDF que recebi no mês passado. Por enquanto, diga apenas quantos são.
+
 Autorize individualmente o Codex, o Claude Desktop ou o DeepSeek Harness no MCP. Pesquise, exporte resultados, acompanhe tarefas e revogue o acesso. Clientes autorizados podem ler arquivos acessíveis mesmo fechados e enviar dados aos provedores. A leitura e a conversão comuns funcionam localmente sem IA.
 
 ## É preciso pagar por serviços externos de IA?

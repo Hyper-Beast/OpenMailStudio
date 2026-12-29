@@ -46,6 +46,10 @@ Prüfen Sie eine PST schreibgeschützt oder scannen Sie eine beschädigte Datei 
 
 ## Kann ein KI-Assistent meine E-Mails durchsuchen?
 
+[KI einrichten und Beispielanfragen ausprobieren (Englisch)](../mcp-local.md)
+
+> Suche mit OpenMailStudio in `D:\Mail\sample.pst` nach PDF-Anhängen, die ich letzten Monat erhalten habe. Nenne mir zunächst nur die Anzahl.
+
 Autorisieren Sie Codex, Claude Desktop oder DeepSeek Harness einzeln über MCP. Sie können suchen, Ergebnisse exportieren, Aufträge prüfen und Zugriffe widerrufen. Autorisierte Clients können auch geschlossene, zugängliche Archive lesen und Daten an ihre Anbieter übermitteln. Lesen und Konvertieren funktionieren lokal ohne KI.
 
 ## Kostet ein externer KI-Dienst extra?
