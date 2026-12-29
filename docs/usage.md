@@ -135,7 +135,18 @@ If the index is damaged but folders are still readable, you can view messages an
 
 Deep recovery and deleted mail support Unicode PST and OST layouts with version 23, and 4 KB OST files with version 36. Both modes read the source without modifying it. They exclude hidden associated items and skip unresolved version conflicts. Overwritten data cannot be reconstructed. An OST contains only locally cached data.
 
-If the entire message index is missing, **Deep recovery** can sometimes reconnect allocated data blocks using surviving folder tables, message properties, sizes and local references. This works best when the index was lost but the data blocks are intact. The results panel flags reconstructed associations. Check the attachments and folder of each message. Unclear folder assignments appear under `Uncertain origin`. A damaged file signature is accepted only when both header checksums and both index roots can be verified.
+If the message index is missing, **Deep recovery** can sometimes reconnect allocated data blocks using surviving folder tables, message properties, sizes and local references. For a missing PST index leaf it also checks the key range in the parent page, the message EntryID and the original folder listing. Existing index entries take precedence. Unclear folder assignments appear under `Uncertain origin`. A damaged file signature is accepted only when both header checksums and both index roots can be verified.
+
+For a listed message that fails normal extraction, **Deep recovery** can also try one correction per message in memory.
+
+- Infer a single flipped bit in the message property context signature or a binary attachment block. Only one bit position may match the original block checksum. Multiple damaged bits can sometimes give the same checksum, so verify the result independently.
+- Reconnect one detached attachment or restore a damaged binary property identifier. The attachment table, message and attachment sizes, and block ownership must agree. The reader skips ambiguous matches.
+
+These extra checks support unencoded Unicode PSTs (version 23), including large archives. They require a verifiable active index and exclusive ownership of the affected blocks. They can cover messages without attachments and messages with several ordinary file attachments. The reader matches each attachment to its table row by ID, even when multiple files have the same name. It checks small external payloads and both levels of a large attachment's data tree. It can verify intact inline files alongside a damaged attachment. It skips ambiguous links, shared blocks and multiple corrections to the same message.
+
+Expand **Messages to check** in the results. Use **Previous** and **Next** to review inferred corrections, reconstructed index entries, body-only copies and skipped messages. Each entry shows the reason, the subject when readable and the source node ID (NID). An ID can change when you save to a new PST. Only messages the scanner can identify have individual entries. A count of suspect blocks does not tell you how many messages are damaged.
+
+Check the subject, folder and attachment contents before relying on a recovered message. Strict repair and deleted mail do not apply inferred corrections.
 
 The optional **Keep readable bodies** setting is off by default. It can save readable plain text or HTML and selected headers from incomplete messages. These copies appear in `Partial - body only` or `Possibly deleted - body only`. They omit all attachments and recipient tables, even if parts of those tables were readable. Inline images may be missing.
 

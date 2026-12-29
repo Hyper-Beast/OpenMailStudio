@@ -20,8 +20,10 @@ const folderOnly=process.argv[2]==='--folder-gate';
 const headerOnly=process.argv[2]==='--header-gate';
 // --deep-gate EXE no-bbt.pst example-2013.ost NEW_DIR
 const deepOnly=process.argv[2]==='--deep-gate';
+// --review-gate EXE generated one-nbt-leaf.pst bad-attachment.pst NEW_DIR
+const reviewOnly=process.argv[2]==='--review-gate';
 const spaceOnly=process.argv[2]==='--space-gate'; // EXE large-PST new-dir-on-small-volume evidence-dir
-const args=process.argv.slice(scanOnly||quickOnly||folderOnly||headerOnly||spaceOnly||deepOnly?3:2);
+const args=process.argv.slice(scanOnly||quickOnly||folderOnly||headerOnly||spaceOnly||deepOnly||reviewOnly?3:2);
 const [exe,broken,bad,out,syntheticOst,large]=args.map(p=>resolve(p));
 await mkdir(out);
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
@@ -139,6 +141,35 @@ async function main(){try {
   const titles=JSON.parse(execFileSync('python',[fileURLToPath(new URL('../../tests/tools/workspace_windows.py',import.meta.url)),String(app.pid)]));
   assert.ok(titles.some(win=>win.reader && win.title==='OpenMailStudio · '+t('pst_recovery')),JSON.stringify(titles));
   const scan=button(w,'startRecovery'),pick=w.locator('[data-pick=pst]');
+  if(reviewOnly){
+    const review=w.locator('.recovery-review');
+    await pick.click();native(broken);
+    await w.getByRole('radio',{name:t('deepMode')}).check();await scan.click();
+    await expect(w.locator('.recovery-results dd').first()).toHaveText('24');
+    await review.locator('summary').click();
+    await expect(review.locator('li')).toHaveCount(12);
+    await expect(review).toContainText(t('reviewIndex'));
+    await button(review,'next').click();
+    await expect(review.locator('li')).toHaveCount(3);
+    await expect(review).toContainText('Recovery sample');
+    await expect(button(review,'next')).toBeDisabled();
+    const aboveFooter=async()=>expect.poll(()=>review.evaluate(e=>
+      e.querySelector('li').getBoundingClientRect().bottom <=
+      document.querySelector('.recovery-page footer').getBoundingClientRect().top)).toBe(true);
+    await aboveFooter();
+    await w.screenshot({path:join(out,'second-page.png')});
+    await pick.click();native(bad);await expect(pick).toContainText(bad);
+    await expect(review).toHaveCount(0);
+    await scan.click();await review.locator('summary').click();
+    await expect(review.locator('li')).toHaveCount(1);
+    await expect(review).toContainText(t('reviewBit'));
+    await expect(review).toContainText('Recovery sample');
+    await aboveFooter();
+    await w.screenshot({path:join(out,'correction.png')});
+    assert.deepEqual(await Promise.all([broken,bad].map(sha)),hashes);
+    native('--exit');await expect.poll(()=>app.exitCode,{timeout:15000}).toBe(0);
+    console.log('PASS native review paging, replacement, correction and source checks');return;
+  }
   if(deepOnly){
     await pick.click();native(broken);
     const mode=key=>w.getByRole('radio',{name:t(key)});

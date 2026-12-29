@@ -71,13 +71,13 @@ O modo **Mensagens excluídas** procura emails que já não aparecem nas listas 
 
 ### Como a recuperação profunda se compara ao OST/PST Studio?
 
-Reabrimos os arquivos de saída de **31 testes** (25 PST e 6 OST) e comparamos as mensagens com as originais. O OpenMailStudio recuperou mais mensagens que correspondiam às originais em **5 testes**. Os dois programas empataram nos outros **26**.
+Reabrimos os arquivos de saída de **31 testes** (25 PST e 6 OST) e comparamos as mensagens com as originais. A [versão compilada do código-fonte](../verification.md#source-build-retest) obteve mais correspondências que o OST/PST Studio em **11 testes** e empatou em **20**. A versão publicada 1.1.0 aparece em uma coluna separada.
 
-| Mensagens que corresponderam às originais por teste | OpenMailStudio 1.1.0 · Recuperação profunda | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| Todas | 25 | 20 |
-| Algumas | 6 | 6 |
-| Nenhuma | 0 | 5 |
+| Mensagens que corresponderam às originais por teste | OpenMailStudio · Compilação do código-fonte · Recuperação profunda | OpenMailStudio 1.1.0 · Recuperação profunda | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| Todas | 31 | 25 | 20 |
+| Algumas | 0 | 6 | 6 |
+| Nenhuma | 0 | 0 | 5 |
 
 Os testes incluem amostras de controle e cópias danificadas de quatro arquivos de origem. Esses resultados não permitem estimar a probabilidade de recuperar emails excluídos. [Todos os 31 resultados e o método de teste (em inglês)](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -123,7 +123,7 @@ Instale o Visual Studio 2022 ou 2026 com desenvolvimento para desktop em C++, Wi
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

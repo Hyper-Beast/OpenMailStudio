@@ -4,6 +4,33 @@
 
 ## OST and PST recovery comparison
 
+### Source build retest
+
+We reran the [same 31 inputs](recovery-results.csv) on December 29, 2026 with a local Windows x64 build of the updated source. We compared the rebuilt files with the original messages using the [scoring rules below](#inputs-and-scoring). The source build matched every reference message in **31 of 31 cases**. It matched more messages than OST/PST Studio 0.1.4 `--salvage` in **11 cases** and tied in **20**. These are development fixtures derived from four sources, with repeated messages across variants. They cannot predict recovery rates for other files or deleted mail.
+
+The six changes from the 1.1.0 baseline are listed below. All other match counts in the CSV stayed the same. The separate strict repair and deleted mail scans also retained their previous results.
+
+| Synthetic PST case in CSV | Source build | OpenMailStudio 1.1.0 | OST/PST Studio 0.1.4 `--salvage` |
+| --- | ---: | ---: | ---: |
+| `one-nbt-leaf` · one message index page erased | 24/24 | 9/24 | 9/24 |
+| `bad-attachment` · one bit flipped in attachment data | 24/24 | 23/24 | 23/24 |
+| `bad-item` · damaged message property context signature | 3/3 | 2/3 | 2/3 |
+| `orphan-row` · missing attachment reference | 3/3 | 2/3 | 2/3 |
+| `missing-data` · damaged attachment property identifier | 3/3 | 2/3 | 2/3 |
+| `bad-stream` · one bit flipped in an attachment stream | 3/3 | 2/3 | 2/3 |
+
+Each of the six PST outputs was byte-identical to a rebuild of its undamaged control with the same writer. We also exported the additional 20 messages as EML and compared each subject and attachment with its reference. The original input hashes stayed unchanged. See [the recovery guide](usage.md#recover-messages-to-a-new-pst) for the checks and limitations on inferred corrections.
+
+### Large archives and attachment tests
+
+The [scale test](../tests/tools/check_recovery_scale.py) generated a 20.80 GiB Unicode PST containing 5,120 messages in 20 mail folders. We introduced four faults beyond the first 10 GiB. The scan confirmed all 5,120 messages, including two inferred bit corrections and two repaired attachment references. After saving and reopening the PST, we used libpff 20261030 to verify folder membership, unique subjects, plain-text bodies and all 20 GiB of attachment bytes against the [generator](../tests/scale_mailbox_fixture.h).
+
+The scan took 115.08 seconds and the worker's peak working set reached 119.6 MiB. The full run from scan start through rebuilding, reopening and rechecking the four affected attachments took 414.77 seconds with a peak of 306.5 MiB. These numbers exclude fixture generation and the separate libpff check. This was one run on a Ryzen Threadripper PRO 5955WX with other tests running and no cache reset.
+
+A separate high-count scan confirmed 132,008 generated messages, with four damaged attachments checked against their original hashes. The [attachment regression test](../tests/recovery_parts_test.py) covers repeated filenames, single-block and two-level attachment streams, a message without attachments, ambiguous references and a mailbox with 2,053 independently damaged messages. [Local test commands](../DEVELOPMENT.md#application-only-checks)
+
+### Published 1.1.0 baseline
+
 On December 29, 2026, we compared [OpenMailStudio 1.1.0](https://github.com/Hyper-Beast/OpenMailStudio/tree/3f364b85d0d7f57238c807946e00e5dbf30df5ac) with [OST/PST Studio 0.1.4](https://github.com/wildbondinteractive/OST-PST-Studio/tree/cfc403044699d1660f131019369a2d11f8b3e0e7) on Windows x64. We reopened the output files and counted messages that matched the reference for each input. OpenMailStudio's **Deep recovery** matched more messages than **`--salvage`** on 5 inputs, the same number on 26 and fewer on 0.
 
 | Reference messages matched per input | OpenMailStudio deep recovery | OST/PST Studio default | OST/PST Studio `--salvage` |
@@ -14,7 +41,7 @@ On December 29, 2026, we compared [OpenMailStudio 1.1.0](https://github.com/Hype
 
 The [31 individual results (CSV)](recovery-results.csv) include input SHA-256 hashes, reference counts, matches and the OST/PST Studio exit codes. Each column above counts **test cases**. The 25 PST and 6 OST inputs include controls and damaged variants of just four source files. We used these cases while developing the recovery code. They cannot establish a success rate for other mailboxes or for recovering deleted mail.
 
-### Where did the counts differ?
+### Where did the 1.1.0 counts differ?
 
 The table shows the five differences between deep recovery and `--salvage`. Each fraction is the number of matches divided by the reference message count. OST/PST Studio exited with code 1 on these inputs in both modes.
 
@@ -28,7 +55,7 @@ The table shows the five differences between deep recovery and `--salvage`. Each
 
 The first three rows reuse the same 24 messages. In the truncated file all 65 data blocks survived. We ran OST/PST Studio `verify` on the five OpenMailStudio outputs. It reported no damage. Microsoft SCANPST 16.0.20729.20100 completed its first scan of separate copies without warning markers. We disabled repairs and verified that the copies stayed byte-for-byte unchanged.
 
-**Both deep recovery and `--salvage` matched only part of the reference in the same six cases.** With one node index leaf erased, both matched 9 of 24 messages. A damaged attachment block reduced the count to 23 of 24. Each of four smaller tests matched 2 of 3 messages after damage to a message, an attachment reference, the attachment data property or a data stream. A tie in matched messages can hide differences in extra or unreadable entries.
+**OpenMailStudio 1.1.0 and `--salvage` matched only part of the reference in the same six cases.** The [source build retest](#source-build-retest) lists the counts for each. A tie in matched messages can hide differences in extra or unreadable entries.
 
 ### Inputs and scoring
 
@@ -100,9 +127,10 @@ Large Exchange OST conversion, Outlook acceptance, SCANPST checks and graphical 
 
 ## How to repeat the verification run
 
-Follow the [build instructions](../README.md#build-and-test) at the tested revision to build the two fixture generators. Download the standard portable ZIP. Save the code below as `verify_mail.py` in the repository root and run it in a fresh Python process with the ZIP path as its argument.
+Follow the [build instructions](../README.md#build-and-test) at the tested revision to configure the project. Download the standard portable ZIP. Save the code below as `verify_mail.py` in the repository root, build both fixture generators and run the script with the ZIP path as its argument.
 
 ```powershell
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target browse_fixture_builder cli_fixture_builder
 python verify_mail.py .\OpenMailStudio-1.0.0-x64.zip
 ```
 

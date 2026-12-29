@@ -71,13 +71,13 @@ La modalità **Posta eliminata** cerca i messaggi assenti dagli elenchi delle ca
 
 ### Come si confronta il recupero approfondito con OST/PST Studio?
 
-Abbiamo riaperto i file prodotti in **31 prove** (25 PST e 6 OST) e confrontato i messaggi con gli originali. In **5 prove** OpenMailStudio ha recuperato più messaggi corrispondenti agli originali. Nelle altre **26** i due programmi hanno ottenuto lo stesso numero di corrispondenze.
+Abbiamo riaperto i file prodotti in **31 prove** (25 PST e 6 OST) e confrontato i messaggi con gli originali. La [versione compilata dai sorgenti](../verification.md#source-build-retest) ha ottenuto più corrispondenze di OST/PST Studio in **11 prove** e lo stesso numero in **20**. La versione pubblicata 1.1.0 è indicata separatamente.
 
-| Messaggi corrispondenti agli originali per prova | OpenMailStudio 1.1.0 · Recupero approfondito | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| Tutti | 25 | 20 |
-| Alcuni | 6 | 6 |
-| Nessuno | 0 | 5 |
+| Messaggi corrispondenti agli originali per prova | OpenMailStudio · Build dai sorgenti · Recupero approfondito | OpenMailStudio 1.1.0 · Recupero approfondito | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| Tutti | 31 | 25 | 20 |
+| Alcuni | 0 | 6 | 6 |
+| Nessuno | 0 | 0 | 5 |
 
 Le prove includono campioni di controllo e copie danneggiate di quattro file di origine. Questi risultati non permettono di stimare la probabilità di recuperare le email eliminate. [Tutti i 31 risultati e il metodo di prova (in inglese)](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -123,7 +123,7 @@ Installa Visual Studio 2022 o 2026 con sviluppo desktop in C++, Windows SDK, CMa
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

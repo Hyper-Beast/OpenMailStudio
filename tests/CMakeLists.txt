@@ -36,6 +36,8 @@ if(TARGET openmailstudio-workspace)
   add_test(NAME free_features COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/free_features.py"
     "$<TARGET_FILE:openmailstudio-workspace>" "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:OpenMailStudio>")
   set_tests_properties(free_features PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+  add_test(NAME package_version_test COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/package_version_test.py" "$<TARGET_FILE:OpenMailStudio>")
   target_include_directories(mcp_config_driver PRIVATE ../src/gui)
   target_link_libraries(mcp_config_driver PRIVATE openmailstudio_gui_controls)
   add_test(NAME mcp_config COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/mcp_config.py" "$<TARGET_FILE:mcp_config_driver>")
@@ -269,6 +271,11 @@ add_test(NAME pst_recovery_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT
          "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")
 add_test(NAME deep_recovery_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/deep_recovery_test.py"
          "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")
+add_test(NAME recovery_parts_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/recovery_parts_test.py"
+         "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")
+add_test(NAME recovery_extent_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_recovery_scale.py"
+         "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>"
+         --work "${CMAKE_CURRENT_BINARY_DIR}" --count 8 --rebuild)
 add_test(NAME attachment_projection_test COMMAND "${Python3_EXECUTABLE}"
          "${CMAKE_CURRENT_SOURCE_DIR}/attachment_projection_test.py"
          "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")

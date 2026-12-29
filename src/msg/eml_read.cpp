@@ -432,13 +432,7 @@ struct Parser {
     bool bad = false, identified = false;
     unsigned nodes = 0;
     size_t cms_remaining = viewer_limits::embedded_storage;
-    Body part(S raw, unsigned depth, bool eligible = true, bool related = false,
-              S defaultType = "text/plain", bool bodyAlternative = false) {
-        Body body;
-        if (depth > 16 || ++nodes > 512 || (cancel && cancel())) {
-            bad = true;
-            return body;
-        }
+    Headers headers(S& raw) {
         Headers h;
         size_t off = 0;
         std::string key;
@@ -467,7 +461,8 @@ struct Parser {
                 break;
             }
             if ((line[0] == ' ' || line[0] == '\t') && !key.empty()) {
-                h[key] += ' ';
+                if (!h[key].empty())
+                    h[key] += ' ';
                 h[key] += trim(line);
                 continue;
             }
@@ -490,6 +485,18 @@ struct Parser {
         }
         if (!separator)
             bad = true;
+        raw.remove_prefix(off);
+        return h;
+    }
+    Body part(S raw, unsigned depth, bool eligible = true, S defaultType = "text/plain",
+              bool bodyAlternative = false) {
+        Body body;
+        if (depth > 16 || ++nodes > 512 || (cancel && cancel())) {
+            bad = true;
+            return body;
+        }
+        auto data = raw;
+        auto h = headers(data);
         if (!depth) {
             for (auto k : {"from", "date", "subject", "to", "message-id", "mime-version",
                            "content-type", "received"})
@@ -501,7 +508,6 @@ struct Parser {
             for (auto role : {"from", "to", "cc", "bcc"})
                 addresses(f, h[role], role, bad);
         }
-        auto data = raw.substr(off);
         auto ct = type(h["content-type"]), disp = type(h["content-disposition"]);
         if (ct.name.empty())
             ct.name = defaultType;
@@ -568,22 +574,18 @@ struct Parser {
             bool alt = ct.name == "multipart/alternative", rel = ct.name == "multipart/related";
             size_t root = 0;
             if (rel && !ct.p["start"].empty()) {
+                // RFC 2387 section 3.2 and RFC 5322 section 2.2.3. Match the
+                // unfolded Content-ID and require a single root for this start.
                 root = children.size();
                 for (size_t i = 0; i < children.size(); ++i) {
-                    auto line = children[i];
-                    for (size_t j = 0; j < 2048 && !line.empty(); ++j) {
-                        auto e = line.find('\n');
-                        if (e == S::npos || trim(line.substr(0, e)).empty())
-                            break;
-                        auto hdr = line.substr(0, e);
-                        auto c = hdr.find(':');
-                        if (c != S::npos && lower(hdr.substr(0, c)) == "content-id" &&
-                            trim(hdr.substr(c + 1)) == ct.p["start"]) {
-                            root = i;
-                            break;
-                        }
-                        line.remove_prefix(e + 1);
+                    auto child = children[i];
+                    if (headers(child)["content-id"] != ct.p["start"])
+                        continue;
+                    if (root != children.size()) {
+                        root = children.size();
+                        break;
                     }
+                    root = i;
                 }
                 if (root == children.size())
                     bad = true;
@@ -592,7 +594,6 @@ struct Parser {
                 auto child =
                     part(children[i], depth + 1,
                          eligible && (rel ? i == root : alt || (!body.plain && !body.html)),
-                         rel && i != root,
                          ct.name == "multipart/digest" ? "message/rfc822" : "text/plain",
                          alt || (rel && i == root));
                 if (child.plain)
@@ -643,7 +644,9 @@ struct Parser {
                     name = "smime.p7m";
             }
             const bool image = !cid.empty() && inline_image_candidate(name, ct.name, disp.name);
-            f.attach(name, std::move(source), cid, related && !file && !cid.empty(), 1, image);
+            // StandaloneFile resolves inline images against the selected body
+            // after all sibling IDs are known. A CID alone cannot hide a file.
+            f.attach(name, std::move(source), cid, false, 1, image);
             return body;
         }
         auto payload = std::make_shared<Bytes>(size_t(source->size()));
@@ -686,7 +689,7 @@ struct Parser {
             }
             if (name.empty())
                 name = "smime.p7m";
-            f.attach(name, std::move(source), cid, related && !file && !cid.empty());
+            f.attach(name, std::move(source), cid);
             return body;
         }
         if (ct.name == "application/rtf" && eligible && !file &&
@@ -722,7 +725,7 @@ struct Parser {
         }
         if (name.empty() && ct.name == "message/rfc822")
             name = "message.eml";
-        f.attach(name, std::move(source), cid, related && !file && !cid.empty());
+        f.attach(name, std::move(source), cid);
         return body;
     }
     bool calendar_part(const std::string& text);

@@ -150,6 +150,7 @@ class BrowseSession {
     recover(const std::wstring& path, BrowseCancel cancel = {}, BrowseOpenProgress progress = {},
             const ltp::RecoveryProgress& recovery_progress = {}, ltp::RecoveryOptions options = {});
     const ltp::RecoveryEvidence* recovery() const;
+    util::Result<std::string> recovery_subject(size_t position, BrowseCancel);
     const BrowseIndexPreview* index_preview() const;
     // Whole-PST rebuild only: the immutable per-folder IDs accepted by the full scan.
     util::Result<std::span<const uint32_t>> recovery_items(uint32_t folder) const;

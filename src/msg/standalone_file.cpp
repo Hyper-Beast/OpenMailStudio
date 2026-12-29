@@ -1,6 +1,7 @@
 #include "openmailstudio/msg/standalone_file.h"
 
 #include <algorithm>
+#include <array>
 
 #include "openmailstudio/util/sha256.h"
 #include "openmailstudio/util/win32_path.h"
@@ -21,6 +22,14 @@ void clip(std::string& s, size_t max, bool& truncated) {
         --max;
     s.resize(max);
     truncated = true;
+}
+bool renderable_image(const util::SharedBytes& payload) {
+    if (!payload || !payload->size() || payload->size() > kInlineImageBytes)
+        return false;
+    // Match image()'s signature check without loading the entire attachment.
+    std::array<uint8_t, 8> prefix{};
+    auto n = std::min(prefix.size(), size_t(payload->size()));
+    return payload->read_at(0, prefix.data(), n).ok() && !raster_mime({prefix.data(), n}).empty();
 }
 } // namespace
 util::Result<std::unique_ptr<StandaloneFile>> StandaloneFile::open(const std::wstring& path,
@@ -73,8 +82,14 @@ util::Result<std::unique_ptr<StandaloneFile>> StandaloneFile::open(const std::ws
         if (cancel && cancel())
             return err("browse.canceled");
         if (hidden)
-            for (auto& a : r.attachments)
-                a.hidden |= hidden->contains(a.nid);
+            for (size_t i = 0; i < parts.size(); ++i) {
+                auto& a = r.attachments[i];
+                if (a.hidden || !hidden->contains(a.nid))
+                    continue;
+                if (cancel && cancel())
+                    return err("browse.canceled");
+                a.hidden = renderable_image(parts[i].payload);
+            }
     }
     r.attachment = std::any_of(r.attachments.begin(), r.attachments.end(),
                                [](const auto& a) { return !a.hidden; });

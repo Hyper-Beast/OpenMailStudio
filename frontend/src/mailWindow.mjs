@@ -57,7 +57,12 @@ export class MailWindow {
   selectLoaded() {
     const index=this.target??(this.selected===null?0:null);
     const row=index!==null && this.row(index);
-    if(row) {this.selected={index,nid:row.nid,...(row.match_excerpt?{excerpt:row.match_excerpt}:{})};this.target=null;}
+    if(row) {
+      // A later Ctrl-click can extend this selection after the row has been evicted.
+      this.selected={index,nid:row.nid,...(row.subject?{subject:row.subject}:{}),
+        ...(row.match_excerpt?{excerpt:row.match_excerpt}:{})};
+      this.target=null;
+    }
   }
   retry() {this.error=null;this.notify?.();this.pump();}
   async page(offset,live,through,expected,anchor=0) {

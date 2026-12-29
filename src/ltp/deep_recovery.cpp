@@ -64,6 +64,12 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
     evidence.header_damaged = lost_magic || invalid_crc;
     bool nbt_root = false, bbt_root = false;
     const auto profile = out.profile = h.w_ver == 36 ? FileProfile::kOst : FileProfile::kPst;
+    // Collect the same signed index pages as strict repair during the
+    // existing physical pass. An optional correction must never rescan
+    // the whole mailbox just to rediscover these locations.
+    bool collect = evidence.mode == RecoveryMode::deep && !evidence.header_damaged &&
+                   h.w_ver == 23 && h.w_magic_client == std::array<uint8_t, 2>{'S', 'M'} &&
+                   !h.b_crypt_method && h.root.ib_file_eof == file.size();
     const auto size = page_size(profile), trailer = bt_trailer_offset(profile);
     const auto unit = block_granularity(profile), tail = block_trailer_size(profile);
     const auto overlap = block_max_size(profile);
@@ -94,7 +100,8 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
             if (!region)
                 bitmap.clear();
             if ((type != kPageTypeNBT && type != kPageTypeAMap &&
-                 !(lost_magic && type == kPageTypeBBT && pos == h.root.bbt_bref.ib)) ||
+                 !(type == kPageTypeBBT &&
+                   (collect || (lost_magic && pos == h.root.bbt_bref.ib)))) ||
                 p[trailer + 1] != type)
                 continue;
             auto t =
@@ -108,6 +115,18 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
             }
             if (t.value().w_sig != util::compute_sig(pos, t.value().bid))
                 continue;
+            if (collect) {
+                auto& locations = candidates.repair_pages;
+                const auto key = std::make_pair(type, t.value().bid);
+                if (!locations.emplace(key, pos).second)
+                    locations.at(key) = UINT64_MAX;
+                if (locations.size() > util::mailbox_limits::pages) {
+                    collect = false;
+                    locations.clear();
+                }
+                if (type == kPageTypeBBT)
+                    continue;
+            }
             if (lost_magic) {
                 const auto& root = type == kPageTypeNBT ? h.root.nbt_bref : h.root.bbt_bref;
                 if (pos == root.ib && t.value().bid == root.bid) {
@@ -167,7 +186,9 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
     struct Ref {
         BRef ref;
         int level;
+        uint64_t lo = 0, hi = UINT64_MAX;
     };
+    MissingLeaves gaps;
     std::vector<Ref> stack;
     if (lost_magic && !(nbt_root && bbt_root))
         return error("HEADER.dwMagic");
@@ -181,7 +202,7 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
     while (!stack.empty()) {
         if (cancel && cancel())
             return error("browse.canceled");
-        const auto [ref, level] = stack.back();
+        const auto [ref, level, lo, hi] = stack.back();
         stack.pop_back();
         if (!visited.insert(ref.bid).second) {
             ++evidence.ambiguous_pages;
@@ -190,6 +211,8 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
         auto it = pages.lower_bound(ref.bid);
         if (it == pages.end() || it->first != ref.bid) {
             ++evidence.missing_pages;
+            if (level == 0 && lo < hi && ref.bid)
+                gaps.emplace(lo, hi);
             continue;
         }
         if (std::next(it) != pages.end() && std::next(it)->first == ref.bid) {
@@ -222,8 +245,20 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
         }
         if (visited.size() + stack.size() + children.value().size() > util::mailbox_limits::pages)
             return error("recovery.index_limit", page.offset);
-        for (const auto& child : children.value())
-            stack.push_back({{child.bid, child.ib}, f.value().c_level - 1});
+        // Only a strictly ordered parent can delimit the missing range. Never
+        // discard readable siblings just because a key is unusable for this.
+        const auto& branch = children.value();
+        bool ordered = lo < hi;
+        for (size_t i = 0; i < branch.size(); ++i) {
+            auto key = branch[i].bt_key;
+            ordered &= key >= lo && key < hi && (!i || branch[i - 1].bt_key < key);
+        }
+        for (size_t i = 0; i < branch.size(); ++i) {
+            const auto& child = branch[i];
+            const auto end = i + 1 < branch.size() ? branch[i + 1].bt_key : hi;
+            stack.push_back(
+                {{child.bid, child.ib}, f.value().c_level - 1, child.bt_key, ordered ? end : 0});
+        }
     }
     std::sort(blocks.begin(), blocks.end(), [](const auto& a, const auto& b) {
         return bid_lookup_key(a.bid) < bid_lookup_key(b.bid);
@@ -319,7 +354,12 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
     pages.clear();
     nodes.clear();
     const uint64_t scanned = blocks.size();
-    const uint64_t checks = no_index ? scanned * 3 : scanned;
+    const bool supplement = evidence.mode == RecoveryMode::deep && !no_index && !gaps.empty() &&
+                            profile == FileProfile::kPst && !evidence.header_damaged &&
+                            !evidence.ambiguous_pages && !evidence.conflicts &&
+                            !evidence.detached && !evidence.ambiguous;
+    const bool reconstruct = no_index || supplement;
+    const uint64_t checks = reconstruct ? scanned * 3 : scanned;
     if (progress)
         progress(RecoveryStep::check_blocks, 0, checks);
     size_t kept = 0;
@@ -346,13 +386,15 @@ util::Result<LtpReadReport> scan_recovery_index(const util::FileReader& file, By
     blocks.resize(kept);
     evidence.scanned_blocks = kept;
     out.bbt_index = BbtIndex::from_entries(std::move(blocks), h.b_crypt_method == 1, true);
-    if (no_index && kept) {
+    if (reconstruct && kept) {
         auto status = recover_orphan_blocks(
-            file, out, evidence, cancel, [&](RecoveryStep phase, uint64_t done, uint64_t total) {
+            file, out, evidence, cancel,
+            [&](RecoveryStep phase, uint64_t done, uint64_t total) {
                 if (progress)
                     progress(phase, scanned + (total ? (checks - scanned) * done / total : 0),
                              checks);
-            });
+            },
+            gaps, candidates);
         if (!status.ok())
             return status.error();
     }

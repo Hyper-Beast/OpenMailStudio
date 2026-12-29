@@ -35,6 +35,28 @@ def check(root, cli, name, data, expected, mode='deep', partial=False, groups=No
         assert result['status'] == 'ok', (name, result)
         stats = result['data']['recovery']
         assert stats['confirmed'] == expected, (name, stats)
+        count = result['data'].get('review_count', 0)
+        review = worker.call('review_page', offset=0, count=64)['data']['items']
+        assert len(review) == count and len({r['nid'] for r in review}) == count
+        reasons = Counter(r['reason'] for r in review)
+        assert reasons['unreadable'] + reasons['write'] == stats['unreadable']
+        assert reasons['body'] == stats.get('partial', 0)
+        for row in review:
+            if row['reason'] in ('unreadable', 'write'):
+                assert worker.call('item', nid=row['nid'])['status'] == 'error'
+        review = [r for r in review if r['reason'] in ('bit', 'link', 'index')]
+        corrected = stats.get('corrected_bits', 0) + stats.get('repaired_attachments', 0)
+        expected_review = {'one-leaf': 15, 'shared-attachment': 14}.get(name, corrected)
+        if expected_review:
+            assert len(review) == len({r['nid'] for r in review}) == expected_review
+            assert all('Recovery' in r['subject'] for r in review)
+            for row in review:
+                item = worker.call('item', nid=row['nid'])['data']
+                assert item['subject'] == row['subject'] and len(item['attachments']) == 1
+                assert item['body_state'] not in ('absent', 'unavailable')
+                assert item['attachments'][0]['state'] != 'unavailable'
+        else:
+            assert not review
         if mode != 'strict':
             assert stats['mode'] == mode and stats['blocks'] > 0
         if not expected:
@@ -176,9 +198,9 @@ def missing_index(builder, cli, root, data, layout):
     original = bytearray(data)
     directories = []
 
-    def sign_block(pos, size):
+    def sign_block(pos, size, source=original):
         at = pos + ((size + 79) // 64) * 64 - 12
-        struct.pack_into('<I', original, at, crc(original[pos:pos+size]))
+        struct.pack_into('<I', source, at, crc(source[pos:pos+size]))
 
     for block in layout['blocks']:
         pos, size = block['ib'], block['cb']
@@ -192,6 +214,125 @@ def missing_index(builder, cli, root, data, layout):
     (root / 'fingerprints.pst').write_bytes(original)
     before = attachment_inventory(root, cli, 'fingerprints')
     assert len({digest for subject, digest in before}) == 24
+    # Rebuilding changes store metadata. Use the same writer on the intact
+    # source for a byte-level control, in addition to the EML inventory.
+    check(root, cli, 'control', original, 24)
+    control = (root / 'control-out.pst').read_bytes()
+
+    # [MS-PST] 2.3.4.3, 2.4.4.5.2. Corrupt the second (NID, row) pair
+    # or clear the index root while leaving a populated Row Matrix. None
+    # of these tables can establish that any message has been deleted.
+    first = 0x200024
+    rows = struct.pack('<IIII', first, 0, first + 32, 1)
+    table, = [b for b in layout['blocks'] if rows in original[b['ib']:b['ib']+b['cb']]]
+    start, size = table['ib'], table['cb']
+    second = original.index(rows, start, start+size) + 8
+    # [MS-PST] 2.3.2.1. The fixture has a single-level RowIndex BTH.
+    root_hid = original.index(bytes.fromhex('b5040400'), start, start+size) + 4
+    for name, position, change in [
+        ('duplicate-id', second, struct.pack('<I', first)),
+        ('non-message-id', second, struct.pack('<I', first + 33)),
+        ('duplicate-position', second, struct.pack('<II', first + 24*32, 0)),
+        ('empty-index', root_hid, bytes(4)),
+    ]:
+        damaged = bytearray(original)
+        damaged[position:position+len(change)] = change
+        sign_block(start, size, damaged)
+        check(root, cli, name, damaged, 24)
+        assert (root / (name + '-out.pst')).read_bytes() == control
+        check(root, cli, name + '-deleted', damaged, 0, 'deleted')
+
+    # One lost leaf, with the rest of the NBT still authoritative. Compare
+    # each message and its individual payload, including the nine survivors.
+    nbt = layout['nbt']
+    leaves = [ident(original, nbt + 24*i + 16) for i in range(original[nbt+488])]
+    leaf = max(leaves, key=lambda p: sum(original[p+i*32] & 31 == 4
+                                         for i in range(original[p+488])))
+    gap = bytearray(original)
+    gap[leaf:leaf+512] = bytes(512)
+    check(root, cli, 'one-leaf-strict', gap, 9, 'strict')
+    stats = check(root, cli, 'one-leaf', gap, 24)
+    assert stats['reconstructed'] and stats['detached'] == 15 and stats['missing_pages'] == 1
+    assert before == attachment_inventory(root, cli, 'one-leaf-out')
+    assert (root / 'one-leaf-out.pst').read_bytes() == control
+    assert not check(root, cli, 'one-leaf-deleted', gap, 0, 'deleted')['detached']
+
+    # An invalid key range cannot authorize a repair even when the parent
+    # still has a valid page checksum and all other leaves are readable.
+    unordered = bytearray(gap)
+    struct.pack_into('<Q', unordered, nbt+24, ident(original, nbt))
+    sign_page(unordered, nbt)
+    assert not check(root, cli, 'unordered-parent', unordered, 9).get('reconstructed')
+
+    # A detached message must not borrow a surviving message's attachment,
+    # even when their names, sizes and local attachment IDs all agree.
+    shared = bytearray(gap)
+    a, length = directories[1]
+    b, _ = directories[0]
+    shared[a+24:a+32] = shared[b+24:b+32]
+    sign_block(a, length, shared)
+    check(root, cli, 'shared-attachment', shared, 23)
+    assert not attachment_inventory(root, cli, 'shared-attachment-out') - before
+
+    def repaired(name, source, field):
+        stats = check(root, cli, name, source, 24, partial=True)
+        assert stats.get(field) == 1 and stats['partial'] == stats['unreadable'] == 0, stats
+        assert before == attachment_inventory(root, cli, name + '-out')
+        assert (root / (name + '-out.pst')).read_bytes() == control
+
+    # Damage a different message than the first, then remove a second
+    # reference. Two candidate pairs must never be assigned by proximity.
+    def remove_link(source, entry):
+        p, length = entry
+        source[p+2] -= 1
+        source[p+8:p+length] = source[p+32:p+length] + bytes(24)
+        sign_block(p, length, source)
+
+    orphan = bytearray(original)
+    remove_link(orphan, directories[7])
+    repaired('orphan', orphan, 'repaired_attachments')
+    dirty = bytearray(orphan)
+    p, length = directories[7]
+    dirty[p+length-1] = 1
+    sign_block(p, length, dirty)
+    assert not check(root, cli, 'nonempty-slot', dirty, 23).get('repaired_attachments')
+    remove_link(orphan, directories[15])
+    assert not check(root, cli, 'ambiguous-owners', orphan, 22).get('repaired_attachments')
+
+    tag = struct.pack('<HH', 0x3701, 0x0102)
+    pcs = [(b['ib'], b['cb']) for b in layout['blocks']
+           if tag in original[b['ib']:b['ib']+b['cb']]]
+    assert len(pcs) == 24
+    p, length = pcs[12]
+    pos = original.index(tag, p, p+length)
+    missing = bytearray(original)
+    missing[pos] = 0
+    sign_block(p, length, missing)
+    repaired('tag', missing, 'repaired_attachments')
+    wrong_size = bytearray(missing)
+    size_tag = struct.pack('<HH', 0x0e20, 3)
+    wrong_size[wrong_size.index(size_tag, p, p+length)+4] ^= 1
+    sign_block(p, length, wrong_size)
+    assert not check(root, cli, 'mismatched-size', wrong_size, 23).get('repaired_attachments')
+    missing[pos] = 2
+    sign_block(p, length, missing)
+    assert not check(root, cli, 'unrelated-tag', missing, 23).get('repaired_attachments')
+
+    damaged = bytearray(original)
+    message = next(b['ib'] for b in layout['blocks'] if
+                   struct.pack('<HH', 0x0e08, 3) in original[b['ib']:b['ib']+b['cb']]
+                   and original[b['ib']+2:b['ib']+4] == b'\xec\xbc')
+    damaged[message+3] ^= 0x40
+    repaired('pc-signature', damaged, 'corrected_bits')
+    damaged = bytearray(original)
+    payload = next(b for b in layout['blocks'] if b['cb'] >= 1024 and
+                   data[b['ib']:b['ib']+b['cb']] == b'Z'*b['cb'])
+    p, length = payload['ib'], payload['cb']
+    damaged[p+length-1] ^= 0x80
+    repaired('last-bit', damaged, 'corrected_bits')
+    damaged = bytearray(original)
+    damaged[p+((length+79)//64)*64-12] ^= 1
+    assert not check(root, cli, 'trailer-only', damaged, 23).get('corrected_bits')
 
     damaged = bytearray(original)
     damaged[0] ^= 1
@@ -291,7 +432,10 @@ def main(builder, cli, root):
     block = next(b for b in layout['blocks'] if b['cb'] >= 1024 and
                  data[b['ib']:b['ib']+b['cb']] == b'Z'*b['cb'])
     broken[block['ib']] ^= 1
-    check(root, cli, 'bad-attachment', broken, 23)
+    check(root, cli, 'bad-attachment-strict', broken, 23, 'strict')
+    assert check(root, cli, 'bad-attachment', broken, 24)['corrected_bits'] == 1
+    broken[block['ib']+57] ^= 0x20
+    assert not check(root, cli, 'two-bits', broken, 23).get('corrected_bits')
     stats = check(root, cli, 'partial', broken, 24, partial=True, groups={'Partial - body only': 1})
     assert stats['partial'] == 1 and stats['bad_blocks'] >= 1
 

@@ -44,7 +44,7 @@ def check(count, build):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("counts",nargs="*",type=int,default=[50000,100000])
-    parser.add_argument("--build",type=Path,default=ROOT/"build/mail-viewer")
+    parser.add_argument("--build",type=Path,default=ROOT/"build/OpenMailStudio")
     args=parser.parse_args()
     for count in args.counts:
         check(count,args.build.resolve())

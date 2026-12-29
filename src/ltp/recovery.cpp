@@ -8,9 +8,16 @@
 #include "openmailstudio/util/mailbox_limits.h"
 #include "openmailstudio/util/sig.h"
 
+#include "active_index.h"
+
 namespace openmailstudio::ltp {
 using namespace ndb;
 using util::ByteView;
+static util::Result<LtpReadReport>
+finish_recovery_index(const util::FileReader&, LtpReadReport, RecoveryEvidence&,
+                      const std::function<bool()>&, const RecoveryProgress&, BlockVerification,
+                      std::vector<BbtEntry>&, const std::map<uint64_t, NbtEntry>&,
+                      const std::set<uint64_t>&);
 util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, ByteView header,
                                               RecoveryEvidence& evidence,
                                               const std::function<bool()>& cancel,
@@ -40,8 +47,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
     constexpr auto profile = FileProfile::kPst;
     constexpr size_t size = kPstPageSize, trailer = bt_trailer_offset(profile);
     const uint64_t end = std::min(file.size(), h.root.ib_file_eof);
-    using PageKey = std::pair<uint8_t, uint64_t>;
-    std::map<PageKey, uint64_t> pages;
+    RecoveryPages pages;
     std::vector<uint8_t> chunk(256 * 1024);
     if (progress)
         progress(RecoveryStep::locate_pages, 0, end);
@@ -63,7 +69,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
                 t.value().w_sig != util::compute_sig(base + i, t.value().bid) ||
                 util::crc32(ByteView(p, trailer)) != t.value().dw_crc)
                 continue;
-            auto [it, added] = pages.emplace(PageKey{type, t.value().bid}, base + i);
+            auto [it, added] = pages.emplace(std::make_pair(type, t.value().bid), base + i);
             if (pages.size() > util::mailbox_limits::pages)
                 return error("recovery.index_limit", base + i);
             if (!added)
@@ -76,6 +82,40 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
     std::vector<BbtEntry> blocks;
     std::map<uint64_t, NbtEntry> nodes;
     std::set<uint64_t> conflicts;
+    auto walked = walk_recovery_pages(
+        file, out, pages, evidence, cancel, progress,
+        [&](const NbtEntry& e) -> util::Status {
+            if (!nodes.emplace(e.nid, e).second)
+                conflicts.insert(e.nid);
+            if (nodes.size() > util::mailbox_limits::nodes)
+                return error("recovery.index_limit");
+            return {};
+        },
+        [&](const BbtEntry& e) -> util::Status {
+            blocks.push_back(e);
+            return {};
+        });
+    if (!walked.ok())
+        return walked.error();
+    pages.clear();
+    return finish_recovery_index(file, std::move(out), evidence, cancel, progress, verify, blocks,
+                                 nodes, conflicts);
+}
+
+util::Status walk_recovery_pages(const util::FileReader& file, const LtpReadReport& index,
+                                 RecoveryPages& pages, RecoveryEvidence& evidence,
+                                 const std::function<bool()>& cancel,
+                                 const RecoveryProgress& progress,
+                                 const std::function<util::Status(const NbtEntry&)>& node,
+                                 const std::function<util::Status(const BbtEntry&)>& block) {
+    auto error = [](const char* field, uint64_t at = 0) {
+        return util::make_error(util::ErrorKind::kUnsupported, field, at);
+    };
+    const auto& h = index.header;
+    constexpr auto profile = FileProfile::kPst;
+    constexpr size_t size = kPstPageSize;
+    const uint64_t end = std::min(file.size(), h.root.ib_file_eof);
+    uint64_t count = 0;
     struct Ref {
         uint8_t type;
         BRef ref;
@@ -84,7 +124,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
     };
     std::vector<Ref> todo = {{kPageTypeBBT, h.root.bbt_bref, -1, 0, UINT64_MAX},
                              {kPageTypeNBT, h.root.nbt_bref, -1, 0, UINT64_MAX}};
-    std::set<PageKey> seen;
+    size_t visited = 0;
     if (progress)
         progress(RecoveryStep::walk_pages, 0, pages.size());
     while (!todo.empty()) {
@@ -92,7 +132,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
             return error("browse.canceled");
         const auto r = todo.back();
         todo.pop_back();
-        const PageKey key{r.type, r.ref.bid};
+        const auto key = std::make_pair(r.type, r.ref.bid);
         auto it = pages.find(key);
         if (it == pages.end()) {
             ++evidence.missing_pages;
@@ -102,15 +142,19 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
             ++evidence.ambiguous_pages;
             continue;
         }
-        if (!seen.insert(key).second)
-            return error("recovery.shared_page", it->second);
-        if (progress && seen.size() % 256 == 0)
-            progress(RecoveryStep::walk_pages, seen.size(), pages.size());
+        // Offsets are page-aligned. Mark a visited page in the map itself
+        // instead of allocating a second tree with every page identifier.
+        if (it->second & 1)
+            return error("recovery.shared_page", it->second - 1);
+        const auto position = it->second;
+        it->second |= 1;
+        if (progress && ++visited % 256 == 0)
+            progress(RecoveryStep::walk_pages, visited, pages.size());
         std::array<uint8_t, size> page{};
-        auto io = file.read_at(it->second, page.data(), page.size());
+        auto io = file.read_at(position, page.data(), page.size());
         if (!io.ok())
             return io.error();
-        ByteView view(page.data(), size, it->second);
+        ByteView view(page.data(), size, position);
         auto f = decode_bt_page_footer(view, profile);
         if (!f.ok() || (r.level >= 0 && f.value().c_level != r.level) || f.value().c_level > 16 ||
             f.value().cb_ent != (f.value().c_level        ? kBtEntrySize
@@ -120,10 +164,10 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
             continue;
         }
         const auto& info = f.value();
-        if (it->second != r.ref.ib)
+        if (position != r.ref.ib)
             ++evidence.relocated_pages;
         if (todo.size() + info.c_ent > util::mailbox_limits::pages)
-            return error("recovery.index_limit", it->second);
+            return error("recovery.index_limit", position);
         if (info.c_level) {
             auto children = decode_bt_entries(view, info);
             if (!children.ok())
@@ -138,7 +182,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
                 ++evidence.ambiguous_pages;
                 continue;
             }
-            for (size_t i = 0; i < a.size(); ++i)
+            for (size_t i = a.size(); i-- > 0;)
                 todo.push_back({r.type,
                                 {a[i].bid, a[i].ib},
                                 info.c_level - 1,
@@ -153,10 +197,9 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
                     ++evidence.missing_pages;
                     continue;
                 }
-                if (!nodes.emplace(e.nid, e).second)
-                    conflicts.insert(e.nid);
-                if (nodes.size() > util::mailbox_limits::nodes)
-                    return error("recovery.index_limit", it->second);
+                auto status = node(e);
+                if (!status.ok())
+                    return status;
             }
         } else {
             auto entries = decode_bbt_entries(view, info);
@@ -167,18 +210,29 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
                     ++evidence.bad_blocks;
                     continue;
                 }
-                if (blocks.size() >= util::mailbox_limits::blocks)
-                    return error("recovery.index_limit", it->second);
+                if (++count > util::mailbox_limits::blocks)
+                    return error("recovery.index_limit", position);
                 if (e.ib > end || block_footprint(profile, e.cb) > end - e.ib)
                     e.cb = 0;
-                blocks.push_back(e);
+                auto status = block(e);
+                if (!status.ok())
+                    return status;
             }
         }
     }
+    return {};
+}
+
+static util::Result<LtpReadReport>
+finish_recovery_index(const util::FileReader& file, LtpReadReport out, RecoveryEvidence& evidence,
+                      const std::function<bool()>& cancel, const RecoveryProgress& progress,
+                      BlockVerification verify, std::vector<BbtEntry>& blocks,
+                      const std::map<uint64_t, NbtEntry>& nodes,
+                      const std::set<uint64_t>& conflicts) {
+    const auto& h = out.header;
+    constexpr auto profile = FileProfile::kPst;
     // read_block also reports integrity failures through FailureLog. Do not expose
     // such entries to preview, even in the unencoded profile.
-    pages.clear();
-    seen.clear();
     const bool verify_all = verify == BlockVerification::all;
     if (progress && verify_all)
         progress(RecoveryStep::check_blocks, 0, blocks.size());
@@ -190,7 +244,7 @@ util::Result<LtpReadReport> recover_pst_index(const util::FileReader& file, Byte
         if (verify_all && progress && i && i % 256 == 0)
             progress(RecoveryStep::check_blocks, i, blocks.size());
         if (cancel && cancel())
-            return error("browse.canceled");
+            return util::make_error(util::ErrorKind::kUnsupported, "browse.canceled", 0);
         const auto& entry = blocks[i++];
         const auto key = bid_lookup_key(entry.bid);
         if (i < blocks.size() && bid_lookup_key(blocks[i].bid) == key) {

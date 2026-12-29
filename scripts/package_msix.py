@@ -1,5 +1,6 @@
 """Stage and verify the unsigned OpenMailStudio Store candidate; never sign or submit."""
 import argparse
+import ctypes
 from hashlib import sha256
 from pathlib import Path
 import shutil
@@ -45,6 +46,29 @@ def identity(manifest):
             [a.get("Alias") for a in aliases[0].iter() if a.tag.endswith("}ExecutionAlias")] != ["OpenMailStudioMcp.exe"]):
         raise ValueError("Missing or unexpected MCP execution alias")
     return ident["Version"]
+
+
+def release_version(exe, manifest):
+    expected = identity(manifest)
+    api = ctypes.WinDLL("version.dll")
+    path = str(exe.resolve())
+    size = api.GetFileVersionInfoSizeW(path, None)
+    if size <= 0:
+        raise ValueError(f"Missing executable version: {exe}")
+    data = ctypes.create_string_buffer(size)
+    fixed = ctypes.POINTER(ctypes.c_uint32)()
+    length = ctypes.c_uint()
+    # The VS_FIXEDFILEINFO root stores file and product versions independently of locale.
+    if (not api.GetFileVersionInfoW(path, 0, size, data)
+            or not api.VerQueryValueW(data, "\\", ctypes.byref(fixed), ctypes.byref(length))
+            or length.value < 6 * 4 or not fixed or fixed[0] != 0xFEEF04BD):
+        raise ValueError(f"Invalid executable version: {exe}")
+    for label, offset in (("FileVersion", 2), ("ProductVersion", 4)):
+        high, low = fixed[offset:offset + 2]
+        actual = f"{high >> 16}.{high & 0xffff}.{low >> 16}.{low & 0xffff}"
+        if actual != expected:
+            raise ValueError(f"{exe} {label} {actual} does not match manifest {expected}. Rebuild the executable.")
+    return expected
 
 
 def inventory(folder):
@@ -102,6 +126,7 @@ def main():
             parser.error("Unsupported release configuration: " + flag)
     check_source(config)
     check_build_paths((build/"Release"/ENTRY).read_bytes(), build)
+    version = release_version(build/"Release"/ENTRY, PRODUCT/"AppxManifest.xml")
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=False)
     stage, unpack = out/"stage", out/"unpacked"
@@ -125,7 +150,6 @@ def main():
         if (marker.encode("utf-16le") in binary) != oneocr:
             raise ValueError("Rebuild OpenMailStudio to match OPENMAILSTUDIO_ONEOCR_STORE")
     print("Store OCR:", "local OneOCR with Windows fallback" if oneocr else "Windows only")
-    version = identity(stage/"AppxManifest.xml")
     display_version = version.removesuffix(".0")
     candidate = out/("OpenMailStudio-"+display_version+"-x64.msix")
     subprocess.run([args.makeappx,"pack","/d",stage,"/p",candidate],check=True)

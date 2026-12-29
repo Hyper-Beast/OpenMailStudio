@@ -49,7 +49,7 @@ def main():
     parser.add_argument("ost", type=Path)
     parser.add_argument("field", choices=("subject", "from", "to", "cc", "bcc", "including-body"))
     parser.add_argument("word", nargs=2, help="first keyword, then a different keyword")
-    parser.add_argument("--worker", type=Path, default=ROOT / "build/mail-viewer/Release/openmailstudio-cli.exe")
+    parser.add_argument("--worker", type=Path, default=ROOT / "build/OpenMailStudio/Release/openmailstudio-cli.exe")
     args = parser.parse_args()
     w = Worker(str(args.worker.resolve()), receive_timeout=120)
     try:

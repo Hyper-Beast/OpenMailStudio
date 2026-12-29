@@ -237,7 +237,8 @@ std::optional<Request> decode_request(std::string_view line) {
             r.op != "search_step" && r.op != "search_page" && r.op != "render" &&
             r.op != "render_resource" && r.op != "render_close" && r.op != "attachment_chunk" &&
             r.op != "recipients" && r.op != "export_prepare" && r.op != "export_commit" &&
-            r.op != "export_abort" && r.op != "check_pst" && r.op != "center")
+            r.op != "export_abort" && r.op != "check_pst" && r.op != "center" &&
+            r.op != "review_page")
             return {};
         allowed.insert("generation");
         allowed.insert("snapshot");
@@ -330,7 +331,7 @@ std::optional<Request> decode_request(std::string_view line) {
             r.calendar_guests = bool_at(j, "calendar_guests");
         }
         if (r.op == "folders" || r.op == "page" || r.op == "resource" || r.op == "search_page" ||
-            r.op == "render_resource" || r.op == "recipients") {
+            r.op == "render_resource" || r.op == "recipients" || r.op == "review_page") {
             allowed.insert("offset");
             allowed.insert("count");
             if (!j.uint_at("offset") || !j.uint_at("count") || !*j.uint_at("count") ||
@@ -484,7 +485,7 @@ Json request(const Request& r) {
             j.object["offset"] = number(r.offset);
         }
         if (r.op == "folders" || r.op == "page" || r.op == "resource" || r.op == "search_page" ||
-            r.op == "render_resource" || r.op == "recipients") {
+            r.op == "render_resource" || r.op == "recipients" || r.op == "review_page") {
             j.object["offset"] = number(r.offset);
             j.object["count"] = number(r.count);
             if (r.op == "recipients" && r.calendar_guests)

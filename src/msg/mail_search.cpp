@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "openmailstudio/msg/body_text.h"
+#include "source_text.h"
 
 namespace openmailstudio::msg {
 namespace {
@@ -24,8 +24,10 @@ util::Result<MailQuery> MailQuery::parse(const std::string& text) {
     auto error = [] { return util::make_error(util::ErrorKind::kBadField, "search.query", 0); };
     if (text.empty() || text.size() > kSearchQueryBytes || text.find('\0') != std::string::npos)
         return error();
-    auto valid = decode_mail_text(
-        util::ByteView(reinterpret_cast<const uint8_t*>(text.data()), text.size()), 65001);
+    // The tokenizer walks the original UTF-8 bytes. A body decoder could
+    // accept a UTF-16 BOM and validate a different character sequence.
+    auto valid = decode_source_bytes(
+        {reinterpret_cast<const uint8_t*>(text.data()), text.size()}, 65001);
     if (!valid.ok())
         return error();
     MailQuery query;

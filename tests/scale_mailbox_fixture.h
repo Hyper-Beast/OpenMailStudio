@@ -81,16 +81,18 @@ inline std::vector<uint8_t> text(const std::u16string& s) {
     const auto* ptr = reinterpret_cast<const uint8_t*>(s.data());
     return {ptr, ptr + 2 * s.size()};
 }
-inline util::Status generate(const std::wstring& path, writer::ContentMessage mail, int count,
-                             bool conversion, bool dense = false, bool with_name_map = false,
+inline util::Status generate(const std::wstring& path, writer::ContentMessage plain, int count,
+                             bool conversion, int attached_count, bool with_name_map = false,
                              bool with_fai = false) {
     Plans plans;
     std::vector<writer::FolderSummary> folders;
-    if (dense) {
-        mail.attachment_objects.clear();
-        mail.attachments = {};
-    } else {
-        auto& att = mail.attachment_objects.front();
+    // A small attached tail exercises repair beyond the old node limit
+    // without requiring hundreds of GiB of attachment data.
+    auto attached = plain;
+    plain.attachment_objects.clear();
+    plain.attachments = {};
+    if (attached_count) {
+        auto& att = attached.attachment_objects.front();
         att.payload.clear();
         att.properties.push_back({0x0e20, 0x0003, {0, 0, 0x40, 0}});
     }
@@ -103,6 +105,8 @@ inline util::Status generate(const std::wstring& path, writer::ContentMessage ma
         folder.name = u"Scale archive " + digits(folder_index - 1027);
         Rows rows;
         for (int n = 0; n < 256 && serial <= count; ++n, ++serial) {
+            const bool dense = serial <= count - attached_count;
+            auto& mail = dense ? plain : attached;
             for (auto& prop : mail.properties) {
                 if (prop.prop_id == 0x0037)
                     prop.value = text(u"Scale message " + digits(serial));
@@ -129,7 +133,7 @@ inline util::Status generate(const std::wstring& path, writer::ContentMessage ma
         Rows hidden;
         if (with_fai) {
             auto associated = writer::build_item_plan(
-                mail,
+                plain,
                 static_cast<uint32_t>(ltp::make_nid(++associated_index, ltp::kNidTypeAssocMessage)),
                 folder.nid, 0);
             if (!associated.ok())
@@ -180,7 +184,7 @@ inline util::Status generate(const std::wstring& path, writer::ContentMessage ma
             return update;
     }
     std::printf("folders=%zu messages=%d attachment_bytes=%llu file_bytes=%llu\n", folders.size(),
-                count, static_cast<unsigned long long>(dense ? 0 : uint64_t(count) * payload_bytes),
+                count, static_cast<unsigned long long>(uint64_t(attached_count) * payload_bytes),
                 static_cast<unsigned long long>(emitted.value().file_bytes));
     return file.close();
 }

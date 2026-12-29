@@ -120,13 +120,13 @@ In either **Deep recovery** or **Deleted mail**, you can save readable bodies of
 
 ### How does deep recovery compare with OST/PST Studio?
 
-We reopened the outputs and compared them with the original messages in **31 test cases** (25 PST, 6 OST). OpenMailStudio matched more messages in **5 cases** and tied with OST/PST Studio in the remaining **26**.
+In **31 test cases** (25 PST, 6 OST), we reopened the output files and compared them with the originals. The [source build](docs/verification.md#source-build-retest) matched more messages than OST/PST Studio in **11 cases** and tied in **20**. The published 1.1.0 results are shown separately.
 
-| Reference messages matched per case | OpenMailStudio 1.1.0 · Deep recovery | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| All | 25 | 20 |
-| Some | 6 | 6 |
-| None | 0 | 5 |
+| Reference messages matched per case | OpenMailStudio · Source build · Deep recovery | OpenMailStudio 1.1.0 · Deep recovery | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| All | 31 | 25 | 20 |
+| Some | 0 | 6 | 6 |
+| None | 0 | 0 | 5 |
 
 The cases include controls and damaged copies of four source files. These counts do not predict the odds of recovering deleted email. [See all 31 results and the test method](docs/verification.md#ost-and-pst-recovery-comparison)
 
@@ -194,7 +194,7 @@ Install Visual Studio 2022 or 2026 with Desktop development with C++, Windows SD
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

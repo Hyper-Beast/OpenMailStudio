@@ -56,8 +56,9 @@ int wmain(int argc, wchar_t** argv) {
     const bool with_fai = argc == 4 && std::wstring_view(argv[2]) == L"--archive-fai";
     const bool dense_archive =
         with_fai || (argc == 4 && std::wstring_view(argv[2]) == L"--dense-archive");
-    const bool dense =
-        dense_archive || (argc == 4 && std::wstring_view(argv[2]) == L"--dense-mailbox");
+    const bool dense_recovery = argc == 4 && std::wstring_view(argv[2]) == L"--dense-recovery";
+    const bool dense = dense_archive || dense_recovery ||
+                       (argc == 4 && std::wstring_view(argv[2]) == L"--dense-mailbox");
     const bool scale = conversion_scale || dense ||
                        (argc == 4 && std::wstring_view(argv[2]) == L"--scale-mailbox");
     const bool names = argc == 4 && std::wstring_view(argv[2]) == L"--archive-names";
@@ -65,6 +66,7 @@ int wmain(int argc, wchar_t** argv) {
     const bool tree = names || header_control ||
                       (argc == 4 && std::wstring_view(argv[2]) == L"--recovery-tree");
     const bool review = argc == 4 && std::wstring_view(argv[2]) == L"--attachment-review";
+    const bool parts = argc == 4 && std::wstring_view(argv[2]) == L"--recovery-parts";
     const std::wstring_view center =
         argc == 4 && std::wstring_view(argv[2]) == L"--center" ? argv[3] : L"";
     const bool typed = argc == 4 && std::wstring_view(argv[2]) == L"--archive-type";
@@ -72,7 +74,7 @@ int wmain(int argc, wchar_t** argv) {
     const bool missing_body = argc == 4 && std::wstring_view(argv[2]) == L"--archive-search";
     const bool archive = typed || deep || missing_body ||
                          (argc == 4 && std::wstring_view(argv[2]) == L"--archive");
-    const bool recovery = archive || tree || scale || review || !center.empty() ||
+    const bool recovery = archive || tree || scale || review || parts || !center.empty() ||
                           (argc == 4 && (std::wstring_view(argv[2]) == L"--recovery" ||
                                          std::wstring_view(argv[2]) == L"--recovery-bad"));
     const bool corrupt = argc == 4 && (std::wstring(argv[2]) == L"--incomplete" ||
@@ -96,7 +98,7 @@ int wmain(int argc, wchar_t** argv) {
                           ? 6
                       : complete ? _wtoi(argv[3])
                                            : 1;
-    if (count < 1 || count > (dense ? 300000 : scale ? 12800 : 2000))
+    if (count < 1 || count > (parts ? 4 : dense ? 300000 : scale ? 12800 : 2000))
         return 1;
     namespace writer = openmailstudio::writer;
     writer::StoreRequest request;
@@ -161,8 +163,9 @@ int wmain(int argc, wchar_t** argv) {
     message.attachment_objects.push_back(std::move(attachment));
     message.attachments.rows.push_back({});
     if (scale) {
+        const int attached = dense_recovery ? std::min(count, 4) : dense ? 0 : count;
         auto result = scale_fixture::generate(argv[1], std::move(message), count, conversion_scale,
-                                              dense, dense_archive, with_fai);
+                                              attached, dense_archive, with_fai);
         if (result.ok())
             return 0;
         std::fprintf(stderr, "%s\n", openmailstudio::util::format_error(result.error()).c_str());
@@ -205,6 +208,25 @@ int wmain(int argc, wchar_t** argv) {
                                       u": sample record for checking the recovered message.\r\n";
                         p.value = text(report);
                     }
+                }
+                if (parts) {
+                    // Same filenames, two different equal-sized byte streams
+                    // and a small inline sibling. The last message needs XXBLOCK.
+                    const size_t n = serial == 1 ? 0 : serial == 2 ? 3 : 1;
+                    mail.attachments.rows.resize(n);
+                    mail.attachment_objects.assign(n, message.attachment_objects.front());
+                    for (size_t i = 0; i < n; ++i) {
+                        const uint32_t length = serial == 4 ? (34u << 20) + 3
+                                                : serial == 3 ? 5100 : i == 2 ? 16 : 12000;
+                        auto& file = mail.attachment_objects[i];
+                        file.payload.assign(length, uint8_t('a' + serial * 4 + i));
+                        file.properties.push_back(
+                            {0x0e20, 0x0003, {uint8_t(length), uint8_t(length >> 8),
+                                              uint8_t(length >> 16), uint8_t(length >> 24)}});
+                    }
+                    for (auto& p : mail.properties)
+                        if (p.prop_id == 0x0e07)
+                            p.value[0] = n ? 0x11 : 1;
                 }
                 if (large) {
                     auto& bytes = mail.attachment_objects.front().payload;

@@ -1,6 +1,5 @@
-import {ProgressBar} from '@fluentui/react-components';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {FluentProvider,webLightTheme} from '@fluentui/react-components';
+import {Button,FluentProvider,ProgressBar,webLightTheme} from '@fluentui/react-components';
 import {ArrowLeft20Regular,FolderOpen24Regular,Save20Regular,Search20Regular,ShieldCheckmark20Regular} from '@fluentui/react-icons';
 import {finishRepairPrompt,onSession,recordSupport,request} from './desktopBridge.js';
 import {SupportReminder} from './Support.jsx';
@@ -26,6 +25,54 @@ function ScanStatus({progress,lang,t}) {
     <div className="recovery-save-count" aria-live="off"><span>{total>0 &&
       (num(completed)+' / '+num(total)+(bytes?(divisor===2**30?' GiB':' MiB'):''))}</span><span>{displayed}</span></div>
     <ProgressBar thickness="large" aria-label={t('recoveryScanning')} max={100} value={percent}/></section>;
+}
+
+const reviewReasons={bit:'reviewBit',link:'reviewLink',index:'reviewIndex',body:'reviewBody',
+  unreadable:'reviewUnreadable',write:'reviewWrite'};
+const pageSize=12;
+function Review({file,t,lang,busy}) {
+  const [open,setOpen]=useState(false),[start,setStart]=useState(0);
+  const [page,setPage]=useState(null),[failed,setFailed]=useState(false);
+  const total=file.review_count,session=file.session;
+  const end=Math.min(start+pageSize,total);
+  const number=n=>n.toLocaleString(lang);
+  const list=useRef(null);
+  useEffect(()=>{
+    if(!open)return;
+    let live=true;
+    setPage(null);setFailed(false);
+    request('review_page',{session,offset:start,count:pageSize}).then(r=>{
+      if(!live)return;
+      const data=r.data;
+      if(r.session!==session||data.offset!==start||data.total!==total||data.items.length!==end-start)
+        throw new Error('stale');
+      setPage(data);
+    }).catch(()=>{if(live)setFailed(true);});
+    return ()=>{live=false;};
+  },[open,start,end,session,total]);
+  const ready=page?.offset===start;
+  useEffect(()=>{
+    if(open&&ready&&list.current){
+      list.current.scrollTop=0;
+      list.current.closest('details').scrollIntoView({block:'nearest'});
+    }
+  },[open,ready,page]);
+  return <details className="recovery-review" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>{t('recoveryReview')} ({number(total)})</summary>
+    {open&&<>
+      {total>pageSize&&<div className="review-nav">
+        <Button size="small" disabled={busy||!start||(!ready&&!failed)} onClick={()=>setStart(start-pageSize)}>{t('previous')}</Button>
+        <span aria-live="polite">{number(start+1)}–{number(end)} / {number(total)}</span>
+        <Button size="small" disabled={busy||end===total||(!ready&&!failed)} onClick={()=>setStart(end)}>{t('next')}</Button>
+      </div>}
+      {failed?<p role="alert">{t('reviewError')}</p>:!ready?<p role="status">{t('viewer_loading')}</p>:
+        <ul ref={list} tabIndex={0} aria-label={t('recoveryReview')}>{page.items.map(({nid,subject,reason})=>
+          <li key={nid} data-skipped={reason==='unreadable'||reason==='write'}>
+            <bdi>{subject?.trim()||t('viewer_no_subject')}</bdi>
+            <div><strong>{t(reviewReasons[reason])}</strong><code dir="ltr">NID 0x{nid.toString(16)}</code></div>
+          </li>)}</ul>}
+    </>}
+  </details>;
 }
 
 function Preview({Mailbox,file,t,lang,notifyFiles,back}) {
@@ -160,7 +207,11 @@ export function Recovery({Mailbox,problem}) {
           <div key={k} data-warning={i>0 && stats[k]>0}><dt>{t([advanced?'recoverableMail':'confirmedMail','uncertainMail','unreadableMail'][i])}</dt><dd>{stats[k].toLocaleString(lang)}</dd></div>)}</dl>
         {advanced && stats.header_damaged && <p role="alert">{t('headerDamage')}</p>}
         {advanced && stats.reconstructed && <p role="alert">{t('reconstructedIndex')}</p>}
+        {advanced && stats.corrected_bits>0 && <p role="alert">{t('recoveryBit',stats.corrected_bits)}</p>}
+        {advanced && stats.repaired_attachments>0 && <p role="alert">{t('recoveryLink',stats.repaired_attachments)}</p>}
         {advanced && stats.partial>0 && <p role="alert">{t('partialCount',stats.partial)}</p>}
+        {advanced && stats.unreadable>0 && !partial && <p>{t('reviewBodyHint')}</p>}
+        {file.review_count>0 && <Review key={file.session} {...{file,t,lang}} busy={!!action}/>}
         {!advanced && stats.unreadable>0 && <p>{t('incompleteHint')}</p>}
         {(!stats.confirmed || (!advanced && offerPreview)) && <p>{t(stats.confirmed?'recoverySourceHint':'noRecoveryMail')}</p>}
         {stats.confirmed>0 && mode!=='deleted' && <p>{t('rebuildTreeScope')}</p>}

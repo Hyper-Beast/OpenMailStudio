@@ -43,6 +43,22 @@ void Session::receive(const Json& j, HKEY settings) {
         }
         if (op == "recovery_info" && j.object.size() == 2)
             return reply(id, "ok", recoveryInfo());
+        if (op == "review_page") {
+            if (!generation || j.uint_at("session") != epoch || j.object.size() != 5)
+                return reply(id, "stale");
+            const auto offset = j.uint_at("offset"), count = j.uint_at("count");
+            if (!offset || *offset > util::mailbox_limits::nodes || !count || !*count ||
+                *count > 64)
+                return reply(id, "error");
+            wire::Request r;
+            r.op = op;
+            r.generation = generation;
+            r.snapshot = snapshot;
+            r.offset = *offset;
+            r.count = *count;
+            send(id, r);
+            return;
+        }
         if (op == "recovery_cancel" && j.object.size() == 3 &&
             j.uint_at("revision") == recoveryRevision) {
             if (opening)

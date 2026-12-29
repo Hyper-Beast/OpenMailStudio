@@ -279,13 +279,23 @@
 .recovery-page .recovery-path {margin-top:3px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recovery-results {padding:18px;border:1px solid #cad9e4;border-radius:9px;background:white;margin-bottom:18px}
 .recovery-results h2 {font-size:1.12rem;margin:0 0 14px}
-.recovery-results dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px;gap:8px}
-.recovery-results dl div {padding:6px 10px;border-inline-start:3px solid #ccd9e4}
+.recovery-results dl {display:flex;flex-wrap:wrap;margin:0 0 16px;gap:8px}
+.recovery-results dl div {flex:1 1 6rem;padding:6px 10px;border-inline-start:3px solid #ccd9e4}
 .recovery-results dl div:first-child {border-color:#358364}
 .recovery-results dl [data-warning=true] {border-color:#bf8839}
 .recovery-results dt,.recovery-results details {font-size:.94rem;color:var(--muted);overflow-wrap:anywhere}
-.recovery-results dd {margin:8px 0 0;font-size:1.7rem;font-weight:650}
+.recovery-results dd {margin:8px 0 0;font-size:1.7rem;font-weight:650;white-space:nowrap}
 .recovery-results summary {cursor:pointer;color:var(--blue)}
+.recovery-review {margin:12px 0}
+.recovery-review .review-nav,.recovery-review li div {display:flex;align-items:center;gap:6px 12px;justify-content:space-between;flex-wrap:wrap}
+.recovery-review .review-nav {margin:10px 0;font-variant-numeric:tabular-nums}
+.recovery-review ul {max-height:min(36vh,340px);overflow:auto;list-style:none;margin:8px 0;padding:0 12px;
+  background:#f6f9fc;border:1px solid #dbe4eb;border-radius:6px;user-select:text}
+.recovery-review li {padding:9px 0;line-height:1.4;overflow-wrap:anywhere;color:#18364e}
+.recovery-review li+li {border-top:1px solid #dbe4eb}
+.recovery-review li div {margin-top:3px;font-size:.9em;color:var(--muted)}
+.recovery-review li strong {font-weight:500;color:#155b94}
+.recovery-review li[data-skipped=true] strong {color:#8d4a0b}
 .recovery-save {padding:18px;gap:12px;margin:0 0 18px;background:white;border:1px solid #cad9e4;border-radius:9px}
 .recovery-save-count {display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
 .recovery-preview > header {display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}

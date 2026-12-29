@@ -9,6 +9,15 @@ from browse_worker_test import Worker
 
 
 def check(exe, folder):
+    w = Worker(exe)
+    try:
+        check_messages(w, folder)
+    finally:
+        # The worker keeps the current file open until close, even on a failed assertion.
+        w.close()
+
+
+def check_messages(w, folder):
     p = folder / 'mail.EML'
     raw = b'''From: "Example, Sender" <sender@example.invalid>
 To: =?UTF-8?Q?M=C3=BCller?= <r@example.invalid>
@@ -58,8 +67,11 @@ inner
 --outer--
 '''.replace(b'\n', b'\r\n')
     p.write_bytes(raw)
-    w = Worker(exe)
     w.call('hello')
+    # Recovery must not silently fall back to the ordinary standalone reader.
+    for mode in ({}, {'recovery_mode': 'deep'}, {'recovery_mode': 'deleted'}):
+        reply = w.call('open', path=str(p), recover=True, **mode)
+        assert reply['status'] == 'error' and reply['data']['code'] == 'recovery.session', reply
     def item():
         r=w.call('item',nid=1);assert r['status']=='ok',r;return r['data']
     def open_file(path):
@@ -176,6 +188,57 @@ inner
     open_file(named)
     record = item()
     assert record['attachment'] and [a['hidden'] for a in record['attachments']] == [True] + [False]*4
+    # A folded Content-ID can identify a non-first related root. An unnamed
+    # sibling is only hidden when the reader can resolve it as an inline image.
+    related = (b'Content-Type: multipart/related; boundary=B; type="text/html";\r\n'
+               b' start="<root@example.invalid>"\r\n\r\n')
+    def related_part(mime, cid, data):
+        return (b'--B\r\nContent-Type: ' + mime + b'\r\nContent-ID:' + cid +
+                b'\r\n\r\n' + data + b'\r\n')
+    png = b'\x89PNG\r\n\x1a\n'
+    root = related_part(b'text/html', b'\r\n\t<root@example.invalid>',
+                    b'<img src="cid:valid"><img src="cid:duplicate">')
+    unnamed = folder / 'unnamed.eml'
+    unnamed.write_bytes(related + related_part(b'image/png', b' <unused>', png) + root +
+                        related_part(b'application/pdf', b' <document>', b'%PDF') +
+                        related_part(b'image/png', b' <duplicate>', png) * 2 +
+                        related_part(b'image/png', b' <valid>', png) + b'--B--\r\n')
+    open_file(unnamed)
+    record = item()
+    assert record['state'] == 'ok' and record['html_available'] and record['attachment'], record
+    assert [a['hidden'] for a in record['attachments']] == [False] * 4 + [True], record
+    assert [payload(i) for i in range(1, 6)] == [png, b'%PDF', png, png, png]
+    # Referencing a file with an image-like name or MIME type cannot make
+    # its bytes renderable. Keep unsupported data available for saving.
+    mismatched = folder / 'mismatched.eml'
+    mismatched.write_bytes(start + b'<img src="cid:bad"><img src="cid:png">\r\n' +
+                           b'--B\r\nContent-Type: application/pdf\r\nContent-ID: <photo@example.invalid>\r\n'
+                           b'Content-Disposition: inline; filename="photo.png"\r\n\r\n%PDF\r\n' +
+                           related_part(b'image/png', b' <bad>', b'not an image') +
+                           related_part(b'image/png', b' <png>', png) + b'--B--\r\n')
+    open_file(mismatched)
+    record = item()
+    assert [a['hidden'] for a in record['attachments']] == [False, False, True], record
+    assert [payload(i) for i in range(1, 4)] == [b'%PDF', b'not an image', png]
+    # Multiple candidates for a requested root must not silently replace each other.
+    duplicate_root = folder / 'duplicate-root.eml'
+    duplicate_root.write_bytes(related + root +
+                               related_part(b'text/html', b' <root@example.invalid>', b'other') +
+                               b'--B--\r\n')
+    open_file(duplicate_root)
+    record = item()
+    assert record['state'] == 'corrupt' and not record['html_available'], record
+    assert len(record['attachments']) == 2 and all(not a['hidden'] for a in record['attachments'])
+    assert payload(2) == b'other'
+    no_body = folder / 'no-body.eml'
+    no_body.write_bytes(b'Content-Type: multipart/related; boundary=B; type="application/pdf"\r\n\r\n'
+                        + related_part(b'application/pdf', b' <document>', b'%PDF')
+                        + related_part(b'image/png', b' <other>', png) + b'--B--\r\n')
+    open_file(no_body)
+    record = item()
+    assert record['body_state'] == 'absent' and record['attachment'], record
+    assert [a['hidden'] for a in record['attachments']] == [False, False]
+    assert [payload(1), payload(2)] == [b'%PDF', png]
     signed=folder/'signed.eml';s=b'Subject: sig\r\nContent-Type: multipart/signed; boundary=s\r\n\r\n--s\r\nContent-Type: text/plain\r\n\r\nsigned text\r\n--s\r\nContent-Type: application/pkcs7-signature\r\n\r\nsig\r\n--s--\r\n'
     signed.write_bytes(s);open_file(signed);r=item()
     assert r['security']=='unverified' and r['body']=='signed text' and payload(1)==s
@@ -251,7 +314,7 @@ inner
     ctx=w.call('render',nid=1)['data']
     assert w.call('render_resource',token=ctx['token'],url=f"https://mail.invalid/{ctx['token']}/image/0",
                   offset=0,count=64)['status']=='error'
-    w.close();assert p.read_bytes()==raw
+    assert p.read_bytes()==raw
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d:check(sys.argv[1],Path(d))

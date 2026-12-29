@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from package_msix import PRODUCT, ROOT, identity, require_x64
+from package_msix import PRODUCT, ROOT, release_version, require_x64
 
 
 def write_archive(output, files):
@@ -28,8 +28,6 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--webview2", type=Path, help="Extracted Microsoft x64 Fixed Version Runtime directory")
     args = parser.parse_args()
-    version = identity(PRODUCT / "AppxManifest.xml").removesuffix(".0")
-    base = f"OpenMailStudio-{version}-x64"
     release = args.build_dir / "Release"
     files = {
         "OpenMailStudio.exe": release / "OpenMailStudio.exe",
@@ -39,6 +37,8 @@ def main():
         "OpenMailStudio-NOTICES.txt": release / "OpenMailStudio-NOTICES.txt",
     }
     require_x64(files["OpenMailStudio.exe"])
+    version = release_version(files["OpenMailStudio.exe"], PRODUCT / "AppxManifest.xml").removesuffix(".0")
+    base = f"OpenMailStudio-{version}-x64"
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_archive(args.output_dir / (base + ".zip"), files)
     if args.webview2:

@@ -71,13 +71,13 @@ OpenMailStudio が引き継いだ表示エンジンの開発時に、3 回のテ
 
 ### 詳細復元の結果は OST/PST Studio と比べてどうですか？
 
-**31 件のテスト**（PST 25 件、OST 6 件）で出力ファイルを開き直し、元のメールと照合しました。一致したメールの数は **5 件**で OpenMailStudio の方が多く、残りの **26 件**では同数でした。
+**31 件のテスト**（PST 25 件、OST 6 件）で出力ファイルを開き直し、元のメールと照合しました。[ソースからビルドした版](../verification.md#source-build-retest)で一致したメール数は OST/PST Studio より **11 件**で多く、**20 件**で同数でした。公開版 1.1.0 の結果は別に示します。
 
-| 各テストで元のメールと一致した範囲 | OpenMailStudio 1.1.0 · 詳細復元 | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| すべて一致 | 25 | 20 |
-| 一部一致 | 6 | 6 |
-| 一致なし | 0 | 5 |
+| 各テストで元のメールと一致した範囲 | OpenMailStudio · ソースからビルド · 詳細復元 | OpenMailStudio 1.1.0 · 詳細復元 | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| すべて一致 | 31 | 25 | 20 |
+| 一部一致 | 0 | 6 | 6 |
+| 一致なし | 0 | 0 | 5 |
 
 テストには 4 つの元ファイルから作成した対照用データと、異なる箇所を破損させたコピーを使用しました。削除したメールの復元率は、この結果からは推定できません。 [全 31 件の結果とテスト方法（英語）](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -123,7 +123,7 @@ Visual Studio 2022 または 2026 の C++ デスクトップ開発ツール、Wi
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

@@ -39,6 +39,16 @@ npm.cmd --prefix frontend test
 
 Run `.\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -N` to list available tests. Useful filters include `mcp_config`, `mcp_upgrade`, `mcp_history`, `multi_workspace`, `center_worker`, `export_faults` and `deep_recovery_test`. The full suite also covers conversion, performance and native windows.
 
+`recovery_extent_test` exercises four damaged messages with attachments spanning allocation maps. It also checks that a claimed allocation in a gap prevents relinking. To test the same repairs beyond 4 GiB, run the optional command below. It generates 5,120 messages with 20 GiB of attachment data, checks the recovered EML payloads, rebuilds the PST and checks those attachments again after reopening. Allow about 65 GiB for both files and temporary output. The script takes no mailbox path and removes its own temporary files when finished.
+
+```powershell
+python tests/tools/check_recovery_scale.py build/OpenMailStudio/tests/Release/cli_fixture_builder.exe build/OpenMailStudio/Release/openmailstudio-cli.exe --work build/OpenMailStudio --rebuild
+```
+
+Replace `--rebuild` with `--dense` to test a high item count in a smaller file. This generates 132,008 messages across 516 folders, applies four different faults to the last four messages, and verifies their recovered attachments against the originals.
+
+`recovery_parts_test` checks single-block and two-level attachment streams, repeated filenames, a message without attachments and 2,053 independent corrections in one mailbox. It compares rebuilt files with clean rebuilds and checks paged diagnostics. The worker accepts `review_page` with a generation, snapshot, offset and count (1–64) only in a recovery session. The initial scan returns a count, and subjects are read on demand. A skipped item remains ineligible for normal preview and export.
+
 To check desktop interactions and the reading pane, run the following commands **from the frontend directory**. These tests simulate the desktop message bridge. Verify signed installations and connections to real clients separately.
 
 ```powershell

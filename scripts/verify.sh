@@ -14,7 +14,7 @@
 #   SUBSET_FOLDER / SUBSET_MAX / SUBSET_CANDIDATE (the folder to convert, its message cap and the store it
 #   writes), LOGDIR (where
 # the gate logs go, so an injected-fault run cannot overwrite the accepted ones), OVERWRITE (authorize
-# replacing a CANDIDATE this script does not own), STRICT.
+# replacing a CANDIDATE or SUBSET_CANDIDATE this script does not own), STRICT.
 # OPENMAILSTUDIO_GATE_META=1 is only for injected fault tests: it excludes the repeated truncation label
 # and records unit coverage NOT VERIFIED. Normal/strict acceptance retains the whole corpus.
 set -uo pipefail
@@ -124,7 +124,7 @@ path_key() { # one key per path, for the read-only input checks below: the physi
     # name in lower case (Windows names are case-insensitive), plus device:inode when the file exists, so a
     # link or a path alias that reaches the same file produces the same key. Without a path helper the
     # drive-letter form cannot be resolved, and the caller treats that as "cannot prove", never as "safe".
-    local path="$1" absolute base dir physical inode key
+    local path="$1" absolute base dir physical inode='' key
     [ -n "$path" ] || return 1
     absolute=$(to_posix "$path") || return 1
     case "$absolute" in
@@ -142,21 +142,17 @@ path_key() { # one key per path, for the read-only input checks below: the physi
     key=$(printf '%s' "$physical/$base" | tr 'A-Z' 'a-z')
     if [ -e "$physical/$base" ]; then
         inode=$(stat -c '%d:%i' "$physical/$base" 2>/dev/null) || inode=''
-        [ -n "$inode" ] && key="$key#$inode"
     fi
-    printf '%s\n' "$key"
+    # A path itself can contain '#'. Keep the final separator even for a new output.
+    printf '%s#%s\n' "$key" "$inode"
 }
 
 same_file() { # do two path_key keys name the same file? Same path, or the same device:inode when both exist.
-    local left="$1" right="$2" left_path="${1%%#*}" right_path="${2%%#*}"
+    local left_path="${1%#*}" right_path="${2%#*}" left_id="${1##*#}" right_id="${2##*#}"
     if [ "$left_path" = "$right_path" ]; then
         return 0
     fi
-    if [ "$left" != "$left_path" ] && [ "$right" != "$right_path" ] &&
-        [ "${left#*#}" = "${right#*#}" ]; then
-        return 0
-    fi
-    return 1
+    [ -n "$left_id" ] && [ "$left_id" = "$right_id" ]
 }
 
 # Exporters run inside BUILD. Resolve the tool from the repository, regardless of BUILD depth.
@@ -179,7 +175,7 @@ if oracle_key=$(path_key "$ORACLE"); then
     readonly_inputs+=("ORACLE|$oracle_key")
 fi
 default_candidate_key=$(path_key "$BUILD/m4-empty.pst") || default_candidate_key=''
-default_subset_candidate_key=$(path_key "$SUBSET_CANDIDATE") || default_subset_candidate_key=''
+default_subset_candidate_key=$(path_key "$BUILD/m5-subset.pst") || default_subset_candidate_key=''
 
 # One canonical line per folder: "<display path>|<sub-folders>|<messages>|<associated>". The display path
 # is built from the indentation, so a folder hanging off the wrong parent produces a different line, and
@@ -325,7 +321,7 @@ else
         record "empty pst" FAIL
     else
         generate=("./$BUILD/$CONFIG/openmailstudio-cli.exe" --empty "$CANDIDATE")
-        if [ -f "$CANDIDATE" ]; then
+        if [[ -f "$CANDIDATE" && ( "$owned" = 1 || "${OVERWRITE:-0}" = 1 ) ]]; then
             generate+=(--force)
         fi
         if "${generate[@]}" > "$LOGDIR/gate1-generate.txt" 2>&1; then
@@ -535,7 +531,7 @@ else
     else
         convert=("./$BUILD/$CONFIG/openmailstudio-cli.exe" --folder "$SUBSET_FOLDER" --max-messages "$SUBSET_MAX" \
                  "$sample_arg" "$SUBSET_CANDIDATE")
-        if [ -f "$SUBSET_CANDIDATE" ]; then
+        if [[ -f "$SUBSET_CANDIDATE" && ( "$owned" = 1 || "${OVERWRITE:-0}" = 1 ) ]]; then
             convert+=(--force)
         fi
         if "${convert[@]}" > "$subset_log" 2>&1; then

@@ -38,6 +38,7 @@ add_library(openmailstudio_msg STATIC
   src/ltp/recovery.cpp
   src/ltp/deep_recovery.cpp
   src/ltp/orphan_blocks.cpp
+  src/ltp/repair_blocks.cpp
   src/msg/msg_contents_revision.cpp
   src/msg/message_export.cpp
   src/msg/eml_export.cpp

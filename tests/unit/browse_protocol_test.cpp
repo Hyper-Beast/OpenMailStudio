@@ -15,6 +15,43 @@ Json empty_page(uint64_t total = 0) {
 int main() {
     {
         wire::Request request;
+        request.op = "review_page";
+        request.id = 12;
+        request.generation = 1;
+        request.snapshot = std::string(64, 'b');
+        request.offset = 36;
+        request.count = 12;
+        auto decoded = wire::decode_request(wire::encode(wire::request(request)));
+        TEST_CHECK(decoded && decoded->offset == 36 && decoded->count == 12);
+        auto data = wire::object(), rows = wire::array(), row = wire::object();
+        row.object = {{"nid", wire::number(36)}, {"subject", wire::string("Synthetic")},
+                      {"reason", wire::string("body")}};
+        rows.array.push_back(row);
+        data.object = {{"offset", wire::number(36)}, {"total", wire::number(37)}, {"items", rows}};
+        auto accepted = [&] {
+            wire::Client host;
+            TEST_CHECK(host.expect(request));
+            auto reply = wire::response(request, 1, request.snapshot, "ok", data);
+            return host.consume(wire::encode(reply)).has_value();
+        };
+        TEST_CHECK(accepted());
+        data.object["total"] = wire::number(38);
+        TEST_CHECK(!accepted()); // truncated page
+        data.object["items"].array.push_back(row);
+        TEST_CHECK(!accepted()); // duplicated ID
+        data.object["items"].array.back().object["nid"] = wire::number(68);
+        TEST_CHECK(accepted());
+        auto& last = data.object["items"].array.back().object;
+        last["reason"] = wire::string("unknown");
+        TEST_CHECK(!accepted());
+        last["reason"] = wire::string("unreadable");
+        last["body"] = wire::string("unexpected");
+        TEST_CHECK(!accepted());
+        request.count = 65;
+        TEST_CHECK(!wire::decode_request(wire::encode(wire::request(request))));
+    }
+    {
+        wire::Request request;
         request.op = "center";
         request.id = 17;
         request.generation = 1;
@@ -288,6 +325,35 @@ int main() {
     TEST_CHECK(
         client.consume(wire::encode(wire::response(open, 1, std::string(64, 'a'), "ok", opened))));
     TEST_CHECK(client.pending() == 0);
+    {
+        auto scan = open;
+        scan.recover = true;
+        scan.recovery_mode = "deep";
+        auto result = opened;
+        result.object["source_kind"] = wire::string("pst");
+        auto accepted = [&] {
+            wire::Client host;
+            TEST_CHECK(host.expect(scan));
+            return host.consume(wire::encode(wire::response(
+                scan, 1, std::string(64, 'a'), "ok", result))).has_value();
+        };
+        TEST_CHECK(!accepted()); // Ordinary open cannot complete a recovery request.
+        auto& stats = result.object["recovery"] = wire::object();
+        stats.object = {{"confirmed", wire::number(1)}, {"unreadable", wire::number(0)},
+                        {"mode", wire::string("deep")}, {"partial", wire::number(0)}};
+        TEST_CHECK(accepted());
+        stats.object["mode"] = wire::string("deleted");
+        TEST_CHECK(!accepted());
+        stats.object["mode"] = wire::string("deep");
+        stats.object["partial"] = wire::number(1);
+        TEST_CHECK(!accepted());
+        scan.keep_partial = true;
+        TEST_CHECK(accepted());
+        stats.object["partial"] = wire::number(2);
+        TEST_CHECK(!accepted());
+        scan = open;
+        TEST_CHECK(!accepted());
+    }
     r = {};
     r.id = 20;
     r.generation = 2;

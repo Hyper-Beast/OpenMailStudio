@@ -9,15 +9,16 @@
 
 #include "openmailstudio/ltp/node_open.h"
 #include "openmailstudio/ltp/pc.h"
+#include "openmailstudio/ltp/repair_blocks.h"
 #include "openmailstudio/ltp/tc.h"
 #include "openmailstudio/ndb/amap.h"
 #include "openmailstudio/util/mailbox_limits.h"
 
 namespace openmailstudio::ltp {
-namespace {
 using namespace ndb;
 using util::ByteView;
 using util::Status;
+namespace {
 using Bytes = std::vector<uint8_t>;
 using Ids = std::vector<uint32_t>;
 constexpr uint32_t attachment_table = 0x671, recipient_table = 0x692;
@@ -27,49 +28,64 @@ constexpr size_t max_value = 4096;
 auto failed(const char* field) {
     return util::make_error(util::ErrorKind::kUnsupported, field, 0);
 }
+} // namespace
 
 // Unlike an NBT traversal, an unowned heap does not tell us whether it is
 // current. Only admit extents whose entire allocation is marked in a checked
 // AMap. Do this before inspecting references, including nested payloads.
-Status retain_allocated(const util::FileReader& file, LtpReadReport& index,
-                        const std::function<bool()>& cancel) {
-    const auto profile = index.profile;
+util::Result<bool> allocated_extent(const util::FileReader& file, FileProfile profile,
+                                    const BbtEntry& e, AMapRegion& region) {
     const auto first = amap_first_offset(profile), interval = amap_interval(profile);
     const auto unit = block_granularity(profile);
-    FailureLog failures(0);
+    if (e.ib < first)
+        return false;
+    const auto address = e.ib - (e.ib - first) % interval;
+    const auto offset = e.ib - address;
+    const auto end = offset + block_footprint(profile, e.cb);
+    if (offset < page_size(profile) || end > interval)
+        return false;
+    if (address != region.ib) {
+        FailureLog failures(0);
+        auto r = read_amap_region(file, profile, address, failures);
+        if (!r.ok()) {
+            if (r.error().kind == util::ErrorKind::kIo)
+                return r.error();
+            return false;
+        }
+        region = r.take();
+    }
+    if (!region.ptype_ok || !region.sig_ok || !region.self_map_ok || !region.crc_ok ||
+        end / unit > region.data_bytes * 8)
+        return false;
+    // Whole bytes are common for large attachment extents. Only the first
+    // and last partial bytes need individual MSB-first bit checks.
+    const auto last = end / unit;
+    for (auto bit = offset / unit; bit < last;) {
+        if (bit % 8 == 0 && last - bit >= 8) {
+            if (region.bytes[bit / 8] != 0xff)
+                return false;
+            bit += 8;
+        } else if (!amap_bit_set(region.bytes.data(), bit++, AMapBitOrder::kMostSignificantFirst))
+            return false;
+    }
+    return true;
+}
+
+namespace {
+Status retain_allocated(const util::FileReader& file, const LtpReadReport& index,
+                        BbtIndex& allocated, const std::function<bool()>& cancel) {
     AMapRegion region;
     std::vector<BbtEntry> live;
     for (const auto& e : index.bbt_index.entries_sorted()) {
         if (cancel && cancel())
             return failed("browse.canceled");
-        if (e.ib < first)
-            continue;
-        const auto address = e.ib - (e.ib - first) % interval;
-        const auto offset = e.ib - address;
-        const auto end = offset + block_footprint(profile, e.cb);
-        if (offset < page_size(profile) || end > interval)
-            continue;
-        if (address != region.ib) {
-            auto r = read_amap_region(file, profile, address, failures);
-            if (!r.ok()) {
-                if (r.error().kind == util::ErrorKind::kIo)
-                    return r.error();
-                continue;
-            }
-            region = r.take();
-        }
-        if (!region.ptype_ok || !region.sig_ok || !region.self_map_ok || !region.crc_ok ||
-            end / unit > region.data_bytes * 8)
-            continue;
-        auto pos = offset;
-        while (pos < end &&
-               amap_bit_set(region.bytes.data(), pos / unit, AMapBitOrder::kMostSignificantFirst))
-            pos += unit;
-        if (pos == end)
+        auto ok = allocated_extent(file, index.profile, e, region);
+        if (!ok.ok())
+            return ok.error();
+        if (ok.value())
             live.push_back(e);
     }
-    index.bbt_index =
-        BbtIndex::from_entries(std::move(live), index.header.b_crypt_method == 1, true);
+    allocated = BbtIndex::from_entries(std::move(live), index.header.b_crypt_method == 1, true);
     return {};
 }
 
@@ -137,16 +153,18 @@ struct Folder {
 struct Reader {
     LtpReadReport& index;
     RecoveryEvidence& evidence;
-    FileBlockSource& blocks;
+    RecoveryBlocks& blocks;
     FailureLog& failures;
     const std::function<bool()>& cancel;
     const RecoveryProgress& progress;
+    const BbtIndex& allocated;
+    const MissingLeaves& gaps_in_index;
     util::ByteBudget budget{max_metadata};
     LtpHeapCounters heaps;
     DataTreeCounters trees;
     std::map<std::string, uint64_t> errors;
     std::map<uint64_t, Graph> graphs;
-    std::set<uint64_t> referenced;
+    std::set<uint64_t> referenced, shared;
     std::map<Ids, std::vector<uint64_t>> values;
     std::map<Shape, std::vector<uint64_t>> groups;
     std::map<uint64_t, std::vector<uint64_t>> gaps;
@@ -162,6 +180,10 @@ struct Reader {
         return index.profile == FileProfile::kOst ? e.c_ref : e.cb;
     }
     bool reserve(uint64_t size) { return budget.reserve(size, "recovery.index_limit").ok(); }
+    void reference(uint64_t id) {
+        if (!referenced.insert(id).second && !gaps_in_index.empty())
+            shared.insert(id);
+    }
     void internal(uint64_t bid, ByteView b) {
         if (!reserve(256 + 16 * b.size()))
             return;
@@ -169,7 +191,7 @@ struct Reader {
         if (auto jump = decode_block_jump_table(b); jump.ok()) {
             g.size = jump.value().lcb_total;
             for (auto child : jump.value().bids) {
-                referenced.insert(bid_lookup_key(child));
+                reference(bid_lookup_key(child));
                 g.leaves.push_back(bid_lookup_key(child));
             }
         } else {
@@ -186,7 +208,7 @@ struct Reader {
                 if (h.c_level) {
                     auto si = decode_si_entry(raw.value());
                     if (si.ok())
-                        referenced.insert(bid_lookup_key(si.value().bid));
+                        reference(bid_lookup_key(si.value().bid));
                     continue; // Split subnode directories need their original owner.
                 }
                 auto leaf = decode_sl_entry(raw.value());
@@ -198,9 +220,9 @@ struct Reader {
                 e.bid_sub = bid_lookup_key(e.bid_sub);
                 if (!e.nid || !e.bid_data || (!g.links.empty() && e.nid <= g.links.back().nid))
                     return;
-                referenced.insert(e.bid_data);
+                reference(e.bid_data);
                 if (e.bid_sub)
-                    referenced.insert(e.bid_sub);
+                    reference(e.bid_sub);
                 g.links.push_back(e);
             }
         }
@@ -213,7 +235,7 @@ struct Reader {
         if (depth > 32 || seen.size() >= 65536 || ++work > util::mailbox_limits::blocks * 4 ||
             !seen.insert(bid).second || (cancel && cancel()))
             return false;
-        auto* e = index.bbt_index.lookup(bid);
+        auto* e = allocated.lookup(bid);
         if (!e)
             return false;
         if (!bid_is_internal(bid)) {
@@ -282,7 +304,7 @@ struct Reader {
             }
             previous = id;
         }
-        if (hole && !referenced.contains(hole) && index.bbt_index.lookup(hole)) {
+        if (hole && !referenced.contains(hole) && allocated.lookup(hole)) {
             gaps[hole].push_back(bid);
             owner_gap.emplace(bid, hole);
         }
@@ -325,8 +347,11 @@ struct Reader {
                 auto v = r.value;
                 if (r.value_in_heap) {
                     auto b = node.source->heap(r.value_hnid);
-                    if (!b.ok())
+                    if (!b.ok()) {
+                        // A callback stop alone leaves read_pc's status OK.
+                        stats.stopped_early = true;
                         return false;
+                    }
                     v = b.value();
                 }
                 if (!v.empty() && v.size() <= max_value)
@@ -400,8 +425,8 @@ struct Reader {
                 return true;
             },
             stats, failures);
-        if (!walk.ok() || ids.empty() || stats.stopped_early || stats.skipped_records ||
-            stats.trailing_bytes)
+        if (!walk.ok() || ids.empty() || stats.leaf_records != ids.size() || stats.stopped_early ||
+            stats.skipped_records || stats.trailing_bytes)
             return;
         const auto width = tc_row_size(tc.info);
         if (width < 4)
@@ -424,14 +449,17 @@ struct Reader {
                 return;
             for (auto sub : candidates->second) {
                 const auto data = graphs.at(sub).links.front().bid_data;
-                const auto* record = index.bbt_index.lookup(data);
+                const auto* record = allocated.lookup(data);
                 if (!record || bid_is_internal(data) || length(*record) < ids.size() * width)
                     continue;
                 if (!reserve(length(*record)))
                     return;
                 auto block = blocks.block(data);
-                if (!block.ok())
+                if (!block.ok()) {
+                    if (blocks.io_error())
+                        return;
                     continue;
+                }
                 auto plain = read_hn_block(block.value().view, block.value());
                 if (!plain.ok() || !consistent(plain.value().bytes()))
                     continue;
@@ -490,7 +518,7 @@ struct Reader {
     }
 
     Status scan() {
-        const auto& all = index.bbt_index.entries_sorted();
+        const auto& all = allocated.entries_sorted();
         // First collect incoming links. Never mistake a nested attachment
         // or a page of a larger heap for a top-level message.
         size_t done = 0;
@@ -525,14 +553,19 @@ struct Reader {
                     continue;
                 const auto size = view.size();
                 NodeHeap node;
-                if (open_node(blocks, index.profile, 0, bid, node, heaps, trees, errors, nullptr,
-                              failures) != NodeOpen::kOk ||
-                    !node.page_map_ok || !node.source)
+                auto opened = open_node(blocks, index.profile, 0, bid, node, heaps, trees, errors,
+                                        nullptr, failures);
+                if (blocks.io_error())
+                    return *blocks.io_error();
+                if (opened != NodeOpen::kOk || !node.page_map_ok || !node.source)
                     continue;
                 if (node.header.b_client_sig == kClientSigPc)
                     property_context(node, bid, size);
-                else
+                else {
                     table(node, bid);
+                    if (blocks.io_error())
+                        return *blocks.io_error();
+                }
             }
             if (internal_pass)
                 for (const auto& [bid, g] : graphs) {
@@ -548,7 +581,32 @@ struct Reader {
         return {};
     }
 
-    Status join() {
+    Status join(RecoveryCandidates& candidates) {
+        const bool supplement = !index.nodes.empty();
+        std::map<uint64_t, uint32_t> contents;
+        std::set<uint64_t> owned;
+        if (supplement) {
+            // Existing nodes are authoritative, including hidden and associated
+            // items. A detached PC must never alias one of their root blocks.
+            if (!reserve(192ull * index.nodes.size()))
+                return {};
+            for (const auto& n : index.nodes.entries()) {
+                if (cancel && cancel())
+                    return failed("browse.canceled");
+                const auto data = bid_lookup_key(n.bid_data);
+                owned.insert(data);
+                if (n.bid_sub)
+                    owned.insert(bid_lookup_key(n.bid_sub));
+                if (nid_type(n.nid) != kNidTypeContentsTable)
+                    continue;
+                auto parent = index.nodes.sibling(n.nid, kNidTypeNormalFolder);
+                if (!parent.ok() || n.nid_parent != parent.value().nid ||
+                    !allocated.lookup(parent.value().bid_data))
+                    continue;
+                if (!contents.emplace(data, n.nid_parent).second)
+                    contents[data] = 0;
+            }
+        }
         // Resolve a nonempty folder only if both a folder PC and a hierarchy
         // row identify it uniquely and only one contents population fits.
         std::map<uint32_t, std::vector<NbtEntry>> by_count;
@@ -557,13 +615,14 @@ struct Reader {
             if (ids.size() == 1 && it != folders.end() && it->second.size() == 1)
                 by_count[f.count].push_back({*ids.begin(), it->second.front(), 0, kNidRootFolder});
         }
-        if (names.size() == 1)
+        if (!supplement && names.size() == 1)
             index.nodes.add(names.front());
         std::map<uint32_t, NbtEntry> picked;
         std::map<uint32_t, size_t> populations;
         std::map<uint64_t, std::set<uint32_t>> listed;
         std::set<uint32_t> conflicting;
         std::map<uint64_t, uint32_t> owner;
+        std::set<uint32_t> disputed_parents;
         for (const auto& m : mails) {
             if (cancel && cancel())
                 return failed("browse.canceled");
@@ -592,6 +651,25 @@ struct Reader {
             }
             if (!id)
                 continue;
+            uint32_t parent = 0;
+            if (supplement) {
+                auto gap = gaps_in_index.upper_bound(id);
+                if (!m.entry || m.entry != id || gap == gaps_in_index.begin() ||
+                    id >= std::prev(gap)->second || index.nodes.node(id).ok() ||
+                    owned.contains(m.data))
+                    continue;
+                for (const auto& row : match->second) {
+                    auto folder = contents.find(row.table);
+                    if (row.nid != id || folder == contents.end() || !folder->second ||
+                        (!row.search.empty() && row.search != m.search))
+                        continue;
+                    if (parent && parent != folder->second)
+                        disputed_parents.insert(id);
+                    parent = folder->second;
+                }
+                if (!parent || disputed_parents.contains(id))
+                    continue;
+            }
             uint64_t sub = 0;
             if (m.shape.bytes || m.shape.attached || !m.shape.external.empty()) {
                 auto g = groups.find(m.shape);
@@ -609,12 +687,25 @@ struct Reader {
                     ++evidence.ambiguous;
                     continue;
                 }
+                if (supplement) {
+                    // Include nested streams in the ownership check. A new
+                    // directory can still point into a surviving message.
+                    std::set<uint64_t> seen;
+                    uint64_t bytes = 0;
+                    if (!measure(sub, seen, bytes) || bytes != m.shape.bytes ||
+                        std::any_of(seen.begin(), seen.end(), [&](auto id) {
+                            return owned.contains(id) || shared.contains(id);
+                        })) {
+                        ++evidence.ambiguous;
+                        continue;
+                    }
+                }
                 if (auto [it, ok] = owner.emplace(sub, id); !ok) {
                     conflicting.insert(it->second);
                     conflicting.insert(id);
                 }
             }
-            if (!picked.emplace(id, NbtEntry{id, m.data, sub, 0}).second)
+            if (!picked.emplace(id, NbtEntry{id, m.data, sub, parent}).second)
                 conflicting.insert(id);
             populations[id] = different_counts ? 0 : population;
             for (const auto& row : match->second)
@@ -632,14 +723,14 @@ struct Reader {
                     corroborated.insert(id);
         std::set<uint64_t> added;
         for (auto& [id, entry] : picked) {
-            if (conflicting.contains(id)) {
+            if (conflicting.contains(id) || disputed_parents.contains(id)) {
                 ++evidence.ambiguous;
                 continue;
             }
             auto n = populations.at(id);
             const auto folder = by_count.find(static_cast<uint32_t>(n));
-            if (counts[n] == n && corroborated.contains(id) && folder != by_count.end() &&
-                folder->second.size() == 1) {
+            if (!supplement && counts[n] == n && corroborated.contains(id) &&
+                folder != by_count.end() && folder->second.size() == 1) {
                 const auto& f = folder->second.front();
                 if (added.insert(f.nid).second)
                     index.nodes.add(f);
@@ -653,6 +744,8 @@ struct Reader {
                 entry.nid_parent = kNidRootFolder;
             }
             index.nodes.add(entry);
+            if (supplement)
+                candidates.supplemented.insert(id);
             evidence.reconstructed = true;
             ++evidence.detached;
         }
@@ -663,17 +756,27 @@ struct Reader {
 
 util::Status recover_orphan_blocks(const util::FileReader& file, LtpReadReport& index,
                                    RecoveryEvidence& evidence, const std::function<bool()>& cancel,
-                                   const RecoveryProgress& progress) {
-    auto retained = retain_allocated(file, index, cancel);
+                                   const RecoveryProgress& progress, const MissingLeaves& gaps,
+                                   RecoveryCandidates& candidates) {
+    BbtIndex allocated;
+    const bool supplement = !index.nodes.empty();
+    auto retained = retain_allocated(file, index, allocated, cancel);
     if (!retained.ok())
         return retained;
     ndb::BlockReadCounters counters;
     ndb::FailureLog failures(0);
-    FileBlockSource blocks(file, index.profile, index.bbt_index, counters, failures);
-    Reader reader{index, evidence, blocks, failures, cancel, progress};
+    const Corrections none;
+    RecoveryBlocks blocks(file, index.profile, allocated, counters, failures, none);
+    Reader reader{index, evidence, blocks, failures, cancel, progress, allocated, gaps};
     auto scanned = reader.scan();
-    if (!scanned.ok())
+    if (!scanned.ok()) {
+        if (supplement && scanned.error().field == "recovery.index_limit")
+            return {}; // Resource limits on filling a gap must not hide intact messages.
         return scanned;
-    return reader.join();
+    }
+    auto joined = reader.join(candidates);
+    if (!supplement)
+        index.bbt_index = std::move(allocated);
+    return joined;
 }
 } // namespace openmailstudio::ltp

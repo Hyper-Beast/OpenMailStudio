@@ -71,13 +71,13 @@ OpenMailStudio가 이어받은 렌더링 엔진을 개발할 때 세 차례에 �
 
 ### 심층 복구 결과는 OST/PST Studio와 비교해 어떤가요?
 
-**31개 테스트 사례**(PST 25개, OST 6개)에서 출력 파일을 다시 열고 원본 메일과 대조했습니다. 원본과 일치한 메일 수는 **5개 사례**에서 OpenMailStudio가 더 많았고, 나머지 **26개**에서는 같았습니다.
+**31개 테스트 사례**(PST 25개, OST 6개)에서 출력 파일을 다시 열고 원본 메일과 대조했습니다. [소스 빌드](../verification.md#source-build-retest)는 **11개 사례**에서 OST/PST Studio보다 원본과 일치하는 메일이 많았고, **20개**에서는 같았습니다. 배포된 1.1.0 버전의 결과는 별도로 표시했습니다.
 
-| 사례별 원본 메일 일치 여부 | OpenMailStudio 1.1.0 · 심층 복구 | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| 모두 일치 | 25 | 20 |
-| 일부 일치 | 6 | 6 |
-| 일치 없음 | 0 | 5 |
+| 사례별 원본 메일 일치 여부 | OpenMailStudio · 소스 빌드 · 심층 복구 | OpenMailStudio 1.1.0 · 심층 복구 | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| 모두 일치 | 31 | 25 | 20 |
+| 일부 일치 | 0 | 6 | 6 |
+| 일치 없음 | 0 | 0 | 5 |
 
 테스트에는 원본 파일 4개의 대조용 사본과 서로 다르게 손상시킨 사본을 사용했습니다. 이 결과로 삭제된 메일의 복구율을 추정할 수는 없습니다. [전체 31개 결과 및 테스트 방법(영어)](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -123,7 +123,7 @@ Visual Studio 2022 또는 2026의 C++ 데스크톱 개발 도구, Windows SDK, C
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

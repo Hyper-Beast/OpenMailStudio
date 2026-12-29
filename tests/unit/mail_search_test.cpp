@@ -22,6 +22,8 @@ int main() {
     TEST_CHECK(!msg::MailQuery::parse("　 \t\r\n").ok());
     TEST_CHECK(!msg::MailQuery::parse(std::string("a\0b", 3)).ok());
     TEST_CHECK(!msg::MailQuery::parse(std::string("\xff", 1)).ok());
+    TEST_CHECK(!msg::MailQuery::parse(std::string("\xff\xfe", 2)).ok());
+    TEST_CHECK(!msg::MailQuery::parse(std::string("\xff\xfe\x2d\x4e", 4)).ok());
     // The optimizer works on the original bytes; check every substring start
     // against the existing fold-then-find implementation, including overlapping words.
     const std::string sample="aAAaAaAbBaBaB 中文-é𠮷! abC";

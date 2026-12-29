@@ -1,6 +1,4 @@
 #pragma once
-#include "openmailstudio/msg/browse.h"
-
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -9,6 +7,8 @@
 #include <set>
 #include <span>
 #include <type_traits>
+
+#include "openmailstudio/msg/browse.h"
 
 #include "browse_snapshot.h"
 #include "center_addresses.h"
@@ -19,12 +19,13 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>
 #include <objbase.h>
+#include <windows.h>
 #include <wrl/client.h>
 
 #include "openmailstudio/ltp/node_open.h"
 #include "openmailstudio/ltp/node_value.h"
+#include "openmailstudio/ltp/repair_blocks.h"
 #include "openmailstudio/ltp/tc.h"
 #include "openmailstudio/ndb/crc.h"
 
@@ -93,6 +94,7 @@ struct BrowseSession::Impl {
     std::optional<BrowseIndexPreview> preview;
     std::set<uint32_t> recovery_visible;
     std::set<uint32_t> recovery_partial;
+    ltp::Corrections corrections;
     std::map<uint32_t, uint32_t> recovery_group;
     std::string digest;
     std::vector<BrowseFolder> folders;
@@ -259,7 +261,7 @@ struct BrowseSession::Impl {
 
     // Count and interrupt at the actual block boundary, including PC and subnode reads.
     struct Blocks : ltp::BlockSource {
-        ltp::FileBlockSource source;
+        ltp::RecoveryBlocks source;
         Impl& owner;
         BrowseCancel cancel;
         ndb::FailureLog& log;
@@ -268,8 +270,8 @@ struct BrowseSession::Impl {
         uint64_t reads = 0, limit = normal_limit;
         Blocks(Impl& state, ndb::BlockReadCounters& counts, ndb::FailureLog& failures,
                BrowseCancel stop)
-            : source(state.file, state.index.profile, state.index.bbt_index, counts, failures),
-              owner(state), cancel(std::move(stop)), log(failures) {}
+            : source(state.file, state.index, counts, failures, state.corrections), owner(state),
+              cancel(std::move(stop)), log(failures) {}
         Result<ltp::BlockBytes> block(uint64_t bid) override {
             if (canceled(cancel))
                 return failure("browse.canceled");

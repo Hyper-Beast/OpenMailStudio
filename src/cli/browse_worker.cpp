@@ -229,7 +229,11 @@ int run_browse_worker(void (*beforeRequest)()) {
                         };
                     auto path = wide(r.path);
                     auto ext = std::filesystem::path(path).extension().wstring();
-                    if (!_wcsicmp(ext.c_str(), L".eml") || !_wcsicmp(ext.c_str(), L".msg")) {
+                    const bool standalone =
+                        !_wcsicmp(ext.c_str(), L".eml") || !_wcsicmp(ext.c_str(), L".msg");
+                    if (standalone && r.recover)
+                        outcome.error("recovery.session");
+                    else if (standalone) {
                         auto opened = msg::StandaloneFile::open(
                             path, !_wcsicmp(ext.c_str(), L".msg"), cancel);
                         if (!opened.ok())
@@ -291,7 +295,15 @@ int run_browse_worker(void (*beforeRequest)()) {
                                         stats.object["header_damaged"] = boolean(e->header_damaged);
                                         if (e->reconstructed && e->confirmed)
                                             stats.object["reconstructed"] = boolean(true);
+                                        if (e->corrected_bits)
+                                            stats.object["corrected_bits"] =
+                                                number(e->corrected_bits);
+                                        if (e->repaired_attachments)
+                                            stats.object["repaired_attachments"] =
+                                                number(e->repaired_attachments);
                                     }
+                                    if (!e->review.empty())
+                                        data.object["review_count"] = number(e->review.size());
                                     data.object["recovery"] = std::move(stats);
                                 }
                                 data.object["source_kind"] =
@@ -320,7 +332,8 @@ int run_browse_worker(void (*beforeRequest)()) {
                     else if (r.op == "center") {
                         try {
                             r.workspace = workspace;
-                            auto why = center.execute(*session, r, data, cancel, worker_memory_budget());
+                            auto why =
+                                center.execute(*session, r, data, cancel, worker_memory_budget());
                             if (!why.empty())
                                 outcome.error(why.c_str());
                         } catch (const std::bad_alloc&) {
@@ -412,6 +425,33 @@ int run_browse_worker(void (*beforeRequest)()) {
                                 if (r.op == "export_commit")
                                     data.object["notices"] = std::move(notices);
                             }
+                        }
+                    } else if (r.op == "review_page") {
+                        const auto* result = session->recovery();
+                        if (!result)
+                            outcome.error("recovery.session");
+                        else if (r.offset > result->review.size())
+                            outcome.error("browse.page_offset");
+                        else {
+                            auto rows = wire::array();
+                            for (size_t i = static_cast<size_t>(r.offset);
+                                 i < result->review.size() && rows.array.size() < r.count; ++i) {
+                                auto subject = session->recovery_subject(i, cancel);
+                                if (!subject.ok()) {
+                                    outcome.report(subject.error());
+                                    break;
+                                }
+                                const auto& entry = result->review[i];
+                                auto row = wire::object();
+                                row.object = {{"nid", number(entry.nid)},
+                                              {"subject", string(subject.take())},
+                                              {"reason", string(wire::kReviewReasons.at(
+                                                             static_cast<size_t>(entry.reason)))}};
+                                rows.array.push_back(std::move(row));
+                            }
+                            data.object = {{"total", number(result->review.size())},
+                                           {"offset", number(r.offset)},
+                                           {"items", std::move(rows)}};
                         }
                     } else if (r.op == "folders") {
                         const auto& folders = session->folders();

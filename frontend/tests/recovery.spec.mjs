@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
-import {translate} from '../src/locale.mjs';
+import {languages,translate} from '../src/locale.mjs';
 const t=translate('zh-Hans');
 
 test('only a recoverable open failure offers a modal; Escape and Cancel do not open or scan',async({page})=>{
@@ -50,12 +50,21 @@ test('recovery waits for Start, cancels a scan, and never shows results for a re
       if(m.op==='recovery_pick'){++revision;send(0,'recovery_source',source());send(m.id,'ok',source());}
       if(m.op==='recovery_cancel'){send(pendingScan,'canceled');send(0,'closed');send(m.id,'ok');}
       if(m.op==='recovery_scan'){pendingScan=m.id;}
+      if(m.op==='review_page'){
+        const {offset,count}=m,total=window.review.length;
+        if(window.holdReview)window.releaseReview=()=>send(m.id,'ok',{offset,total,items:window.review.slice(offset,offset+count)});
+        else send(m.id,'ok',{offset,total,items:window.review.slice(offset,offset+count)});
+      }
       if(m.op==='rebuild_pst')send(m.id,'error',{code:'recovery.low_space',ticket:m.id,available:3*2**30,estimated:5*2**30,destination:'D:/new.pst'});
       if(m.op==='retry_pst_space')send(m.id,'ok',{destination:'D:/new.pst'});
     }}};
     window.progress=(step,completed,total)=>send(pendingScan,'progress',{phase:'recovery_scan',step,completed,total});
-    window.finishScan=(confirmed=0,extra={})=>send(pendingScan,'ok',{source_kind:'pst',recovery:{
-      confirmed,ambiguous:1,unreadable:2,ambiguous_pages:1,missing_pages:2,bad_blocks:0,...extra}});
+    window.relabel=lang=>send(0,'recovery_source',{...source(),lang});
+    window.finishScan=(confirmed=0,extra={},review=[])=>{
+      window.review=review;
+      send(pendingScan,'ok',{source_kind:'pst',review_count:review.length,recovery:{
+        confirmed,ambiguous:1,unreadable:2,ambiguous_pages:1,missing_pages:2,bad_blocks:0,...extra}});
+    };
   });
   await page.goto('http://workspace.test/recovery.html');
   const bundle=await build({entryPoints:['src/Desktop.jsx'],outdir:'test-assets',bundle:true,write:false,jsx:'automatic',format:'iife',
@@ -99,11 +108,50 @@ test('recovery waits for Start, cancels a scan, and never shows results for a re
   await scan.click();
   await expect(page.getByRole('radio',{name:t('deletedMode')})).toBeDisabled();
   expect(await page.evaluate(()=>window.ops.at(-1))).toMatchObject({op:'recovery_scan',recovery_mode:'deep',keep_partial:true});
-  await page.evaluate(()=>window.finishScan(2,{reconstructed:true}));
-  await expect(page.getByRole('alert')).toContainText(t('reconstructedIndex'));
+  await page.evaluate(()=>window.finishScan(132008,{reconstructed:true,corrected_bits:1,repaired_attachments:1,partial:1},
+    [{nid:36,subject:'Review this attachment',reason:'link'},{nid:68,subject:'x'.repeat(256),reason:'bit'},
+      {nid:100,subject:'',reason:'body'},{nid:132,subject:'Unreadable payload',reason:'unreadable'},
+      {nid:164,subject:'Skipped item',reason:'write'},
+      ...Array.from({length:32},(_,i)=>({nid:196+32*i,subject:'Index item '+i,reason:'index'}))]));
+  await expect(page.getByText(t('reconstructedIndex'))).toBeVisible();
+  await expect(page.getByText(t('recoveryBit',1))).toBeVisible();
+  await expect(page.getByText(t('recoveryLink',1))).toBeVisible();
+  expect(await page.evaluate(()=>window.ops.some(m=>m.op==='review_page'))).toBe(false);
+  const review=page.locator('.recovery-review');
+  await review.locator('summary').click();
+  await expect(review.locator('li')).toHaveCount(12);
+  for(const key of ['reviewLink','reviewBit','reviewBody','reviewUnreadable','reviewWrite','reviewIndex','viewer_no_subject'])
+    await expect(review).toContainText(t(key));
+  await expect(page.getByText('Review this attachment')).toBeVisible();
+  await expect(page.getByText('NID 0x24')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const next=review.getByRole('button',{name:t('next')}),previous=review.getByRole('button',{name:t('previous')});
+  await expect(previous).toBeDisabled();
+  for(let i=0;i<3;i++)await next.click();
+  await expect(review.locator('li')).toHaveCount(1);
+  await expect(review).toContainText('Index item 31');
+  await expect(next).toBeDisabled();
+  for(const lang of [...languages,'zh-Hans']){
+    await page.evaluate(lang=>window.relabel(lang),lang);
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    await expect(review).toContainText('Index item 31');
+    await expect(review).toContainText(translate(lang)('reviewIndex'));
+    const counts=page.locator('.recovery-results dd');
+    await expect(counts.first()).toHaveText((132008).toLocaleString(lang));
+    expect(await counts.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),lang).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang).toBe(true);
+  }
+  expect(await page.evaluate(()=>window.ops.filter(m=>m.op==='review_page').length)).toBe(4);
+  await previous.click();
+  await expect(review).toContainText('Index item 19');
+  await page.evaluate(()=>window.holdReview=true);
+  await previous.click();
+  await expect(review.getByRole('status')).toBeVisible();
   await page.getByRole('radio',{name:t('deletedMode')}).check();
+  await page.evaluate(()=>window.releaseReview());
+  await expect(review).toHaveCount(0);
   await expect(page.getByText(t('reconstructedIndex'))).toHaveCount(0);
+  await expect(page.getByText('Review this attachment')).toHaveCount(0);
   await expect(page.getByRole('checkbox',{name:t('keepBody')})).not.toBeChecked();
   await scan.click();
   expect(await page.evaluate(()=>window.ops.at(-1))).toMatchObject({op:'recovery_scan',recovery_mode:'deleted',keep_partial:false});

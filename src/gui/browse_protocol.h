@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <set>
 
 #include "openmailstudio/msg/list_view.h"
@@ -18,6 +19,8 @@ Json object();
 Json array();
 Json number(uint64_t value);
 Json string(std::string value);
+// Same order as ltp::RecoveryEvidence::Reason.
+inline constexpr std::array kReviewReasons = {"bit", "link", "index", "body", "unreadable", "write"};
 Json boolean(bool value);
 std::string encode(const Json& value);
 bool is_bool(const Json& value, std::string_view key);

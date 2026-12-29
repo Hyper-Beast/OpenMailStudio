@@ -244,6 +244,9 @@ bool valid_response(const Json& j) {
     }
     if (op == "open")
         return *j.uint_at("generation") > 0 && digest(j.string_at("snapshot")) &&
+               (!data->at("review_count") ||
+                (data->at("recovery") && data->uint_at("review_count") &&
+                 *data->uint_at("review_count") <= util::mailbox_limits::nodes)) &&
                data->uint_at("folders") &&
                *data->uint_at("folders") <= util::mailbox_limits::folders &&
                (!data->at("source_kind") || data->string_at("source_kind") == "ost" ||
@@ -347,7 +350,7 @@ bool valid_response(const Json& j) {
                    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
                });
     }
-    if (op == "page" || op == "folders" || op == "search_page") {
+    if (op == "page" || op == "folders" || op == "search_page" || op == "review_page") {
         const auto* rows = data->at(op == "folders" ? "folders" : "items");
         auto total = data->uint_at("total"), offset = data->uint_at("offset");
         if (total && *total > (op == "folders" ? util::mailbox_limits::folders
@@ -365,7 +368,13 @@ bool valid_response(const Json& j) {
         for (const auto& row : rows->array) {
             if (!nid(row, "nid") || !ids.insert(*row.uint_at("nid")).second)
                 return false;
-            if (op == "page") {
+            if (op == "review_page") {
+                const auto reason = row.string_at("reason");
+                if (row.object.size() != 3 || !text(row, "subject", 259) ||
+                    std::find(kReviewReasons.begin(), kReviewReasons.end(), reason) ==
+                        kReviewReasons.end())
+                    return false;
+            } else if (op == "page") {
                 if (!item(row, false) || row.uint_at("folder") != data->uint_at("folder") ||
                     bool_at(row, "associated") != bool_at(*data, "associated"))
                     return false;
@@ -420,6 +429,21 @@ std::optional<Json> Client::consume(std::string_view line) {
             valid &= r.auto_preview;
     }
     if (reply->string_at("status") == "ok") {
+        if (r.op == "open") {
+            const auto* scan = data->at("recovery");
+            valid &= r.recover == (scan != nullptr);
+            if (scan) {
+                const auto kind = data->string_at("source_kind");
+                valid &= (kind == "pst" || kind == "ost") &&
+                         scan->string_at("mode") == r.recovery_mode &&
+                         scan->uint_at("confirmed") && scan->uint_at("unreadable");
+                if (!r.recovery_mode.empty()) {
+                    const auto partial = scan->uint_at("partial");
+                    valid &= partial && *partial <= scan->uint_at("confirmed").value_or(0) &&
+                             (r.keep_partial || !*partial);
+                }
+            }
+        }
         if (r.op == "open" && data->at("preview")) {
             const auto& preview = *data->at("preview");
             const auto count = preview.uint_at("found");
@@ -459,7 +483,8 @@ std::optional<Json> Client::consume(std::string_view line) {
                      bool_at(*data, "associated") == r.associated;
         if (r.op == "folders")
             valid &= data->uint_at("offset") == r.offset;
-        if (r.op == "folders" || r.op == "page" || r.op == "search_page") {
+        if (r.op == "folders" || r.op == "page" || r.op == "search_page" ||
+            r.op == "review_page") {
             const auto* rows = data->at(r.op == "folders" ? "folders" : "items");
             valid &= data->uint_at("offset") == r.offset;
             valid &= rows->array.size() ==

@@ -73,13 +73,13 @@ OpenMailStudio 的邮件渲染器在早期开发时做过三轮对比测试，�
 
 ### 深度恢复和 OST/PST Studio 的实测结果如何？
 
-我们用 **31 个测试用例**（25 个 PST、6 个 OST）对比了两款软件。重新打开输出文件并逐封核对后，OpenMailStudio 在 **5 个用例**中找回了更多与原件匹配的邮件，其余 **26 个**持平。
+我们重新打开 **31 个测试用例**（25 个 PST、6 个 OST）的输出文件，逐封与原件核对。OpenMailStudio [源码构建版](../verification.md#source-build-retest)在 **11 个用例**中找回了更多与原件匹配的邮件，其余 **20 个**与 OST/PST Studio 持平。已发布的 1.1.0 版单独列出。
 
-| 按邮件匹配情况统计用例数 | OpenMailStudio 1.1.0 · 深度恢复 | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| 全部匹配 | 25 | 20 |
-| 部分匹配 | 6 | 6 |
-| 无匹配 | 0 | 5 |
+| 按邮件匹配情况统计用例数 | OpenMailStudio · 源码构建版 · 深度恢复 | OpenMailStudio 1.1.0 · 深度恢复 | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| 全部匹配 | 31 | 25 | 20 |
+| 部分匹配 | 0 | 6 | 6 |
+| 无匹配 | 0 | 0 | 5 |
 
 这些用例来自 4 份源文件，包含对照样本和不同损坏方式的副本。结果无法用来估算已删除邮件的找回率。 [查看全部 31 项结果和测试方法（英文）](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -125,7 +125,7 @@ OpenMailStudio 的邮件渲染器在早期开发时做过三轮对比测试，�
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

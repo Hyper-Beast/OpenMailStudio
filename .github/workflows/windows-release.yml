@@ -1,6 +1,11 @@
 name: Windows release
 on:
   workflow_dispatch:
+    inputs:
+      build_only:
+        description: Build, test and upload artifacts without creating a release draft
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,9 +58,12 @@ jobs:
         run: >-
           .\scripts\dev.cmd cmake --build build/OpenMailStudio --config Release --parallel 4
           --target OpenMailStudio openmailstudio-cli eml_export_unit_test eml_export_view_test
-          browse_fixture_builder cli_fixture_builder browse_protocol_test writer_store_test
-      - name: Test EML export and mailbox recovery
-        run: ctest --test-dir build/OpenMailStudio -C Release -R 'eml|^(deep_recovery|pst_recovery|attachment_projection|browse_protocol|writer_store)_test$' --no-tests=error --output-on-failure
+          browse_fixture_builder cli_fixture_builder browse_protocol_test writer_store_test mail_search_test
+      - name: Test mail operations, recovery and package version
+        run: >-
+          ctest --test-dir build/OpenMailStudio -C Release
+          -R 'eml|^(deep_recovery|pst_recovery|recovery_parts|recovery_extent|attachment_projection|browse_protocol|writer_store|package_version|mail_search|standalone_file)_test$'
+          --no-tests=error --output-on-failure
       - name: Package the Store candidate and verify the unpacked payload
         run: .\scripts\dev.cmd python scripts/package_msix.py --build-dir build/OpenMailStudio --output-dir build/store
       - name: Create portable packages
@@ -89,6 +97,7 @@ jobs:
           retention-days: 7
 
   draft:
+    if: ${{ !inputs.build_only }}
     needs: build
     runs-on: ubuntu-latest
     permissions:

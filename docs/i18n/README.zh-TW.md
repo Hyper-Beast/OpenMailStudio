@@ -71,13 +71,13 @@ OpenMailStudio 的郵件顯示引擎在早期開發時做過三輪比對測試�
 
 ### 深度復原與 OST/PST Studio 的實測結果如何？
 
-我們重新開啟 **31 個測試案例**（25 個 PST、6 個 OST）的輸出檔案，逐封與原始郵件比對。OpenMailStudio 在 **5 個案例**中找回更多與原件相符的郵件，其餘 **26 個**持平。
+我們重新開啟 **31 個測試案例**（25 個 PST、6 個 OST）的輸出檔案，逐封與原始郵件比對。OpenMailStudio [原始碼建置版](../verification.md#source-build-retest)在 **11 個案例**中找回更多與原件相符的郵件，其餘 **20 個**與 OST/PST Studio 持平。已發行的 1.1.0 版另列。
 
-| 每個案例中與原始郵件相符的結果 | OpenMailStudio 1.1.0 · 深度復原 | OST/PST Studio 0.1.4 · `--salvage` |
-| --- | ---: | ---: |
-| 全部相符 | 25 | 20 |
-| 部分相符 | 6 | 6 |
-| 皆不相符 | 0 | 5 |
+| 每個案例中與原始郵件相符的結果 | OpenMailStudio · 原始碼建置版 · 深度復原 | OpenMailStudio 1.1.0 · 深度復原 | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: | ---: |
+| 全部相符 | 31 | 25 | 20 |
+| 部分相符 | 0 | 6 | 6 |
+| 皆不相符 | 0 | 0 | 5 |
 
 這些案例來自 4 份原始檔案，包含對照樣本和不同損毀情況的副本。結果無法用來估算已刪除郵件的復原率。 [查看全部 31 個案例與測試方法（英文）](../verification.md#ost-and-pst-recovery-comparison)
 
@@ -123,7 +123,7 @@ OpenMailStudio 的郵件顯示引擎在早期開發時做過三輪比對測試�
 $env:WEBVIEW2_SDK_DIR = (Resolve-Path 'build/deps/Microsoft.Web.WebView2.1.0.4370.26').Path
 npm.cmd ci --prefix frontend
 .\scripts\dev.cmd cmake --preset OpenMailStudio
-.\scripts\dev.cmd cmake --build --preset OpenMailStudio
+.\scripts\dev.cmd cmake --build --preset OpenMailStudio --target OpenMailStudio openmailstudio-workspace cli_fixture_builder
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe

@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import {fileURLToPath} from 'node:url';
 import {translate} from '../src/locale.mjs';
+import {ROW} from '../src/mailWindow.mjs';
 
 const t=translate('en');
 async function openList(page,folderSize=123) {
@@ -67,6 +68,32 @@ test('a million rows remain reachable by scrollbar and End in WebView-sized CSS 
   await list.evaluate(el=>el.scrollTop=(el.scrollHeight-el.clientHeight)/2);
   await expect(list.locator('[aria-posinset="500000"]')).toBeInViewport();
   expect(await list.getByRole('option').count()).toBeLessThan(20);
+});
+
+test('batch export keeps the subject of a keyboard selection after scrolling its page out of cache',async({page})=>{
+  await openList(page,300);
+  const list=page.locator('.desktop-list');
+  await expect(list.locator('#m-1')).toHaveAttribute('aria-selected','true');
+  await list.press('ArrowDown');
+  await expect(list.locator('#m-2')).toHaveAttribute('aria-selected','true');
+  for(const index of [50,100,150,200,250]) {
+    await list.evaluate((el,top)=>el.scrollTop=top,index*ROW);
+    await expect(list.locator('#m-'+(index+1))).toBeInViewport();
+  }
+  const last=list.locator('#m-251');
+  await last.click({modifiers:['Control']});
+  await last.click({button:'right'});
+  await page.evaluate(()=>{
+    const wire=window.chrome.webview,send=wire.postMessage;
+    window.entries=[];
+    wire.postMessage=m=>{
+      if(m.op==='batch_entry')window.entries.push([m.nid,m.subject]);
+      send(m);
+    };
+  });
+  await page.getByRole('menuitem',{name:t('batchMailAs',2,'EML'),exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.entries.length)).toBe(2);
+  expect(await page.evaluate(()=>window.entries)).toEqual([[2,'Message 2'],[251,'Message 251']]);
 });
 
 test('Ctrl+A selects the entire current folder, filter or result set and leaves text inputs alone',async({page})=>{

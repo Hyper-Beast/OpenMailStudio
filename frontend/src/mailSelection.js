@@ -5,7 +5,7 @@ import {BATCH} from './mailWindow.mjs';
 export function useMailSelection(model,onError) {
   const [,refresh]=useReducer(n=>n+1,0);
   const group=useMemo(()=>({model,ids:null,anchor:null,revision:0,busy:false}),[model]);
-  const current=()=>group.ids??new Map(model.selected?[[model.selected.nid,'']]:[]);
+  const current=()=>group.ids??new Map(model.selected?[[model.selected.nid,model.selected.subject||'']]:[]);
   function reset() {
     group.revision++;group.ids=null;group.anchor=null;group.busy=false;group.pending=null;refresh();
   }
