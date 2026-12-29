@@ -1,4 +1,5 @@
 #include "webview_runtime.h"
+#include "webview_folder.h"
 
 #include <WebView2.h>
 #include <commctrl.h>
@@ -10,7 +11,7 @@
 namespace openmailstudio::gui::webview {
 bool runtime_available() {
     LPWSTR version = nullptr;
-    const auto hr = GetAvailableCoreWebView2BrowserVersionString(nullptr, &version);
+    const auto hr = GetAvailableCoreWebView2BrowserVersionString(browser_folder(), &version);
     const bool found = SUCCEEDED(hr) && version && *version;
     CoTaskMemFree(version);
     return found;

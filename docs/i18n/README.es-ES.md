@@ -6,6 +6,8 @@ OpenMailStudio es un visor de correo y conversor de OST a PST **totalmente gratu
 
 **[Descargar ZIP portátil](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [Todas las versiones](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacidad](../../store/windows/privacy.md) · [Informar de un problema](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[ZIP sin conexión con WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Para equipos sin WebView2 instalado. [Instrucciones para Windows 10](../WebView2-README.md)
+
 ![Vista previa HTML](../../docs/screenshots/02-message.png)
 
 ## Primeros pasos

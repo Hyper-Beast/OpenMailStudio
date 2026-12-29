@@ -2,6 +2,7 @@
 
 #include "reader_context_menu.h"
 #include "webview_runtime.h"
+#include "webview_folder.h"
 #include "workspace_light.h"
 
 namespace openmailstudio::gui::workspace_ui {
@@ -310,7 +311,7 @@ void Window::start() {
         return;
     }
     auto hr = CreateCoreWebView2EnvironmentWithOptions(
-        nullptr, profile->path().c_str(), options.Get(),
+        webview::browser_folder(), profile->path().c_str(), options.Get(),
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
             [this, weak = weak_from_this()](HRESULT result,
                                             ICoreWebView2Environment* e) -> HRESULT {

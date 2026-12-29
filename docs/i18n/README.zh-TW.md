@@ -6,6 +6,8 @@ OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件
 
 **[下載免安裝版 ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [所有版本](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [隱私權說明](../../store/windows/privacy.md) · [回報問題](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[下載內含 WebView2 的離線版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 適用於未安裝執行階段的電腦。 [Windows 10 使用說明](../WebView2-README.md)
+
 ![預覽 HTML 郵件](../../docs/screenshots/02-message.png)
 
 ## 快速入門

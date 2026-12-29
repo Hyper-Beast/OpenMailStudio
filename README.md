@@ -6,13 +6,15 @@ OpenMailStudio is a **completely free, open-source** email viewer and OST to PST
 
 **[Download the portable ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [All releases](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[Download the offline ZIP with WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — For PCs without an installed runtime. [Windows 10 instructions](docs/WebView2-README.md)
+
 **[How to search your email with AI](docs/mcp-local.md)** — Connect ChatGPT (Codex), Claude Desktop or DeepSeek Harness and try the sample prompts.
 
 ![HTML email preview](docs/screenshots/02-message.png)
 
 ## Getting started
 
-Extract the entire ZIP and run **OpenMailStudio.exe**. The interface requires Microsoft Edge WebView2 Runtime. Keep a backup and open a copy of your archive. All screenshots use fictional data in the English interface.
+Extract the entire ZIP to a new local folder and run **OpenMailStudio.exe**. The standard ZIP uses the installed WebView2 Runtime. The offline ZIP uses the included `WebView2` folder, which must stay beside the executable and does not update itself. Keep a backup and open a copy of your archive. All screenshots use fictional data in the English interface.
 
 ## Is every feature really free?
 
@@ -92,6 +94,12 @@ npm.cmd ci --prefix frontend
 npm.cmd --prefix frontend test
 .\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -R free_features --output-on-failure
 .\build\OpenMailStudio\Release\OpenMailStudio.exe
+```
+
+To package the standard ZIP, run the command below with a fresh output directory. To also build the offline ZIP, append `--webview2 "C:\path\to\runtime"` and point it at the extracted [Microsoft x64 Fixed Version Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) folder containing `msedgewebview2.exe`. Verify the Microsoft signature on the CAB before extracting it.
+
+```powershell
+python scripts/package_portable.py --build-dir build/OpenMailStudio --output-dir build/portable
 ```
 
 [User guide](docs/usage.md) · [MCP setup](docs/mcp-local.md) · [MCP tools](docs/mcp-server.md) · [Development](DEVELOPMENT.md) · [Engine](engine/README.md)

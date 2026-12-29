@@ -6,6 +6,8 @@ OpenMailStudio는 Windows x64용 **완전 무료 오픈 소스** 이메일 뷰�
 
 **[휴대용 ZIP 다운로드](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [모든 릴리스](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [개인정보 처리방침](../../store/windows/privacy.md) · [문제 신고](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[WebView2가 포함된 오프라인 버전](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 런타임이 설치되지 않은 PC에서 사용하세요. [Windows 10 안내](../WebView2-README.md)
+
 ![HTML 메일 미리 보기](../../docs/screenshots/02-message.png)
 
 ## 시작하기

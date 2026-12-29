@@ -6,6 +6,8 @@ OpenMailStudio は Windows x64 向けの**完全無料のオープンソース**
 
 **[ポータブル版 ZIP をダウンロード](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [リリース一覧](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [プライバシー](../../store/windows/privacy.md) · [問題を報告](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[WebView2 同梱のオフライン版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — ランタイムが未インストールの PC 向けです。 [Windows 10 の手順](../WebView2-README.md)
+
 ![HTML メールのプレビュー](../../docs/screenshots/02-message.png)
 
 ## 使い始めるには

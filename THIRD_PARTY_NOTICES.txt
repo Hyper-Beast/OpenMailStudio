@@ -16,8 +16,12 @@ library. DEFLATE/zlib-format inflation, CRC32 and SHA-256 are implemented in the
 project. Python's zlib module is used only by synthetic test/verification code.
 
 OPENMAILSTUDIO DESKTOP WORKSPACE
-OpenMailStudio statically links the Microsoft.Web.WebView2 SDK loader and
-uses the separately installed WebView2 Runtime. The About dialog and
+OpenMailStudio statically links the Microsoft.Web.WebView2 SDK loader.
+The standard package uses the installed WebView2 Runtime. The optional
+with-WebView2 archive includes Microsoft's unmodified Fixed Version Runtime
+in the WebView2 directory. That runtime is a separate Microsoft product
+subject to its own terms. See https://developer.microsoft.com/microsoft-edge/webview2/
+for Microsoft downloads and terms. The About dialog and
 OpenMailStudio-NOTICES.txt include the original SDK LICENSE and NOTICE
 and the licenses for the bundled third-party UI components and icons.
 The UI build reads the production bundle inputs and their

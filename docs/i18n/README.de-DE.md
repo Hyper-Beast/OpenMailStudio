@@ -6,6 +6,8 @@ OpenMailStudio ist ein **vollständig kostenloser, quelloffener** E-Mail-Viewer 
 
 **[Portable ZIP-Datei herunterladen](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [Alle Versionen](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Datenschutz](../../store/windows/privacy.md) · [Problem melden](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
+**[Offline-ZIP mit WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Für PCs ohne installierte Runtime. [Hinweise für Windows 10](../WebView2-README.md)
+
 ![HTML-Vorschau](../../docs/screenshots/02-message.png)
 
 ## Erste Schritte

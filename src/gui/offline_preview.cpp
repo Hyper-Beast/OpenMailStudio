@@ -10,6 +10,7 @@
 #include <wrl.h>
 
 #include "preview_profile.h"
+#include "webview_folder.h"
 #include "preview_image_budget.h"
 #include "preview_navigation.h"
 #include "reader_context_menu.h"
@@ -623,7 +624,7 @@ struct OfflinePreview::Impl : std::enable_shared_from_this<Impl> {
             return;
         }
         auto result = CreateCoreWebView2EnvironmentWithOptions(
-            nullptr, status.profile.c_str(), options.Get(),
+            webview::browser_folder(), status.profile.c_str(), options.Get(),
             Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
                 [lease](HRESULT result, ICoreWebView2Environment* created) -> HRESULT {
                     lease->complete(result, created);
