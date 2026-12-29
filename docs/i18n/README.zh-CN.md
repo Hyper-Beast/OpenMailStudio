@@ -8,6 +8,8 @@ OpenMailStudio 是一款**完全免费、开源**的 Windows x64 邮件查看器
 
 **[下载自带 WebView2 的离线版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 适合未安装运行库的电脑。 [Windows 10 使用说明](../WebView2-README.md)
 
+❤️ 自愿赞助 OpenMailStudio 的开发 · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![HTML 邮件预览](../../docs/screenshots/02-message.png)
 
 ## 原 Exchange 账号已删除，还能打开 OST 或旧 PST 备份吗？

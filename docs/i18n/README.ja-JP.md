@@ -8,6 +8,8 @@ OpenMailStudio は Windows x64 向けの**完全無料のオープンソース**
 
 **[WebView2 同梱のオフライン版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — ランタイムが未インストールの PC 向けです。 [Windows 10 の手順](../WebView2-README.md)
 
+❤️ OpenMailStudio の開発を支援する（任意） · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![HTML メールのプレビュー](../../docs/screenshots/02-message.png)
 
 ## Exchange アカウントを削除した後も OST や古い PST バックアップを開けますか？

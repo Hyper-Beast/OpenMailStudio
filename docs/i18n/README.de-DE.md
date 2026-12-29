@@ -8,6 +8,8 @@ OpenMailStudio ist ein **vollständig kostenloser, quelloffener** E-Mail-Viewer 
 
 **[Offline-ZIP mit WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Für PCs ohne installierte Runtime. [Hinweise für Windows 10](../WebView2-README.md)
 
+❤️ OpenMailStudio mit einer freiwilligen Spende unterstützen · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![HTML-Vorschau](../../docs/screenshots/02-message.png)
 
 ## Kann ich nach dem Löschen meines Exchange-Kontos noch eine OST-Datei oder eine alte PST-Sicherung öffnen?

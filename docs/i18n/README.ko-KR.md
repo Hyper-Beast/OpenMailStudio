@@ -8,6 +8,8 @@ OpenMailStudio는 Windows x64용 **완전 무료 오픈 소스** 이메일 뷰�
 
 **[WebView2가 포함된 오프라인 버전](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 런타임이 설치되지 않은 PC에서 사용하세요. [Windows 10 안내](../WebView2-README.md)
 
+❤️ OpenMailStudio 개발 후원하기(선택 사항) · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![HTML 메일 미리 보기](../../docs/screenshots/02-message.png)
 
 ## Exchange 계정을 삭제한 후에도 OST 파일이나 예전 PST 백업을 열 수 있나요?

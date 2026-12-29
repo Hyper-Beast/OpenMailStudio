@@ -8,6 +8,8 @@ OpenMailStudio es un visor de correo y conversor de OST a PST **totalmente gratu
 
 **[ZIP sin conexión con WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Para equipos sin WebView2 instalado. [Instrucciones para Windows 10](../WebView2-README.md)
 
+❤️ Apoya OpenMailStudio con una donación voluntaria · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![Vista previa HTML](../../docs/screenshots/02-message.png)
 
 ## ¿Puedo abrir un OST o una copia de seguridad PST antigua si se ha eliminado mi cuenta de Exchange?

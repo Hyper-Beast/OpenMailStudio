@@ -12,6 +12,8 @@ Search message bodies across mailboxes, extract attachments and export email to 
 
 **[How to search your email with AI](docs/mcp-local.md)** — Connect ChatGPT (Codex), Claude Desktop or DeepSeek Harness and try the sample prompts.
 
+❤️ Support OpenMailStudio development (optional) · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
+
 ![An HTML reply in OpenMailStudio with a quoted email, a table and an inline image](docs/screenshots/02-message.png)
 
 ## Getting started
