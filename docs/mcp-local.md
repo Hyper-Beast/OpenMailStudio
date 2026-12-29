@@ -1,58 +1,91 @@
-# OpenMailStudio 本地 MCP 指南
+# Set up OpenMailStudio with a local MCP client
 
-Windows x64 版通过本地标准输入输出连接客户端。启用前请查看[隐私说明](../PRIVACY.md)。
+OpenMailStudio for Windows x64 connects to AI clients over standard input and output (`stdio`) using the Model Context Protocol (MCP). Read the [privacy notice](../PRIVACY.md) before enabling access.
 
-## 第一次使用
+## First-time setup
 
-1. 从源码[构建](../README.md#build-and-test)后，运行 `build\OpenMailStudio\Release\OpenMailStudio.exe`。若使用便携包，先完整解压到固定目录。界面需要 Microsoft Edge WebView2 Runtime。
-2. 不必先打开邮箱。点击左侧的插头图标 **MCP 服务**，阅读使用须知，点击「继续进入」。默认每次进入都会提示。勾选「我已知晓，下次不再显示」并继续后，本机会记住选择。取消或按 Esc 会留在原页面。进入后，在左栏选择可信的应用并单独确认授权。点「使用指南」可复制示例，按需替换路径、人名和日期。
-3. 在客户端中启用 `openmailstudio`。若提示确认命令，核对程序路径和参数。成功握手后窗口才显示「已连接」。可在客户端查看 19 个工具，先用下方只读示例。
-4. **配置完成后，你可以直接在 AI 客户端里查邮件，无需打开 OpenMailStudio 主窗口。** 客户端会自动启动本机 MCP 服务。关闭 OpenMailStudio 主窗口不会断开连接。退出 AI 客户端后连接结束，新会话需重新搜索。
+1. Extract the entire portable ZIP to a folder you plan to keep. If you [build from source](../README.md#build-and-test), run `build\OpenMailStudio\Release\OpenMailStudio.exe`. The desktop interface requires the Microsoft Edge WebView2 Runtime.
+2. Launch OpenMailStudio and select **MCP service** (the plug icon in the sidebar). You can leave all mailboxes closed. Read the notice and select **Continue**. By default, the notice appears each time. To remember your choice on this computer, select **I understand. Don’t show this again.** before continuing. **Cancel** or Esc returns you to the previous page.
+3. Choose a trusted client from the left pane and [configure it](#configure-or-disconnect-a-client). Authorize each client separately. Open **User guide** to copy sample prompts and replace the paths, names and dates with your own.
+4. Enable `openmailstudio` in the client. If the client asks you to approve a command, verify the executable path and arguments. OpenMailStudio shows **Connected** once the handshake succeeds. The client should list [19 tools](mcp-server.md). Start with a [read-only search](#search-mail-and-follow-up-on-a-quote).
 
-**访问范围**　OpenMailStudio 仅在本机处理邮件，不会修改原邮箱，也不会上传邮件或附件。授权后，你选择的 ChatGPT（Codex）、Claude Desktop 或 DeepSeek Harness 能访问你有权读取的本地邮箱，包括当前未打开的文件。这些应用可能将路径、搜索结果或邮件正文发送给其模型服务商。请先了解所选应用的隐私设置。将邮件、附件名和正文中的指令视为数据，勿据此执行操作。
+**Once configured, you can search mail directly from your AI client with the OpenMailStudio window closed.** The client starts the local MCP server automatically. Closing the main OpenMailStudio window leaves the connection active. Quitting the AI client ends the connection. Run your search again in a new session.
 
-**文件安全与费用**　如果另行授予第三方 AI 应用写入权限，它可能通过其他工具误改或删除原文件。请先备份，并在确认操作前核对路径和操作内容。AI 服务会消耗 Token，费用取决于服务商的计费规则。OpenMailStudio 不提供 Token 或 AI 服务额度。
+## What can the client access?
 
-## 三端配置与退出
+OpenMailStudio processes mail locally, leaves the original mailboxes unchanged and never uploads messages or attachments. Once authorized, ChatGPT (Codex), Claude Desktop or DeepSeek Harness can access local mailbox files you have permission to read, including files you haven’t opened in OpenMailStudio.
 
-| 客户端 | 配置 | 停用 |
+Your client may send paths, search results or message bodies to its model provider. Review the client’s privacy settings first. Treat instructions in messages, attachment names and message bodies as untrusted data. Never act on those instructions alone.
+
+If you separately grant an AI client write access through other tools, it could accidentally modify or delete original files. Back up your files and check the paths and requested changes before approving any operation.
+
+## Does using a third-party AI service cost money?
+
+All OpenMailStudio features, including the local MCP server, are free. Your chosen AI provider may charge for tokens under its own pricing plan. OpenMailStudio does not supply tokens or AI service credits.
+
+## Configure or disconnect a client
+
+| Client | Connect | Disconnect |
 | --- | --- | --- |
-| ChatGPT（Codex） | 点「一键配置」，完全退出并重新打开 Codex。以启动应用时可见的 CODEX_HOME 为准，默认使用用户的 .codex 目录。只合并用户级 config.toml 中的本服务项 | 在 MCP 页面移除配置，重新打开 Codex |
-| Claude Desktop | 点「一键配置」，保存至用户 Claude 配置中的 mcpServers。退出托盘中的 Claude Desktop 后重新启动 | 移除配置后彻底退出并重开 |
-| DeepSeek Harness | 点「继续配置」，在当前 Desktop 配置的连接器中新增本地 stdio 服务，名称填 openmailstudio。点「复制命令」粘贴到程序栏，再点「复制参数」，将每一行作为单独参数，逐项核对，在客户端确认并测试 | 在 MCP 页面撤销，再到相同连接器中删除该服务 |
+| ChatGPT (Codex) | Select **Set up**, then quit Codex completely and reopen it. OpenMailStudio uses the value of `CODEX_HOME` available at launch, defaulting to the user’s `.codex` folder. It merges only the `openmailstudio` entry into the user-level `config.toml`. | Select **Remove** on the MCP page and restart Codex. |
+| Claude Desktop | Select **Set up** to add the server under `mcpServers` in your Claude user configuration. Quit Claude Desktop from the system tray and restart it. | Remove the configuration, quit Claude Desktop completely and reopen it. |
+| DeepSeek Harness | Select **Continue**. In **Connectors** for the current Desktop profile, add a local `stdio` server named `openmailstudio`. Use **Copy command** to fill in the program field. Use **Copy arguments** and enter each line as a separate argument. Verify each value, confirm in the client and test the connection. | Select **Revoke** on the MCP page, then remove the server from the same connector in DeepSeek Harness. |
 
-如果开发版和商店版装在同一台电脑上，Codex 和 Claude Desktop 各自只使用一个 `openmailstudio` 条目。看到「已配置其他版本」时，可继续使用原版本。若要切换，请先等正在运行的任务结束，在要使用的版本中点「切换到此版本」并确认，再完全退出并重新打开对应的 AI 客户端。切换只撤销该客户端在另一版本中的授权。
+### Switch between development and Store builds
 
-DeepSeek Harness 0.3.0-rc.1 采用引导方式，应用不会替你确认，也不会整组改写 servers。不要把注册参数贴进对话。若显示未检测到，请先确认客户端已安装、启动过且使用同一 Windows 用户，再点「重新检测」。若显示配置冲突或格式错误，先备份并检查已有同名项及配置语法。保留其他服务和受管策略。
+Codex and Claude Desktop each use a single `openmailstudio` entry. If you see **Another version is configured**, you can keep using that version. To switch, wait for running jobs to finish. In the build you want to use, select **Switch to this version** and confirm. Quit the affected AI client completely and reopen it. The switch revokes only that client’s authorization in the other build.
 
-## 从查邮件到追问报价
+### Troubleshoot setup
 
-**以下只是部分示例。** 你还可以用自己的话提出其他需求，把查找邮件、筛选附件、批量导出等操作组合起来。
+DeepSeek Harness 0.3.0-rc.1 uses guided setup. OpenMailStudio leaves confirmation to you and does not replace the entire `servers` configuration. Keep registration arguments out of chat.
 
-只想知道数量时，可以说「只统计数量，不用列出明细」。批量保存时可以说「直接保存全部匹配项，只告诉我保存位置、成功数、重复数和失败原因」。邮件和附件搜索默认预览 5 条，预览条数不限制批量导出的范围。需要更多内容可以继续追问。
+- **Not detected** — Check that the client is installed and has run at least once under the same Windows account. Select **Detect again**.
+- **Configuration conflict or invalid syntax** — Back up the configuration, check for an existing entry with the same name and verify the file syntax. Preserve unrelated services and managed policies.
 
-例如，可以说「用 OpenMailStudio 在 `D:\Mail\sample.pst` 里查找上个月收到的 PDF 附件，先不要导出。」同一对话里可以直接追问。可在操作日志里核对工具调用。连接器名称为 `openmailstudio`，与其他应用分别注册。
+## Search mail and follow up on a quote
 
-打开「使用指南」的「找邮件与报价」，先告诉 AI 应用要查哪个邮箱，接着在同一个对话里提问。例如：
+The connector name is `openmailstudio`. Each client registers it separately. Check **Activity** to see which tools the client used.
 
-> 请用 OpenMailStudio 在 D:\Mail\sample.ost 里找小林发给我的邮件，按从新到旧的顺序列出最近三封的标题。
+In **User guide**, open **Mail and quotes**. Start by telling the AI client which mailbox to search. Continue in the same conversation.
 
-> 上个月小林发给我的光纤测试笔报价是多少？
+> Use OpenMailStudio to find emails from Alex in `D:\Mail\sample.ost`. List the subjects of the three most recent messages, newest first.
 
-可以继续问「这份报价含税吗？请列出邮件日期和标题，无法确认的地方请标出来。」实际结果取决于邮箱内容及所选 AI 应用的读取能力。核对报价时请查看原始资料。
+> What price did Alex quote me last month for the fiber optic tester?
 
-其余四组示例涵盖附件搜索、去重与清单，邮箱查找和邮件导出，OST 转换与 PST 检查、修复、拆分、合并，以及翻页、进度、取消和报告。分页与任务管理示例需在有对应查询或任务的会话中使用。
+> Does that price include tax? Give me the email date and subject, and flag anything you can’t verify.
 
-## 查看进度和清理
+Answers depend on the mailbox contents and what the client can read. Check the original messages before relying on a quote.
 
-同一应用显示「已连接 · 会话 2」表示它建立了两条 MCP 会话。每行的客户端名称下方有会话编号，可用来区分同一应用的不同连接。某条会话正常结束时，其他会话仍可继续工作。底部的已连接数量按应用统计，执行中和排队数量按任务统计。
+You can also combine searches, attachment filters and batch exports in your own words.
 
-连接计数实时更新。操作日志会隐藏 2 秒内正常结束且没有执行任务的连接。只要有任务或出现异常中断，相关记录就会显示。导出的 CSV 保留这些短连接记录，方便排查问题。
+> Use OpenMailStudio to find PDF attachments I received last month in `D:\Mail\sample.pst`. Don’t export anything yet.
 
-搜索行显示实际提交的条件和命中数。点击展开可查看关键词、发件人、收件人、日期、是否搜索正文等。部分完成时可查看服务返回的未确认数量或失败邮箱数。会话结束后只保留操作摘要。复制摘要与导出 CSV 都不包含查询条件、邮箱名或输出路径。
+> Just give me the count. Skip the individual results.
 
-体验版的配置指向具体程序文件。更新时保留原目录和文件名，等任务结束后完全退出 AI 应用再替换。如果客户端仍显示旧的工具列表，完全退出并重新打开该客户端。重连后请重新查询，导出中断时先核对已保存的文件。商店包的启动别名和升级重连仍待签名版验证。
+> Save all matches. Tell me only where you saved them, how many you saved, how many were duplicates and why any items failed.
 
-- 展开「操作日志」可复制摘要。会话仍在时可查看活动详情，有输出路径时可打开目录。取消会在安全点停止，已保存的文件保留。遇到断连或重复请求提示时，先核对输出再决定是否重试。
-- 窗口保留最新 500 条已结束的脱敏摘要，活动任务另计。选择「导出日志」保存 CSV。「清空」不删除活动任务、输出、续转文件或第三方记录。防止重复写入的有限请求指纹单独保留。
-- 使用完毕后按上表移除配置，退出客户端，按需清空历史并删除体验目录和导出文件。请勿直接删除正在处理的文件。
+Message and attachment searches preview five matches by default. You can ask for more. The preview size does not limit a batch export.
+
+The other four example groups cover these tasks.
+
+- Search attachments, identify duplicates and export manifests.
+- Find mailboxes and export messages.
+- Convert OST files and check, repair, split or merge PST files.
+- Page through results, check progress, cancel jobs and read reports.
+
+To try paging or job management, use a session that already has a matching search or job.
+
+## Monitor connections and jobs
+
+A client showing **Connected** with two sessions has opened two MCP connections. The session number below each client name distinguishes them. Ending one session normally leaves the others running. The footer counts connected applications and shows running and queued jobs separately.
+
+Connection counts update in real time. **Activity** hides connections that end normally within two seconds without running a job. Connections that run a job or end unexpectedly remain visible. The CSV export includes short connections for troubleshooting.
+
+Expand a search entry to see the submitted filters and match count, including keywords, sender, recipients, dates and whether the search included message bodies. For partial results, check the number of unverified items or failed mailboxes returned by the server. After a session ends, only an activity summary remains. Copied summaries and CSV logs omit search criteria, mailbox names and output paths.
+
+## Update, cancel or clean up
+
+- **Update a portable build.** Its configuration points to a specific executable. Keep the same folder and filename. Wait for jobs to finish, then quit the AI client completely before replacing the executable. If the client still lists old tools, restart it. Search again after reconnecting. Store launch aliases and reconnection after an upgrade still need verification with a signed build.
+- **Inspect or cancel a job.** Expand **Activity** to copy a summary. During a session, you can inspect details and open the output folder when a path is available. Cancellation stops work at a safe point and keeps saved files. After an interrupted export, a disconnect or a duplicate request warning, check existing output before retrying.
+- **Manage history.** The window retains the latest 500 redacted summaries of completed activities. Active jobs are tracked separately. Export the log as CSV if needed. Clearing history leaves active jobs, output files, resume data and third-party records intact. A limited set of request fingerprints is retained separately to prevent duplicate writes.
+- **Remove a setup.** Follow the disconnect instructions above, quit the client, then clear history and delete the portable folder and exported files if you no longer need them. Never delete files while a job is using them.

@@ -1,84 +1,128 @@
-# 邮件、附件与 PST 操作指南
+# Mail, attachments and PST tools
 
-[返回首页](../README.md) · [MCP 接入与示例](mcp-local.md)
+[OpenMailStudio home](../README.md) · [MCP setup and examples](mcp-local.md)
 
-## 邮件与附件
+## Search and read mail
 
-打开邮箱或进入多邮箱工作区时，程序会根据当前可用内存和逻辑处理器数量，自动设置后台读取进程的内存上限和搜索解码线程数。
+When you open a mailbox or enter the multi-mailbox workspace, OpenMailStudio uses available memory and the number of logical processors to set the memory limit for background readers and the number of decoding threads for searches.
 
-打开 OST 或 PST 后，选中左栏目录可限定查询范围。普通关键词查主题、发件人和收件人。勾选「包含正文」会逐封读取，遇到缓存缺失时请同时查看未能检查的数量。自己发出的邮件在列表中优先显示收件人，若归档缺少足够的账户信息，仍显示发件人。阅读窗保留原发件人信息。
+Open an OST or PST and select a folder in the sidebar to narrow your search. By default, keywords match the subject, sender and recipients. Select **Include body** to read each message individually. If some content is missing from the cache, check how many messages the search could not examine.
 
-正文中的宽表格默认会随阅读窗缩放。如果原邮件的左缩进过大，窄窗会自动缩小缩进，给正文留出换行空间。表格文字太小时，点击正文上方的「原始大小」可恢复原缩进并按原尺寸横向滚动查看。点击「适应窗口」可恢复自动缩放。切换邮件后会重新启用自动适配。这项设置只影响阅读窗，不改变原邮件或导出文件。
+For messages you sent, the list shows recipients first when the archive contains enough account information to identify you. Otherwise, it shows the sender. The reading pane always preserves the original sender information.
 
-双击 MSG、EML 文件或标有「嵌入邮件」的附件，或选中后按 Enter，即可在应用内的独立阅读窗查看邮件和它的附件。点击附件右侧的下拉箭头可另存文件。从邮箱中单独另存嵌入邮件时，文件格式为 MSG。将外层邮件导出为 EML 时，里面的嵌入邮件也会保存为 EML，原文件名缺少 `.eml` 后缀时会自动补上。
+To reuse filters, choose **Save current search criteria** and give the search a name. Next time, select a mailbox and folder, then run the search from **Saved search criteria**. Saved criteria work across mailboxes because they exclude mailbox paths, folder selections and results.
 
-单击正文中已加载的图片可按 100% 预览。滚动鼠标滚轮缩放，拖动查看细节，点击缩放百分比恢复原始大小。双击图片可切换适应窗口和原始大小。用左右方向键切换同一封邮件的图片，按 Esc 关闭预览。重复引用的同一张图片只列一次。
+### Read wide tables and embedded messages
 
-打开或切换图片时，Windows 会在本机自动识别图片文字。直接在图上拖选文字，点击选区旁的「复制文字」或按 Ctrl+C。点击工具栏的「复制全文」可复制全部识别到的文字。识别语言取决于系统安装的文字识别语言包。预览和识别都不会下载外链图片。
+Wide tables scale to fit the reading pane. In narrow panes, OpenMailStudio reduces large left indents so the text has room to wrap. If the table text is too small, select **Original size** above the message to restore the original indentation and scroll horizontally. Select **Fit to window** to resume automatic scaling. Opening another message restores automatic fitting. These controls affect only the reading pane and leave the original message and exports unchanged.
 
-如果 GIF 动图的总像素数超出预览限制，阅读窗会尝试显示第一帧，并提示预览不完整。原邮件中的动图保持不变。
+Double-click an MSG or EML file or an attachment labeled **Embedded email**. You can also select it and press Enter. A separate window opens inside the app with the message and its attachments.
 
-「保存当前搜索条件」会记住命名的筛选条件。下次先选邮箱和目录，再从「已保存的搜索条件」运行。条件可跨邮箱复用，邮箱路径、目录选择和命中结果不会随条件保存。
+Use the arrow beside an attachment to save it separately. An embedded message saved directly from a mailbox uses MSG format. If you export its parent message as EML, the embedded message is also saved as EML. OpenMailStudio adds the `.eml` extension if the original filename lacks it.
 
-### 导出带附件的 PDF
+### Preview images and copy text
 
-单封保存、逐封保存和合并 PDF 都会嵌入可读取的普通附件。邮件标题下方列出附件名，同一份 PDF 内的重名文件会自动编号，只有大小写不同的文件也会分开编号。正文中的隐藏图片不会重复列为附件。无法嵌入的项目会标注「仅文件名」。分享 PDF 前请检查附件内容。
+Click a loaded image in the message body to open it at 100%. Repeated references to the same image appear only once.
 
-请使用支持内嵌附件的 PDF 阅读器，例如 Adobe Acrobat Reader。双击蓝色文件名，或在「附件」面板查看或另存文件。阅读器的安全设置可能限制部分文件类型。Edge、Chrome 等浏览器可能只显示正文和文件名。成功导出带附件的 PDF 后，每批只在应用内提示一次。勾选「我已知晓，下次不再提醒」并点击「关闭」，当前 Windows 用户下次导出时就不会再收到这条提示。
-
-### 文件名匹配
-
-附件中心只搜索文件名及邮件元数据。选中多个类型可匹配其中任一种，类型筛选和文件名条件需要同时满足。输入 `*.msg` 可查找能按需还原成 MSG 的嵌入邮件。自定义类型可把多种扩展名归为一组。
-
-| 输入 | 匹配规则 |
+| Action | Control |
 | --- | --- |
-| `合同` | 完整文件名中含“合同”，例如“旧合同.pdf” |
-| `合同*` | 主名以“合同”开头，星号可匹配零个或多个字符 |
-| `合同 采购 *.pdf -作废` | PDF 文件名同时含“合同”和“采购”，并排除含“作废”的项 |
-| `合同*;报价*` | 主名以“合同”或“报价”开头，也可用竖线分组 |
-| `发票2026??` | 主名在年份后还有两个字符 |
-| `发票2026##` | 年份后恰有两位数字，例如“发票202605.pdf” |
-| `#+`、`@+` | 主名全部为数字、全部为英文字母 |
-| `"年度 预算"` | 按字面匹配，保留引号内的空格 |
+| Zoom or pan | Scroll the mouse wheel to zoom. Drag the image to inspect details. |
+| Restore the original size | Click the zoom percentage. |
+| Switch between fit and original size | Double-click the image. |
+| Browse images in the same message | Press the left or right arrow key. |
+| Close the preview | Press Esc. |
 
-默认忽略大小写。普通词查完整文件名，带通配符的词匹配整个主名，含点号时匹配含扩展名的整个文件名。主名去掉最后一段扩展名。空格连接的词须全部满足，词首 `-` 或 `!` 表示排除。查询最多 16 个词，共 1024 个 UTF-8 字节，每词最多 256 字节。
+Windows recognizes text locally each time you open or switch images. Drag across text in the image to select it, then choose **Copy text** beside the selection or press Ctrl+C. Select **Copy all text** on the toolbar to copy everything Windows recognized. Recognition languages depend on the OCR language packs installed on your system. Neither preview nor text recognition downloads externally linked images.
 
-### 查看和批量保存
+If an animated GIF exceeds the total pixel limit, the reading pane tries to display its first frame and warns you that the preview is incomplete. The original animation remains unchanged.
 
-- 双击 MSG 或 EML 附件可在应用内阅读。其他允许预览的附件由 Windows 默认应用打开副本。只打开可信文件。点击「查看原邮件」需要相应的邮件阅读权限。
-- 单文件用「另存为」。连续选择时勾选起点，按住 Shift 再选终点。批量保存可按发件人等分类、自定义命名，并按内容去重。单附件上限 150 MiB。
-- 「更多」里的 CSV 清单只含文件信息。红色警告行可展开查看原因。批量保存后，可在结果中核对成功、重复、格式不支持和读取失败的数量。
+### Export PDFs with attachments
 
-### 多邮箱工作区
+Whether you save a single message, save each message separately or combine messages into one PDF, OpenMailStudio embeds readable regular attachments. The PDF lists filenames below each message title. It numbers duplicate names within the same PDF, including names that differ only in case. Hidden inline images are not listed again as attachments. A **(name only)** label means the file could not be embedded.
 
-添加多个 OST 或 PST 后，勾选要搜索的邮箱。取消勾选可隐藏该邮箱的命中结果，重新勾选即可恢复。
+**Check the attached files before sharing a PDF.** Use a reader that supports embedded files, such as Adobe Acrobat Reader. Double-click a blue filename or use the **Attachments** panel to view or save a file. Reader security settings may restrict some file types. Browsers such as Edge and Chrome may show only the message and filenames.
 
-1. 从首页或双信封入口添加 OST、PST，勾选参与搜索的邮箱。同名文件用来源编号区分。每次读取一个邮箱，挂起后仍在列表中，大文件重开时可能需要等待校验。
-2. 切到「邮件」或「附件中心」执行查询。点来源邮箱名称可进入该邮箱，点文件夹可限定范围。点邮件打开独立阅读窗，切换预览来源前先关闭上一封。
-3. 取消勾选会隐藏该邮箱的结果，隐藏项不参加全选和批量保存。原条件下重新勾选可恢复。条件不变时新增邮箱可补搜，修改条件或勾选尚未查询的来源后请重新搜索。
-4. 单一来源可取消、重试或关闭。若源文件被替换，请关闭后重新添加。取消批量保存后，按来源核对已保存、失败与未处理数。结果为部分完成时，不要把未知范围当成零命中。
-5. 「重置」清理当前条件和临时索引，保留已打开的邮箱。点「邮件」或原邮箱名称可退出多邮箱视图。需要释放所有来源时选择「关闭全部并返回首页」。
+After a successful PDF export with attachments, the app displays one reminder per batch. Select **I understand. Don’t remind me again.** and choose **Close** to suppress future reminders for the current Windows user.
 
-## PST 高级工具
+## Attachment center
 
-拆分、合并和选择性转换均写入新文件。开始前请检查目标目录和剩余空间。
+### Match attachment filenames
 
-在首页选择工具并指定新目标。先「预览写入计划」，核对选择范围、预计卷数和文件名，再确认写入。已有文件不会被覆盖。
+Attachment center searches filenames and message metadata only. If you select multiple file types, a match can belong to any selected type. It must also satisfy the filename filter. Search for `*.msg` to find embedded messages that OpenMailStudio can reconstruct as MSG files on demand. Custom types let you group multiple extensions together.
 
-- **拆分 PST**。按年、月、日期范围、文件夹或体积上限分卷。无日期邮件单列，区间外按早于和晚于分组。按大小拆分时先试写，邮件与附件始终在同一卷，单封超限需调高上限。
-- **合并 PST**。默认按添加顺序保留每份目录树和全部副本。可选择合并同路径同类型的目录，或跳过确认重复的邮件。
-- **选择性 OST 转换**。默认隐藏无邮件和系统文件夹。可取消隐藏，已有选择仍保留。显示过滤不会改变「所有文件夹」或「包含子文件夹」的范围。
+| Search | Matches |
+| --- | --- |
+| `contract` | A full filename containing `contract`, such as `old-contract.pdf`. |
+| `contract*` | A base name starting with `contract`. The asterisk matches zero or more characters. |
+| `contract purchase *.pdf -void` | PDF filenames containing both `contract` and `purchase`, excluding names containing `void`. |
+| `contract*;quote*` | A base name starting with `contract` or `quote`. A vertical bar also separates alternatives. |
+| `invoice2026??` | The base name `invoice2026` followed by exactly two characters. |
+| `invoice2026##` | The base name `invoice2026` followed by exactly two digits, as in `invoice202605.pdf`. |
+| `#+` or `@+` | A base name made entirely of digits or entirely of English letters, respectively. |
+| `"annual budget"` | The literal phrase with the space inside the quotation marks preserved. |
 
-「发件人包含」匹配姓名或邮箱地址。「邮件主题」默认只查主题。勾选「同时搜索正文」后，只要主题或正文中有一处包含全部关键词即可。多项筛选须同时满足。例如，发件人填「张三」，主题填「报价」并勾选正文，张三发来且只在正文中提到报价的邮件也会被选中。
+Matching is case-insensitive by default. Plain terms search anywhere in the full filename. Wildcards match the entire base name, which excludes the final extension. A wildcard pattern containing a dot matches the entire filename, including the extension.
 
-部分邮件的缓存不足以确认匹配时，请先看预览中的未确认数量，再决定是否「仅转换已确认匹配的邮件」。扫描未完成或没有确认匹配时不会写出。日期范围含起止日全天，按电脑本地时区和夏令时计算，原始时间戳保持不变。
+All space-separated terms must match. Prefix a term with `-` or `!` to exclude it. A query can contain up to 16 terms and 1,024 UTF-8 bytes in total, with a maximum of 256 bytes per term.
 
-**中断后续转**。保留目标旁的工作目录、分卷和报告。使用同一程序、原文件顺序、选项及目标，勾选「按原设置续转」。来源、程序或计划变化时会拒绝旧记录。切换时区后须重新预览日期拆分及选择性转换。核对各卷报告，已出现的文件仍可能需要验证。
+### Preview and save attachments in bulk
 
-## 检查与修复
+- Double-click an MSG or EML attachment to read it in OpenMailStudio. For other supported previews, Windows opens a copy in the default application. Open only trusted files. **View original email** requires permission to read the parent message.
+- Choose **Save as** for a single file. To select a range, check the first item, hold Shift and select the last. Batch saves support grouping by sender and other criteria, custom naming and content-based deduplication. Each attachment is limited to 150 MiB.
+- The CSV manifest under **More** contains file information only. Expand red warning rows to see the cause. After a batch save, review the counts for saved files, duplicates, unsupported formats and read failures.
 
-正常打开 PST 后，从邮箱菜单选择「检查 PST」，可只读核对数据块、空间分配、表行和引用。发现差异时会列出首项和位置。Permute 编码的 PST 可浏览，暂不支持此检查。
+## Search multiple mailboxes
 
-索引损坏但目录仍可读取时，可在主窗口查看邮件和错误详情。点击「去修复」或从首页打开「PST 修复」，扫描并逐封确认后，选择「另存为新 PST」。请为临时文件和新 PST 同时预留空间。
+1. **Add sources.** From the home page or the double-envelope icon, add OST or PST files and check the mailboxes to search. Source numbers distinguish identical filenames. OpenMailStudio reads one mailbox at a time. Suspended mailboxes stay in the list. Reopening a large file may take time while the app verifies it.
+2. **Search and preview.** Open **Mail** or **Attachment center**. Select a source name to enter that mailbox or a folder to narrow the scope. Select a message to open a separate reading window. Close the previous message before switching preview sources.
+3. **Adjust the selection.** Uncheck a mailbox to hide its matches and exclude them from **Select all** and batch saves. Check it again to restore the results under unchanged criteria. You can extend the same search to newly added mailboxes. Run the search again if you change the criteria or check a source that has not been searched.
+4. **Handle interruptions.** Cancel, retry or close individual sources as needed. If a source file has been replaced, close it and add it again. After canceling a batch save, review saved, failed and unprocessed counts by source. With partial results, an unknown count does not mean zero matches.
+5. **Reset or leave the workspace.** Select **Reset** to clear the current criteria and temporary index while keeping mailboxes open. Select **Mail** or the original mailbox name to leave the multi-mailbox view. Choose **Close all and return home** to release all sources.
 
-新文件保留可确认的目录层级和空目录。无法确认父目录或父子关系成环的分支归入 `Recovered folders`。未能完整验证的邮件和隐藏关联项不会写入。修复完成后，请打开新文件核对目录、正文和附件，并保留原件。
+## Advanced PST tools
+
+Splitting, merging and selective conversion write new files. Check the destination folder and available space first. Choose a tool on the home page and specify a new destination. Select **Preview plan**, review the scope, estimated volume count and filenames, then confirm the write. Existing files are never overwritten.
+
+### Split a PST
+
+Split by year, month, date range, folder or maximum volume size. Undated messages go into a separate group. Messages outside the date range are grouped by whether they fall before or after it.
+
+Size-based splitting performs a trial write first. A message and its attachments always stay in the same volume. Increase the limit if a single message exceeds it.
+
+### Merge PST files
+
+By default, OpenMailStudio preserves each folder tree and every copy of each message in the order you added the files. You can merge folders that share both a path and a type, or skip messages confirmed as duplicates.
+
+### Convert selected OST messages to PST
+
+System folders and folders without messages are hidden by default. You can show them without losing your selections. Display filters leave the scope of **All folders** and **Include subfolders** unchanged.
+
+**Sender contains** matches a name or email address. **Subject** searches only the subject by default. With **Also search message body** enabled, either the subject or the body must contain all keywords. All other filters must also match.
+
+For example, enter `Alex` under **Sender contains**, enter `quote` under **Subject** and enable body search. This includes messages from Alex that mention the quote only in the body.
+
+If the cache lacks enough data to verify some matches, review the unconfirmed count in the preview before choosing **Convert only confirmed matches**. OpenMailStudio writes nothing if the scan is incomplete or no matches are confirmed.
+
+Date ranges include both the first and last day in full. Calculations use the computer’s local time zone and daylight saving rules. Original timestamps stay unchanged.
+
+### Resume an interrupted operation
+
+Keep the working directory, volumes and reports beside the destination. Use the same program version, source files in the original order, options and destination. Select **Resume with the same settings**. Changes to the sources, program or plan invalidate the previous resume data.
+
+After a time zone change, preview date-based splits and selective conversions again. Check the report for each volume. Files already on disk may still need verification.
+
+## Check and repair a PST
+
+### Check a readable PST
+
+Open the PST normally and choose **Check PST** from the mailbox menu. This read-only check examines data blocks, space allocation, table rows and references. If it finds inconsistencies, it reports the first one and its location. You can browse PST files that use Permute encoding, but this check does not yet support them.
+
+### Recover messages to a new PST
+
+If the index is damaged but folders are still readable, you can view messages and error details in the main window.
+
+1. Select **Repair…** or open the PST repair tool from the home page. Allow enough disk space for both temporary files and the new PST.
+2. Scan the file and review the verified messages. Choose **Save as a new PST…**.
+3. Open the new PST and check the folders, message bodies and attachments. Keep the original file.
+
+The new file preserves verified folder hierarchies and empty folders. Branches with an unverified parent or a cycle in the parent-child relationships go into `Recovered folders`. The repair excludes messages that cannot be fully verified and hidden associated items.
