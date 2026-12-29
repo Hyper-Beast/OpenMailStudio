@@ -1,6 +1,41 @@
-# OpenMailStudio tests for email rendering, search and EML export
+# OpenMailStudio tests for recovery, email rendering, search and EML export
 
-[Classic Outlook comparison](#classic-outlook-rendering-tests) · [Side-by-side examples](#side-by-side-examples) · [Search and EML export](#what-did-the-tests-show) · [Reproduction steps](#how-to-repeat-the-verification-run)
+[OST and PST recovery](#ost-and-pst-recovery-comparison) · [Classic Outlook comparison](#classic-outlook-rendering-tests) · [Side-by-side examples](#side-by-side-examples) · [Search and EML export](#what-did-the-tests-show) · [Reproduction steps](#how-to-repeat-the-verification-run)
+
+## OST and PST recovery comparison
+
+On December 29, 2026, we compared [OpenMailStudio 1.1.0](https://github.com/Hyper-Beast/OpenMailStudio/tree/3f364b85d0d7f57238c807946e00e5dbf30df5ac) with [OST/PST Studio 0.1.4](https://github.com/wildbondinteractive/OST-PST-Studio/tree/cfc403044699d1660f131019369a2d11f8b3e0e7) on Windows x64. We reopened the output files and counted messages that matched the reference for each input. OpenMailStudio's **Deep recovery** matched more messages than **`--salvage`** on 5 inputs, the same number on 26 and fewer on 0.
+
+| Reference messages matched per input | OpenMailStudio deep recovery | OST/PST Studio default | OST/PST Studio `--salvage` |
+| --- | ---: | ---: | ---: |
+| All | 25 | 18 | 20 |
+| Some | 6 | 8 | 6 |
+| None | 0 | 5 | 5 |
+
+The [31 individual results (CSV)](recovery-results.csv) include input SHA-256 hashes, reference counts, matches and the OST/PST Studio exit codes. Each column above counts **test cases**. The 25 PST and 6 OST inputs include controls and damaged variants of just four source files. We used these cases while developing the recovery code. They cannot establish a success rate for other mailboxes or for recovering deleted mail.
+
+### Where did the counts differ?
+
+The table shows the five differences between deep recovery and `--salvage`. Each fraction is the number of matches divided by the reference message count. OST/PST Studio exited with code 1 on these inputs in both modes.
+
+| Input and damage | OpenMailStudio deep recovery | OST/PST Studio `--salvage` |
+| --- | ---: | ---: |
+| Synthetic PST, all node index pages erased | 24/24 | 0/24 |
+| Same PST, both node and block indexes erased | 24/24 | 0/24 |
+| Same PST, one bit changed in the file signature | 24/24 | 0/24 |
+| Smaller synthetic PST, truncated halfway through the node index root page | 3/3 | 0/3 |
+| Public OST, all node index pages erased | 3/3 | 0/3 |
+
+The first three rows reuse the same 24 messages. In the truncated file all 65 data blocks survived. We ran OST/PST Studio `verify` on the five OpenMailStudio outputs. It reported no damage. Microsoft SCANPST 16.0.20729.20100 completed its first scan of separate copies without warning markers. We disabled repairs and verified that the copies stayed byte-for-byte unchanged.
+
+**Both deep recovery and `--salvage` matched only part of the reference in the same six cases.** With one node index leaf erased, both matched 9 of 24 messages. A damaged attachment block reduced the count to 23 of 24. Each of four smaller tests matched 2 of 3 messages after damage to a message, an attachment reference, the attachment data property or a data stream. A tie in matched messages can hide differences in extra or unreadable entries.
+
+### Inputs and scoring
+
+1. **Prepare the inputs.** We used the [fixture builder](../tests/cli_fixture_builder.cpp) with `--recovery 24` and `--recovery 3`. For the larger PST, we numbered the attachment payloads and recomputed their block checksums so a swapped attachment would be detectable. These two PSTs supplied 15 and 7 cases. The public [dist-list.pst](https://github.com/hrbrmstr/freepst/blob/master/inst/extdata/dist-list.pst) supplied 3 cases and [example-2013.ost](https://github.com/hrbrmstr/freepst/blob/master/inst/extdata/example-2013.ost) supplied 6. In the CSV, NBT identifies the node index and BBT the block index. The [strict](../tests/pst_recovery_test.py) and [deep recovery tests](../tests/deep_recovery_test.py) show how to generate representative failures.
+2. **Run each tool on the same files.** We used local command-line builds. OpenMailStudio's Windows Release worker opened each input in deep mode with body-only recovery off and saved to a new PST. We built `ostpst-cli` with `cargo build --locked -p ostpst-cli` and ran `ostpst repair` for PSTs and `ostpst convert` for OSTs, first with defaults and then with `--salvage`. We kept validation and allocation maps enabled. Input hashes stayed unchanged. The README compares against `--salvage`, which equaled or exceeded the default match count in every case.
+3. **Compare the output with the reference.** We used libpff 20261030 to traverse ordinary folders in the reference and output files. A match required the same subject, sender display name, delivery time, plain-text and HTML body hashes, and ordered SHA-256 hashes of attachment contents. PST folder paths also had to match. OST conversion can change the folder tree, so we excluded paths for OST inputs. Duplicate messages counted only up to their frequency in the reference.
+4. **Interpret the counts.** A missing output scores zero. Unreadable records, non-message items and extra messages earn no matches. For example, libpff exposed three messages and one other item in `dist-list.pst`. Only the three messages counted. We excluded separate **Deleted mail** scans and body-only copies. The reference files provide no reliable history of what users deleted. These checks cover the listed fields and do not establish equality of all MAPI properties or readability in Outlook.
 
 ## Classic Outlook rendering tests
 

@@ -58,6 +58,29 @@ Wählen Sie das ganze Postfach oder bestimmte Ordner, Zeiträume, Absender und S
 
 Prüfen Sie eine PST schreibgeschützt oder scannen Sie eine beschädigte Datei und speichern Sie verifizierte Nachrichten in einer neuen PST. Eine Wiederherstellung kann unvollständig sein. Teilen Sie Archive nach Datum, Ordner oder Größe oder führen Sie sie optional ohne Duplikate zusammen. Prüfen Sie vor dem Schreiben die Vorschau.
 
+## Wie kann ich E-Mails aus einer beschädigten OST- oder PST-Datei ohne Outlook wiederherstellen?
+
+Öffnen Sie auf der Startseite [**PST / OST-Wiederherstellung**](../usage.md#recover-messages-to-a-new-pst) und wählen Sie eine Kopie der Datei aus. Alle Modi sind kostenlos. Die Prüfung läuft lokal. Speichern Sie das Ergebnis in einer neuen PST-Datei. Die Quelldatei bleibt unverändert.
+
+- **Strikte Reparatur · PST** folgt nur geprüften Indexverweisen. Versuchen Sie diesen Modus zuerst bei einer beschädigten PST-Datei.
+- **Tiefensuche** sucht in OST- und PST-Dateien nach intakten Datenblöcken, wenn der Index beschädigt ist oder fehlt. Prüfen Sie Ordner und Anhänge, wenn die App Verknüpfungen rekonstruiert hat.
+
+### Kann ich gelöschte E-Mails aus einer OST- oder PST-Datei wiederherstellen?
+
+**Gelöschte E-Mails** sucht nach Nachrichten, die in den aktuellen Ordnerlisten fehlen. Der separate Ordner `Possibly deleted` kann auch ältere Kopien enthalten. Überschriebene Daten und nie lokal in der OST-Datei gespeicherte Nachrichten lassen sich daraus nicht wiederherstellen. Bei unvollständigen Nachrichten können Sie den lesbaren Text ohne Anhänge und Empfängertabellen separat speichern.
+
+### Wie schneidet die Tiefensuche im Vergleich zu OST/PST Studio ab?
+
+Wir haben die Ausgabedateien in **31 Testfällen** (25 PST, 6 OST) erneut geöffnet und mit den Originalnachrichten verglichen. In **5 Fällen** stimmten bei OpenMailStudio mehr Nachrichten mit dem Original überein. In den übrigen **26 Fällen** war die Anzahl gleich.
+
+| Übereinstimmung pro Testfall | OpenMailStudio 1.1.0 · Tiefensuche | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: |
+| Alle Nachrichten | 25 | 20 |
+| Ein Teil der Nachrichten | 6 | 6 |
+| Keine Nachricht | 0 | 5 |
+
+Die Testfälle umfassen Kontrollen und beschädigte Kopien von vier Ausgangsdateien. Daraus lässt sich keine Erfolgsquote für die Wiederherstellung gelöschter E-Mails ableiten. [Alle 31 Ergebnisse und die Testmethode (Englisch)](../verification.md#ost-and-pst-recovery-comparison)
+
 ## Kann ein KI-Assistent meine E-Mails durchsuchen?
 
 [KI einrichten und Beispielanfragen ausprobieren (Englisch)](../mcp-local.md)

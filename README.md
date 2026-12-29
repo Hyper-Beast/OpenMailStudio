@@ -30,6 +30,7 @@ Yes. All features are completely free, and we have no plans to charge for them. 
 | Export email | Save individual messages as PDF, EML or MSG, or combine messages into a PDF |
 | Convert OST to PST | Convert a whole mailbox or select folders and messages |
 | Manage PST archives | Check, repair, split and merge into new files |
+| Recover OST and PST email | [Scan damaged files and look for deleted messages](#how-do-i-recover-email-from-a-damaged-ost-or-pst-without-outlook) |
 | Automate local tasks | Use the [local MCP server](docs/mcp-local.md) with a client you authorize |
 
 There is no paid tier or quota on the number of messages you can export. [Technical limits](#what-are-the-limitations-of-openmailstudio) still apply, including 150 MiB per attachment.
@@ -58,7 +59,7 @@ Compatibility depends on the file structure and encoding. See the [header checks
 
 ### What are the limitations of OpenMailStudio?
 
-ANSI files, Windows Information Protection (version 37) and unsupported encryption are outside the supported formats. The read-only PST checker cannot check Permute-encoded files. Repair can recover only verifiable items. Missing data, unsupported message formats, disk space and memory can limit an export. Review the report before relying on the output.
+ANSI files, Windows Information Protection (version 37) and unsupported encryption are outside the supported formats. The read-only PST checker cannot check Permute-encoded files. Recovery depends on the data that survives in the file. Missing data, unsupported message formats, disk space and memory can limit an export. Review the report before relying on the output.
 
 ## What can I preview without Outlook?
 
@@ -104,6 +105,31 @@ Yes. OpenMailStudio includes full and selective conversion without a per-folder 
 
 Run a read-only check or scan a damaged PST and save verified messages to a new PST. Recovery can be partial. Split by date, folder or size, or merge archives with optional duplicate skipping. Preview the plan before writing.
 
+## How do I recover email from a damaged OST or PST without Outlook?
+
+Open [**PST / OST Recovery**](docs/usage.md#recover-messages-to-a-new-pst) and select a copy of the file. All recovery modes are free. Scans run locally and leave the source unchanged. Save recovered mail to a new PST.
+
+- **Strict repair · PST** follows verified index links. Start here for a damaged PST.
+- **Deep recovery** scans an OST or PST for intact data blocks when the index is damaged or missing. If the app reconstructs links, check the folders and attachments before relying on the result.
+
+### Can I recover deleted emails from an OST or PST?
+
+**Deleted mail** looks for messages missing from the current folder lists and saves them under `Possibly deleted`. Some may be older copies. Overwritten data and mail never cached in an OST cannot be recovered from that file.
+
+In either **Deep recovery** or **Deleted mail**, you can save readable bodies of incomplete messages separately, without attachments or recipient tables.
+
+### How does deep recovery compare with OST/PST Studio?
+
+We reopened the outputs and compared them with the original messages in **31 test cases** (25 PST, 6 OST). OpenMailStudio matched more messages in **5 cases** and tied with OST/PST Studio in the remaining **26**.
+
+| Reference messages matched per case | OpenMailStudio 1.1.0 · Deep recovery | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: |
+| All | 25 | 20 |
+| Some | 6 | 6 |
+| None | 0 | 5 |
+
+The cases include controls and damaged copies of four source files. These counts do not predict the odds of recovering deleted email. [See all 31 results and the test method](docs/verification.md#ost-and-pst-recovery-comparison)
+
 ## Can an AI assistant search my mail?
 
 Open **MCP service** in the sidebar and authorize a trusted client. Follow the [AI setup guide](docs/mcp-local.md) for your client, then try this prompt with your own mailbox path.
@@ -117,6 +143,8 @@ You can ask follow-up questions, export matches and check job progress in the sa
 No AI service is required to use OpenMailStudio. If you connect an AI client, its provider may charge for a subscription or token usage. OpenMailStudio includes no AI credits.
 
 ## What have we tested?
+
+[OST and PST recovery comparison](#how-does-deep-recovery-compare-with-ostpst-studio) · [Email rendering](#email-rendering-against-classic-outlook) · [Search and EML export](#search-and-eml-export)
 
 ### Email rendering against classic Outlook
 

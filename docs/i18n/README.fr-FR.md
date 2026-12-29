@@ -58,6 +58,29 @@ Choisissez la boîte entière ou sélectionnez des dossiers, dates, expéditeurs
 
 Effectuez une vérification en lecture seule ou analysez un PST endommagé pour enregistrer les messages vérifiés dans un nouveau PST. La récupération peut être partielle. Fractionnez par date, dossier ou taille, ou fusionnez des archives en ignorant les doublons si souhaité. Examinez le plan avant l’écriture.
 
+## Comment récupérer les courriels d’un fichier OST ou PST endommagé sans Outlook ?
+
+Sur l’écran d’accueil, ouvrez [**Récupération PST / OST**](../usage.md#recover-messages-to-a-new-pst) et sélectionnez une copie du fichier. Tous les modes sont gratuits. L’analyse s’effectue sur votre ordinateur. Vous pouvez enregistrer les résultats dans un nouveau PST sans modifier l’original.
+
+- **Réparation stricte · PST** suit uniquement les références vérifiées de l’index. Essayez ce mode en premier pour un PST endommagé.
+- **Récupération approfondie** recherche les blocs de données intacts dans un OST ou un PST dont l’index est endommagé ou absent. Vérifiez les dossiers et les pièces jointes si l’application a reconstitué des liens.
+
+### Peut-on retrouver des courriels supprimés dans un OST ou un PST ?
+
+Le mode **Messages supprimés** recherche les courriels qui ne figurent plus dans les listes des dossiers actuels. Le dossier distinct `Possibly deleted` peut aussi contenir d’anciennes copies. Les données écrasées et les courriels jamais mis en cache dans l’OST sont irrécupérables à partir de ce fichier. Pour les messages incomplets, vous pouvez enregistrer séparément le corps lisible sans pièces jointes ni table des destinataires.
+
+### Quels résultats obtient la récupération approfondie face à OST/PST Studio ?
+
+Nous avons rouvert les fichiers produits dans **31 cas de test** (25 PST et 6 OST) pour comparer les courriels aux originaux. OpenMailStudio a retrouvé davantage de courriels correspondant aux originaux dans **5 cas**. Les deux outils en ont retrouvé autant dans les **26 autres**.
+
+| Courriels correspondant aux originaux par cas | OpenMailStudio 1.1.0 · Récupération approfondie | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: |
+| Tous | 25 | 20 |
+| Une partie | 6 | 6 |
+| Aucun | 0 | 5 |
+
+Les tests portent sur des témoins et des copies endommagées de quatre fichiers sources. Ils ne permettent pas d’estimer les chances de retrouver un courriel supprimé. [Les 31 résultats et la méthode de test (en anglais)](../verification.md#ost-and-pst-recovery-comparison)
+
 ## Un assistant IA peut-il rechercher mes courriels ?
 
 [Configurer un assistant IA et essayer les exemples (en anglais)](../mcp-local.md)

@@ -58,6 +58,29 @@ Scegli tutta la casella o seleziona cartelle, date, mittenti e parole chiave. Cr
 
 Esegui un controllo in sola lettura o analizza un PST danneggiato e salva i messaggi verificati in uno nuovo. Il recupero può essere parziale. Dividi per data, cartella o dimensione oppure unisci gli archivi con la possibilità di saltare i duplicati. Controlla il piano prima di scrivere.
 
+## Come posso recuperare le email da un file OST o PST danneggiato senza Outlook?
+
+Nella schermata iniziale apri [**Recupero PST / OST**](../usage.md#recover-messages-to-a-new-pst) e seleziona una copia del file. Tutte le modalità sono gratuite. La scansione avviene sul computer e puoi salvare i risultati in un nuovo PST senza modificare l’originale.
+
+- **Riparazione rigorosa · PST** segue solo i riferimenti verificati dell’indice. Prova prima questa modalità se il PST è danneggiato.
+- **Recupero approfondito** cerca blocchi di dati integri nei file OST e PST con indice danneggiato o mancante. Se l’app ha ricostruito i collegamenti, controlla le cartelle e gli allegati.
+
+### Posso recuperare email eliminate da un OST o un PST?
+
+La modalità **Posta eliminata** cerca i messaggi assenti dagli elenchi delle cartelle attuali. La cartella separata `Possibly deleted` può contenere anche vecchie copie. Dal file non si possono recuperare dati sovrascritti o email mai salvate nella cache OST. Per i messaggi incompleti puoi salvare separatamente il corpo leggibile senza allegati né tabella dei destinatari.
+
+### Come si confronta il recupero approfondito con OST/PST Studio?
+
+Abbiamo riaperto i file prodotti in **31 prove** (25 PST e 6 OST) e confrontato i messaggi con gli originali. In **5 prove** OpenMailStudio ha recuperato più messaggi corrispondenti agli originali. Nelle altre **26** i due programmi hanno ottenuto lo stesso numero di corrispondenze.
+
+| Messaggi corrispondenti agli originali per prova | OpenMailStudio 1.1.0 · Recupero approfondito | OST/PST Studio 0.1.4 · `--salvage` |
+| --- | ---: | ---: |
+| Tutti | 25 | 20 |
+| Alcuni | 6 | 6 |
+| Nessuno | 0 | 5 |
+
+Le prove includono campioni di controllo e copie danneggiate di quattro file di origine. Questi risultati non permettono di stimare la probabilità di recuperare le email eliminate. [Tutti i 31 risultati e il metodo di prova (in inglese)](../verification.md#ost-and-pst-recovery-comparison)
+
 ## Un assistente IA può cercare nelle mie email?
 
 [Configura l’assistente IA e prova gli esempi (in inglese)](../mcp-local.md)
