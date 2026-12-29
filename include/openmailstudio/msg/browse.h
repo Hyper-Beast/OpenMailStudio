@@ -148,12 +148,13 @@ class BrowseSession {
          bool auto_preview = false, const ltp::RecoveryProgress& preview_progress = {});
     static util::Result<std::unique_ptr<BrowseSession>>
     recover(const std::wstring& path, BrowseCancel cancel = {}, BrowseOpenProgress progress = {},
-            const ltp::RecoveryProgress& recovery_progress = {});
+            const ltp::RecoveryProgress& recovery_progress = {}, ltp::RecoveryOptions options = {});
     const ltp::RecoveryEvidence* recovery() const;
     const BrowseIndexPreview* index_preview() const;
     // Whole-PST rebuild only: the immutable per-folder IDs accepted by the full scan.
     util::Result<std::span<const uint32_t>> recovery_items(uint32_t folder) const;
-    util::Result<MessageExportView> recovered_item(uint32_t nid, util::ValueSpool&, BrowseCancel);
+    util::Result<MessageExportView> recovered_item(uint32_t nid, util::ValueSpool&, BrowseCancel,
+                                                   writer::RecoveredAttachments* originals = nullptr);
     util::Result<std::vector<writer::NamedProperty>> recovery_names() const;
     const std::string& snapshot() const;
     bool is_pst() const;
@@ -222,7 +223,8 @@ class BrowseSession {
     static util::Result<std::unique_ptr<BrowseSession>> open_impl(const std::wstring&, BrowseCancel,
                                                                   BrowseOpenProgress, bool,
                                                                   const ltp::RecoveryProgress&,
-                                                                  bool auto_preview = false);
+                                                                  bool auto_preview = false,
+                                                                  ltp::RecoveryOptions = {});
     util::Status check_item(uint32_t nid) const;
     util::Result<util::SharedBytes> load_attachment(uint32_t nid, uint32_t child,
                                                     BrowseCancel cancel, bool center);

@@ -1,3 +1,13 @@
+# OpenMailStudio 1.1.0
+
+- **Deep recovery** scans damaged OST and PST files for readable messages. When the message index is missing, it can sometimes reconnect intact blocks using surviving folder and message data. **Strict repair** remains available for PST files.
+- **Deleted mail** saves messages found outside the current folder listing in a separate folder. Some may be older copies. Data that has been overwritten cannot be recovered.
+- **Keep readable bodies** can save text or HTML from incomplete messages. These copies omit attachments and recipient tables. The option is off by default.
+- Recovery preserves more embedded message data, including changes to individual occurrences of recurring appointments. Review the folders and attachments whenever the app reports that it reconstructed the index.
+- The development guides, privacy overview and release history are now available in English.
+
+See the [recovery guide](docs/usage.md#recover-messages-to-a-new-pst) for supported formats, limits and instructions for saving to a new PST.
+
 # OpenMailStudio 1.0.1
 
 - Batch exports show progress and identify skipped messages by subject and ID. Copy the failure list to review or retry those messages.
@@ -6,14 +16,14 @@
 
 # OpenMailStudio 1.0.0
 
-首个独立版本，面向 Windows x64。OpenMailStudio 的所有功能完全免费，未来也没有收费计划。
+This was the first standalone release for Windows x64. All OpenMailStudio features are free, and we have no plans to charge for them.
 
-- 转换引擎源码纳入 `engine/`，由同一项目构建和维护。转换窗口没有外部项目链接。
-- 邮箱浏览和搜索自动分配后台资源，无需手动设置内存和 CPU 比例。
-- 工作区使用浅蓝色自绘标题栏，高对比度模式下沿用系统标题栏。侧栏按钮统一使用右侧悬停和键盘焦点提示。
-- 只读状态显示在邮箱名称下方。窗口底部只在转换窗口收起时显示任务入口。
-- 正式程序在本地运行。MCP 使用独立的 `openmailstudio` 服务名，只有主动配置的客户端可以接入。
-- 自有代码和集成引擎采用 GPL-3.0-only。第三方组件保留各自许可。
-- 界面和 MCP 版本为 `1.0.0`，Windows 清单与文件版本为 `1.0.0.0`。
+- The conversion engine moved into `engine/`. OpenMailStudio builds and maintains it alongside the desktop app. The conversion window no longer links to an external project.
+- Mailbox browsing and search allocate memory and CPU resources automatically.
+- The workspace uses a light blue custom title bar and switches to the Windows title bar in high-contrast mode. Sidebar buttons show tooltips on the right when hovered or focused with the keyboard.
+- The read-only indicator appears below the mailbox name. A shortcut at the bottom of the workspace appears only when a conversion window is minimized.
+- The desktop app runs locally. Only clients you explicitly configure can connect to the `openmailstudio` MCP server.
+- The app and integrated engine use GPL-3.0-only. Third-party components retain their own licenses.
+- The UI and MCP reported `1.0.0`. The Windows manifest and file version were `1.0.0.0`.
 
-GitHub 便携版未签名，请完整解压后运行。下载地址和校验值见[发布页](https://github.com/Hyper-Beast/OpenMailStudio/releases/tag/v1.0.0)。
+The portable build on GitHub was unsigned. Extract the entire ZIP before running it. The [v1.0.0 release page](https://github.com/Hyper-Beast/OpenMailStudio/releases/tag/v1.0.0) lists the downloads and checksums.

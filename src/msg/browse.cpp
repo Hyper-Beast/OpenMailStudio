@@ -5,6 +5,8 @@
 #include "item_name_map.h"
 #include "msg_contents_revision.h"
 #include "recovery_check.h"
+#include "recovery_embedded.h"
+#include "export_content_budget.h"
 
 namespace openmailstudio::msg {
 BrowseSession::BrowseSession(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
@@ -76,8 +78,10 @@ BrowseSession::open(const std::wstring& path, BrowseCancel cancel, BrowseOpenPro
 }
 Result<std::unique_ptr<BrowseSession>>
 BrowseSession::recover(const std::wstring& path, BrowseCancel cancel, BrowseOpenProgress progress,
-                       const ltp::RecoveryProgress& recovery_progress) {
-    return open_impl(path, std::move(cancel), std::move(progress), true, recovery_progress);
+                       const ltp::RecoveryProgress& recovery_progress,
+                       ltp::RecoveryOptions options) {
+    return open_impl(path, std::move(cancel), std::move(progress), true, recovery_progress, false,
+                     options);
 }
 const ltp::RecoveryEvidence* BrowseSession::recovery() const {
     return impl_->recovered ? &*impl_->recovered : nullptr;
@@ -114,8 +118,99 @@ Result<std::vector<writer::NamedProperty>> BrowseSession::recovery_names() const
         return failure("recovery.session");
     return recovery_registry_names(impl_->index.name_id_map);
 }
+// A missing or interrupted contents table is not evidence that an individual
+// message was deleted. Only compare with a fully readable RowIndex.
+static std::optional<std::set<uint32_t>> recovery_rows(const ltp::LtpReadReport& index,
+                                                       ltp::BlockSource& blocks, uint32_t parent,
+                                                       const BrowseCancel& cancel) {
+    auto ref = index.nodes.sibling(parent, ltp::kNidTypeContentsTable);
+    if (!ref.ok())
+        return {};
+    ltp::NodeHeap heap;
+    ltp::LtpHeapCounters heaps;
+    ltp::DataTreeCounters trees;
+    ndb::FailureLog failures(0);
+    std::map<std::string, uint64_t> errors;
+    util::ByteBudget budget(kBrowseNodeBudget);
+    auto opened = ltp::open_node(blocks, index.profile, ref.value().nid, ref.value().bid_data, heap,
+                                 heaps, trees, errors, nullptr, failures, &budget);
+    if (opened != ltp::NodeOpen::kOk || !heap.page_map_ok || !heap.source ||
+        heap.header.b_client_sig != ltp::kClientSigTc)
+        return {};
+    auto table = ltp::read_tc(heap.header, *heap.source);
+    if (!table.ok())
+        return {};
+    std::set<uint32_t> rows;
+    ltp::BthStats bth;
+    auto walked = ltp::walk_tc_row_index(
+        table.value(), index.profile, *heap.source,
+        [&](const ltp::TcRowId& row) {
+            return !canceled(cancel) && rows.size() < util::mailbox_limits::nodes &&
+                   ltp::nid_type(row.row_id) == ltp::kNidTypeNormalMessage &&
+                   rows.insert(row.row_id).second;
+        },
+        bth, failures);
+    if (!walked.ok() || bth.stopped_early || bth.skipped_records || bth.trailing_bytes ||
+        failures.total() || budget.error())
+        return {};
+    return rows;
+}
+// The partial projection has no attachment or recipient tables. Use a new report
+// so an unreadable stream can never become a fabricated empty attachment.
+static Result<MessageExportView> recover_body(ltp::LtpReadReport& index, ltp::BlockSource& blocks,
+                                              uint32_t nid, util::ValueSpool& spool,
+                                              const BrowseCancel& cancel) {
+    SubsetOptions options;
+    options.spool = &spool;
+    options.workspace_budget = kExportMetadataBytes;
+    options.max_notes = 1;
+    options.max_embedded_depth = kExportEmbeddedDepth;
+    auto raw = extract_item(index, blocks, nid, options);
+    if (!raw.ok())
+        return raw.error();
+    const auto& report = raw.value();
+    if (report.fatal_io)
+        return *report.fatal_io;
+    if (spool.io_error())
+        return *spool.io_error();
+    if (canceled(cancel))
+        return failure("browse.canceled");
+    if (report.workspace_error || report.capped || report.messages.size() != 1 ||
+        !report.messages.front().pc_read || report.messages.front().nid != nid)
+        return failure("recovery.not_confirmed", nid);
+    MessageExportView result;
+    auto& item = result.raw.messages.emplace_back();
+    item.nid = nid;
+    item.pc_read = true;
+    item.subnodes_complete = true;
+    bool body = false;
+    for (auto& v : raw.value().messages.front().values) {
+        if (!v.readable || v.absent || v.named || v.prop_type == 0x000d)
+            continue;
+        const bool text = v.prop_type == 0x001f || v.prop_type == 0x001e;
+        const bool content = (v.prop_id == 0x1000 && text) ||
+                             (v.prop_id == 0x1013 && (v.prop_type == 0x0102 || text));
+        if (content)
+            body |= v.byte_count() > 0;
+        else if (!(v.prop_id == 0x001a || v.prop_id == 0x0037 || v.prop_id == 0x0039 ||
+                   v.prop_id == 0x007d || v.prop_id == 0x0c1a || v.prop_id == 0x0c1e ||
+                   v.prop_id == 0x0c1f || v.prop_id == 0x0e06 || v.prop_id == 0x0e07 ||
+                   v.prop_id == 0x1035 || v.prop_id == 0x3fde || v.prop_id == 0x3ffd ||
+                   v.prop_id == 0x5d01))
+            continue;
+        item.values.push_back(std::move(v));
+    }
+    ExportContentBudget budget;
+    if (!body || !budget.add_message(item))
+        return failure("recovery.not_confirmed", nid);
+    result.logical_bytes = budget.used();
+    return result;
+}
 Result<MessageExportView> BrowseSession::recovered_item(uint32_t nid, util::ValueSpool& spool,
-                                                        BrowseCancel cancel) {
+                                                        BrowseCancel cancel,
+                                                        writer::RecoveredAttachments* originals) {
+    if (originals)
+        *originals = {};
     if (!recovery())
         return failure("recovery.session");
     if (!impl_->recovery_visible.contains(nid))
@@ -127,6 +222,8 @@ Result<MessageExportView> BrowseSession::recovered_item(uint32_t nid, util::Valu
     ndb::BlockReadCounters counters;
     ltp::FileBlockSource blocks(impl_->file, impl_->index.profile, impl_->index.bbt_index, counters,
                                 failures);
+    if (impl_->recovery_partial.contains(nid))
+        return recover_body(impl_->index, blocks, nid, spool, cancel);
     auto view = read_export_view(impl_->index, blocks, nid, spool, cancel);
     if (!view.ok())
         return view.error();
@@ -134,12 +231,22 @@ Result<MessageExportView> BrowseSession::recovered_item(uint32_t nid, util::Valu
         return failure("recovery.block");
     if (!complete_recovery_item(view.value().raw))
         return failure("recovery.not_confirmed", nid);
+    if (originals && is_pst() && view.value().raw.attachments_embedded) {
+        auto status = preserve_embedded(impl_->index, blocks, failures,
+                                        view.value().raw.messages.front(), *originals, cancel,
+                                        recovery()->mode == ltp::RecoveryMode::deep);
+        if (!status.ok())
+            return status.error();
+    }
     return view;
 }
 Result<std::unique_ptr<BrowseSession>>
 BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOpenProgress progress,
                          bool recoveryMode, const ltp::RecoveryProgress& recovery_progress,
-                         bool auto_preview) {
+                         bool auto_preview, ltp::RecoveryOptions recovery_options) {
+    const bool advanced = recoveryMode && recovery_options.mode != ltp::RecoveryMode::strict;
+    const bool deleted = recovery_options.mode == ltp::RecoveryMode::deleted;
+    ltp::RecoveryCandidates candidates;
     auto state = std::make_unique<Impl>();
     auto file = util::FileReader::open_stable(util::win32_path(path));
     if (!file.ok())
@@ -157,7 +264,7 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
     // [MS-PST] 2.2.2.1: identify the common prefix before interpreting a Unicode CRC.
     const util::ByteView prefix(header.data(), header.size());
     const auto magic = prefix.u32(ndb::kDwMagicOffset);
-    if (magic.ok() && magic.value() != ndb::kDwMagicValue)
+    if (!advanced && magic.ok() && magic.value() != ndb::kDwMagicValue)
         return util::make_error(ErrorKind::kUnsupported, "HEADER.dwMagic", ndb::kDwMagicOffset,
                                 magic.value());
     const auto version = prefix.u16(ndb::kWVerOffset);
@@ -167,7 +274,7 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
     auto crc = ndb::verify_header_crcs(prefix);
     if (!crc.ok())
         return crc.error();
-    if (!crc.value().partial_ok || !crc.value().full_ok)
+    if (!advanced && (!crc.value().partial_ok || !crc.value().full_ok))
         return util::make_error(ErrorKind::kBadCrc, "browse.header_crc", 0);
     auto snapshot = browse_snapshot(state->file, cancel, progress);
     if (!snapshot.ok())
@@ -191,8 +298,10 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
     options.allow_permuted_pst = true;
     options.index_workspace_budget = kBrowseIndexBudget;
     options.bounded_mailbox_counts = true;
-    auto indexed = recoveryMode
-                       ? ltp::recover_pst_index(state->file, prefix, state->recovered.emplace(),
+    auto indexed =
+        advanced       ? ltp::scan_recovery_index(state->file, prefix, state->recovered.emplace(),
+                                                  candidates, cancel, recovery_progress)
+        : recoveryMode ? ltp::recover_pst_index(state->file, prefix, state->recovered.emplace(),
                                                 cancel, recovery_progress)
                        : ltp::read_ltp(state->file, options);
     if (auto_preview) {
@@ -304,6 +413,12 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
             return failure("browse.canceled");
         const auto type = ltp::nid_type(node.nid);
         if (type == ltp::kNidTypeNormalFolder) {
+            // An index reconstructed from blocks can have a synthetic root
+            // for extraction. Keep it out of the visible folder map so its
+            // messages are explicitly grouped under "Uncertain origin".
+            if (advanced && state->recovered->reconstructed &&
+                node.nid == ltp::kNidRootFolder && !node.bid_data)
+                continue;
             if (state->folders.size() == util::mailbox_limits::folders)
                 return util::make_error(ErrorKind::kUnsupported, "browse.folder_limit", 0,
                                         state->folders.size());
@@ -553,6 +668,7 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
             folder.mail_visible = true;
         }
     } else if (recoveryMode) {
+        state->recovered->mode = recovery_options.mode;
         std::error_code ec;
         const auto scratch = std::filesystem::temp_directory_path(ec);
         if (ec)
@@ -562,6 +678,7 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
         ltp::FileBlockSource blocks(state->file, state->index.profile, state->index.bbt_index,
                                     counters, failures);
         std::optional<EmitRegistry> registry;
+        std::map<std::string, std::vector<uint32_t>> separated;
         uint64_t checked_mail = 0, total_mail = 0;
         if (recovery_progress) {
             for (const auto& [scope, ids] : state->items)
@@ -574,13 +691,24 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
                 ids.clear();
                 continue;
             }
+            std::optional<std::set<uint32_t>> rows;
+            if (advanced && !ids.empty() && parents.contains(scope.first)) {
+                auto before = failures.total();
+                rows = recovery_rows(state->index, blocks, scope.first, cancel);
+                if (before != failures.total())
+                    rows.reset();
+            }
             std::vector<uint32_t> accepted;
             for (auto nid : ids) {
                 if (recovery_progress)
                     recovery_progress(ltp::RecoveryStep::check_mail, checked_mail++, total_mail);
                 if (canceled(cancel))
                     return failure("browse.canceled");
-                if (!parents.contains(scope.first)) {
+                const bool historical = candidates.historical.contains(nid);
+                const bool unlisted = rows && !rows->contains(nid);
+                if (advanced && (historical || unlisted) != deleted)
+                    continue;
+                if (!advanced && !parents.contains(scope.first)) {
                     ++state->recovered->ambiguous;
                     continue;
                 }
@@ -591,10 +719,19 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
                     return item.error();
                 if (canceled(cancel))
                     return failure("browse.canceled");
+                bool partial = false;
                 if (!item.ok() || failures.total() != before ||
                     !complete_recovery_item(item.value().raw)) {
-                    ++state->recovered->unreadable;
-                    continue;
+                    if (advanced && recovery_options.keep_partial) {
+                        item = recover_body(state->index, blocks, nid, spool, cancel);
+                        if (!item.ok() && item.error().kind == ErrorKind::kIo)
+                            return item.error();
+                        partial = item.ok();
+                    }
+                    if (!partial) {
+                        ++state->recovered->unreadable;
+                        continue;
+                    }
                 }
                 // read_export_view loads the store's NameID mapping on first use.
                 if (!registry) {
@@ -616,7 +753,18 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
                     continue;
                 }
                 state->recovered->confirmed_bytes += item.value().logical_bytes;
-                accepted.push_back(nid);
+                if (partial) {
+                    ++state->recovered->partial;
+                    state->recovery_partial.insert(nid);
+                    separated[deleted ? "Possibly deleted - body only" : "Partial - body only"]
+                        .push_back(nid);
+                } else if (deleted)
+                    separated["Possibly deleted"].push_back(nid);
+                else if (advanced &&
+                         (!parents.contains(scope.first) || candidates.uncertain.contains(nid)))
+                    separated["Uncertain origin"].push_back(nid);
+                else
+                    accepted.push_back(nid);
                 state->recovery_visible.insert(nid);
                 ++state->recovered->confirmed;
             }
@@ -624,6 +772,28 @@ BrowseSession::open_impl(const std::wstring& path, BrowseCancel cancel, BrowseOp
         }
         if (recovery_progress)
             recovery_progress(ltp::RecoveryStep::check_mail, checked_mail, total_mail);
+        if (deleted) {
+            state->folders.clear();
+            state->items.clear();
+        }
+        uint32_t group = 0xffffffe2u;
+        for (auto& [label, ids] : separated) {
+            if (state->folders.size() >= util::mailbox_limits::folders)
+                return failure("browse.folder_limit");
+            while (parents.contains(group) || state->items.contains({group, false}))
+                group -= 32;
+            BrowseFolder folder;
+            folder.name = label;
+            folder.nid = group;
+            folder.parent = ltp::kNidRootFolder;
+            for (const auto& f : state->folders)
+                if (f.ipm_root)
+                    folder.parent = f.nid;
+            state->folders.push_back(std::move(folder));
+            for (auto nid : ids)
+                state->recovery_group.emplace(nid, group);
+            state->items[{group, false}] = std::move(ids);
+        }
         for (auto& f : state->folders) {
             f.normal = state->items[{f.nid, false}].size();
             f.associated = 0;

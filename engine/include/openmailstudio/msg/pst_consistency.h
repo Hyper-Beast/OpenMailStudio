@@ -18,4 +18,5 @@ util::Result<ltp::LtpReadReport> verify_generated_pst(const util::FileReader& fi
 
 // The full conversion already rereads every item, including embedded messages.
 util::Status verify_attachment_metadata(const SubsetMessage& message);
+util::Status verify_attachment_metadata(const SubsetMessage& message, const SubsetAttachment& part);
 } // namespace openmailstudio::msg

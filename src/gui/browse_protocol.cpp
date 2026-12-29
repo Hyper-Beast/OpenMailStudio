@@ -200,6 +200,18 @@ std::optional<Request> decode_request(std::string_view line) {
                 return {};
             r.recover = bool_at(j, "recover");
         }
+        if (j.at("recovery_mode")) {
+            allowed.insert("recovery_mode");
+            r.recovery_mode = j.string_at("recovery_mode");
+            if (!r.recover || (r.recovery_mode != "deep" && r.recovery_mode != "deleted"))
+                return {};
+        }
+        if (j.at("keep_partial")) {
+            allowed.insert("keep_partial");
+            if (r.recovery_mode.empty() || !is_bool(j, "keep_partial"))
+                return {};
+            r.keep_partial = bool_at(j, "keep_partial");
+        }
         if (j.at("auto_preview")) {
             allowed.insert("auto_preview");
             if (!is_bool(j, "auto_preview"))
@@ -432,6 +444,10 @@ Json request(const Request& r) {
             j.object["workspace"] = boolean(true);
         if (r.recover)
             j.object["recover"] = boolean(true);
+        if (!r.recovery_mode.empty())
+            j.object["recovery_mode"] = string(r.recovery_mode);
+        if (r.keep_partial)
+            j.object["keep_partial"] = boolean(true);
         if (r.auto_preview)
             j.object["auto_preview"] = boolean(true);
         if (r.progress)

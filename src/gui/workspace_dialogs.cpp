@@ -12,7 +12,7 @@ void Session::pick() {
     f.hwndOwner = window;
     f.lpstrFile = buffer;
     f.nMaxFile = 32768;
-    f.lpstrFilter = recoveryWindow ? L"Outlook PST (*.pst)\0*.pst\0\0"
+    f.lpstrFilter = recoveryWindow ? L"Outlook PST / OST (*.pst;*.ost)\0*.pst;*.ost\0\0"
                     : pickingMail  ? L"EML, MSG (*.eml;*.msg)\0*.eml;*.msg\0\0"
                                    : L"Outlook (*.ost;*.pst)\0*.ost;*.pst\0*.*\0*.*\0\0";
     f.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT |
@@ -27,7 +27,8 @@ void Session::pick() {
     }
     picking = 0;
     if (recoveryWindow) {
-        if (_wcsicmp(std::filesystem::path(buffer).extension().c_str(), L".pst"))
+        const auto ext = std::filesystem::path(buffer).extension();
+        if (_wcsicmp(ext.c_str(), L".pst") && _wcsicmp(ext.c_str(), L".ost"))
             return reply(id, "invalid_source");
         selectRecovery(buffer);
         return reply(id, "ok", recoveryInfo());

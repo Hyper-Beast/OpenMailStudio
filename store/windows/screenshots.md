@@ -1,5 +1,12 @@
-# Windows 商店素材
+# Microsoft Store screenshots
 
-使用合成邮箱和隔离的测试环境拍摄。核对首页、邮件正文、附件中心、多邮箱工作区、MCP 和关于页的名称、语言与版本。不要包含用户邮箱、授权标识、个人路径或真实的客户端配置。
+Capture screenshots in an isolated test environment with synthetic mailboxes. Check the product name, language and version wherever they appear on the home screen, in the message reader, Attachment Center, the multi-mailbox workspace, MCP settings and the About dialog.
 
-各语言的产品说明位于 `listings/`，发行说明位于 `release.json`。截图说明位于 `listing-media.json` 和 `workspace-media.json`。素材生成工具位于 `tests/tools/`。提交前需以当前签名安装版重新核对截图和别名。
+Exclude real mailboxes, authorization identifiers, personal file paths and actual client configurations. Before submission, install the current signed package and verify the screenshots and the `OpenMailStudioMcp.exe` execution alias.
+
+| Material | Repository path |
+| --- | --- |
+| Localized product descriptions | `store/windows/listings/` |
+| Localized release notes | `store/windows/release.json` |
+| Screenshot captions | `store/windows/listing-media.json` and `store/windows/workspace-media.json` |
+| Screenshot generation tools | `tests/tools/` |

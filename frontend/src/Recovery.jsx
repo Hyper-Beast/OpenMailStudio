@@ -43,6 +43,12 @@ export function Recovery({Mailbox,problem}) {
   const [action,setAction]=useState(''),[progress,setProgress]=useState(null),[error,setError]=useState('');
   const [saved,setSaved]=useState(null),[notice,notifyFiles]=useState(null);
   const [space,setSpace]=useState(null);
+  const [mode,setMode]=useState('strict'),[partial,setPartial]=useState(false);
+  const ost=/\.ost$/i.test(info?.source||''),advanced=mode!=='strict';
+  function changeOptions(next,keep) {
+    setFile(null);setSaved(null);setSpace(null);setPreview(false);setProgress(null);setError('');
+    notifyFiles(null);setMode(next);setPartial(keep);
+  }
   const active=useRef(null),revision=useRef(0),previewButton=useRef(null);
   const startedRevision=useRef(0);
   const lang=info?.lang||resolveLanguage(navigator.languages),t=useMemo(()=>translate(lang),[lang]);
@@ -54,7 +60,11 @@ export function Recovery({Mailbox,problem}) {
     }
     function source(d) {
       if(d.revision<revision.current)return;
-      if(d.revision!==revision.current){reset();revision.current=d.revision;}
+      if(d.revision!==revision.current){
+        reset();revision.current=d.revision;
+        setMode(m=>d.start_scan?'strict':m==='strict' && /\.ost$/i.test(d.source)?'deep':m);
+        setPartial(false);
+      }
       setInfo(d);
     }
     const off=onSession((reason,data)=>{
@@ -74,7 +84,8 @@ export function Recovery({Mailbox,problem}) {
         await request('recovery_pick',{revision:info.revision});
       } else if(op==='scan') {
         setFile(null);setSaved(null);setProgress(null);
-        const r=await request('recovery_scan',{revision:info.revision},d=>{if(active.current===ticket)setProgress(d);});
+        const options=advanced?{recovery_mode:mode,keep_partial:partial}:{};
+        const r=await request('recovery_scan',{revision:info.revision,...options},d=>{if(active.current===ticket)setProgress(d);});
         if(active.current===ticket)setFile({...r.data,session:r.session,kind:r.data.source_kind,total:r.data.folders});
       } else if(op==='view') {
         await request('view_rebuilt',{session:saved.session,ticket:saved.ticket});
@@ -95,7 +106,7 @@ export function Recovery({Mailbox,problem}) {
     } finally {
       if(active.current===ticket){active.current=null;setAction('');setProgress(null);}
     }
-  },[info,saved,file,space,problem]);
+  },[info,saved,file,space,problem,mode,advanced,partial]);
   useEffect(()=>{
     if(info?.start_scan && startedRevision.current!==info.revision){
       startedRevision.current=info.revision;
@@ -108,7 +119,7 @@ export function Recovery({Mailbox,problem}) {
   }
   const stats=file?.recovery,scanning=action==='scan',saving=action==='save'||action==='retry';
   const spaceSize=n=>n>=2**30?(n/2**30).toLocaleString(lang,{maximumFractionDigits:2})+' GiB':(n/2**20).toLocaleString(lang,{maximumFractionDigits:2})+' MiB';
-  const offerPreview=!info?.from_mailbox;
+  const offerPreview=advanced || !info?.from_mailbox;
   const savingFile=saving && !!progress, counting=savingFile && progress.phase==='messages';
   const saveCount=counting?t('recoveryWriteCount',progress.completed.toLocaleString(lang),progress.total.toLocaleString(lang)):'';
   return <FluentProvider theme={webLightTheme}><WorkspaceHints/><FileNotifications value={notice} t={t}/>
@@ -123,11 +134,19 @@ export function Recovery({Mailbox,problem}) {
     <main className="convert-page recovery-page">
       <header><img src={mark} width="48" height="48" alt=""/><div><small translate="no">OpenMailStudio</small>
         <h1>{t('pst_recovery')}</h1></div><span className="recovery-badge"><ShieldCheckmark20Regular/>{t('viewer_readonly')}</span></header>
-      <p>{t('recoveryIntro')}</p>
+      <fieldset className="recovery-modes" disabled={!!action||!!space||!!saved} aria-label={t('pst_recovery')}>
+        {['strict','deep','deleted'].map((key,i)=><label key={key}>
+          <input type="radio" name="mode" value={key} checked={mode===key} disabled={ost && key==='strict'}
+            onChange={()=>changeOptions(key,false)}/>{t(['strictMode','deepMode','deletedMode'][i])}</label>)}
+      </fieldset>
+      <p className="recovery-scope">{t(mode==='strict'?'recoveryIntro':mode==='deep'?'deepHint':'deletedHint')}</p>
       <section className="convert-paths"><button data-pick="pst" data-hint={info?.source||undefined} disabled={!info||!!action} onClick={()=>run('pick')}>
-        <span className="format-tag">PST</span><span><small>{t('source')}</small>
+        <span className="format-tag">{ost?'OST':info?.source?'PST':'PST / OST'}</span><span><small>{t('source')}</small>
         <strong>{info?.source?.split(/[\\/]/).pop()||t('chooseRecoveryPst')}</strong>
         {info?.source && <small className="recovery-path" dir="auto">{info.source}</small>}</span><FolderOpen24Regular/></button></section>
+      {advanced && <label className="recovery-partial">
+        <input type="checkbox" checked={partial} disabled={!!action||!!space||!!saved}
+          onChange={e=>changeOptions(mode,e.target.checked)}/>{t('keepBody')}</label>}
       {scanning && <ScanStatus {...{progress,lang,t}}/>}
       {savingFile && <section className="convert-status recovery-save">
         <div role="status"><strong>{t(progress.phase==='finalize'?'recoveryFinalizing':'savingRecovery')}</strong></div>
@@ -138,11 +157,17 @@ export function Recovery({Mailbox,problem}) {
       </section>}
       {stats && !savingFile && <section className="recovery-results" aria-label={t('scanResults')}>
         <h2>{t('scanResults')}</h2><dl aria-live="polite">{['confirmed','ambiguous','unreadable'].map((k,i)=>
-          <div key={k} data-warning={i>0 && stats[k]>0}><dt>{t(['confirmedMail','uncertainMail','unreadableMail'][i])}</dt><dd>{stats[k].toLocaleString(lang)}</dd></div>)}</dl>
-        {stats.unreadable>0 && <p>{t('incompleteHint')}</p>}
-        {(!stats.confirmed || offerPreview) && <p>{t(stats.confirmed?'recoverySourceHint':'noRecoveryMail')}</p>}
-        {stats.confirmed>0 && <p>{t('rebuildTreeScope')}</p>}
-        <details><summary>{t('recoveryDetails')}</summary><p>{t('recoveryPages',stats.ambiguous_pages,stats.missing_pages,stats.bad_blocks)}</p><p>{t('rebuildContents')}</p></details>
+          <div key={k} data-warning={i>0 && stats[k]>0}><dt>{t([advanced?'recoverableMail':'confirmedMail','uncertainMail','unreadableMail'][i])}</dt><dd>{stats[k].toLocaleString(lang)}</dd></div>)}</dl>
+        {advanced && stats.header_damaged && <p role="alert">{t('headerDamage')}</p>}
+        {advanced && stats.reconstructed && <p role="alert">{t('reconstructedIndex')}</p>}
+        {advanced && stats.partial>0 && <p role="alert">{t('partialCount',stats.partial)}</p>}
+        {!advanced && stats.unreadable>0 && <p>{t('incompleteHint')}</p>}
+        {(!stats.confirmed || (!advanced && offerPreview)) && <p>{t(stats.confirmed?'recoverySourceHint':'noRecoveryMail')}</p>}
+        {stats.confirmed>0 && mode!=='deleted' && <p>{t('rebuildTreeScope')}</p>}
+        <details><summary>{t('recoveryDetails')}</summary>
+          {advanced && <p>{t('deepEvidence',stats.blocks,stats.detached,stats.conflicts)}</p>}
+          <p>{t('recoveryPages',stats.ambiguous_pages,stats.missing_pages,stats.bad_blocks)}</p>
+          {!advanced && <p>{t('rebuildContents')}</p>}</details>
       </section>}
       {!saved && error && <p role="alert">{t(error)}</p>}
       <footer>{scanning||saving?<button onClick={cancel}>{t('dialogCancel')}</button>:stats?<>

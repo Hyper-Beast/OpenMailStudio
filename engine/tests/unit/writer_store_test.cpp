@@ -298,7 +298,10 @@ void check_subnodes_and_data_tree() {
     plan.blocks.push_back(StoreBlock{payload(grandchild_data, 48)});
 
     StoreSubnode grandchild;
-    grandchild.nid = 0x00000061;
+    // A retained embedded message can have a larger local NID than the
+    // destination store's last top-level message.
+    constexpr uint32_t embedded_nid = 0x002001C4;
+    grandchild.nid = embedded_nid;
     grandchild.data_blocks.push_back(grandchild_data);
 
     StoreSubnode deep;
@@ -325,6 +328,11 @@ void check_subnodes_and_data_tree() {
         return;
     }
     const StoreImage& image = built.value();
+    const ByteView header(image.bytes.data(), image.bytes.size());
+    TEST_EQ(header.u32(ndb::kRgnidOffset + 4 * ltp::kNidTypeNormalMessage).value(), 0x1000eu,
+            "nested message raises the corresponding header counter");
+    TEST_EQ(header.u32(ndb::kRgnidOffset + 4 * ltp::kNidTypeLtp).value(), 1024u,
+            "smaller local IDs never lower the seed");
 
     // 8 data blocks, then the XBLOCK over the five, the SLBLOCK of the deep subnode, and the
     // SLBLOCK of the folder: 11 blocks, three of them internal ([MS-PST] 2.2.2.2 bit B).
@@ -440,7 +448,7 @@ void check_subnodes_and_data_tree() {
         TEST_OK(grand, "walk the second SLBLOCK");
         if (grand.ok()) {
             TEST_EQ(grand.value().size(), 1u, "the second SLBLOCK holds one entry");
-            TEST_EQ(grand.value().front().nid, 0x61u, "the grandchild local NID");
+            TEST_EQ(grand.value().front().nid, embedded_nid, "the grandchild local NID");
         }
     }
 

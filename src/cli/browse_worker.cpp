@@ -245,7 +245,12 @@ int run_browse_worker(void (*beforeRequest)()) {
                     } else {
                         auto opened =
                             r.recover
-                                ? msg::BrowseSession::recover(path, cancel, progress, scan_progress)
+                                ? msg::BrowseSession::recover(
+                                      path, cancel, progress, scan_progress,
+                                      {r.recovery_mode == "deleted" ? ltp::RecoveryMode::deleted
+                                       : r.recovery_mode == "deep"  ? ltp::RecoveryMode::deep
+                                                                    : ltp::RecoveryMode::strict,
+                                       r.keep_partial})
                                 : msg::BrowseSession::open(path, cancel, progress, r.auto_preview,
                                                            scan_progress);
                         if (!opened.ok())
@@ -277,6 +282,16 @@ int run_browse_worker(void (*beforeRequest)()) {
                                                     {"ambiguous_pages", number(e->ambiguous_pages)},
                                                     {"missing_pages", number(e->missing_pages)},
                                                     {"bad_blocks", number(e->bad_blocks)}};
+                                    if (!r.recovery_mode.empty()) {
+                                        stats.object["mode"] = string(r.recovery_mode);
+                                        stats.object["blocks"] = number(e->scanned_blocks);
+                                        stats.object["detached"] = number(e->detached);
+                                        stats.object["conflicts"] = number(e->conflicts);
+                                        stats.object["partial"] = number(e->partial);
+                                        stats.object["header_damaged"] = boolean(e->header_damaged);
+                                        if (e->reconstructed && e->confirmed)
+                                            stats.object["reconstructed"] = boolean(true);
+                                    }
                                     data.object["recovery"] = std::move(stats);
                                 }
                                 data.object["source_kind"] =

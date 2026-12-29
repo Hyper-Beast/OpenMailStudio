@@ -126,6 +126,12 @@ Result<BrowseItem> BrowseSession::Impl::read_item(uint32_t nid, bool body, Brows
     BrowseItem item;
     item.nid = nid;
     item.folder = ref.value().nid_parent;
+    // Keep the original NBT for extraction. The worker lists recovered items
+    // under their preview group, which must match the requested page folder.
+    if (recovered) {
+        if (auto it = recovery_group.find(nid); it != recovery_group.end())
+            item.folder = it->second;
+    }
     item.associated = ltp::nid_type(nid) == ltp::kNidTypeAssocMessage;
     bool html = false, rtf = false;
     uint32_t message_cp = 0;

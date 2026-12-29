@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -15,6 +16,7 @@
 #include "openmailstudio/writer/heap.h"
 #include "openmailstudio/writer/layout.h"
 #include "openmailstudio/writer/pc.h"
+#include "openmailstudio/writer/recovered_attachments.h"
 #include "openmailstudio/writer/tc.h"
 
 #include "internal/compatibility.h"
@@ -1045,6 +1047,49 @@ uint64_t subtree_bytes(const StoreSubnode& subnode, const Builder& builder) {
     return total;
 }
 
+// Preserve heap page boundaries and external value bytes. Internal data
+// trees and SL/SIBLOCKs are always rebuilt against destination BIDs.
+StoreSubnode place_preserved(RecoveredSubnode& source, Builder& builder) {
+    StoreSubnode node;
+    node.nid = source.nid;
+    for (auto& block : source.blocks) {
+        node.data_blocks.push_back(builder.blocks.size());
+        builder.blocks.push_back(std::move(block));
+    }
+    for (auto& child : source.children)
+        node.subnodes.push_back(place_preserved(child, builder));
+    return node;
+}
+
+// Keep the same item ledger as the recursive writer. For a top-level
+// message, build_message has already counted the message and its PC.
+void count_preserved(const ContentMessage& message, ContentReport& report,
+                     std::optional<uint64_t> embedded_size = std::nullopt) {
+    if (embedded_size) {
+        ++report.messages;
+        ++report.embedded_messages;
+        report.embedded_bytes += *embedded_size;
+        report.values_written += 1 + message.properties.size();
+    }
+    report.recipients += message.recipients.rows.size();
+    for (const auto& row : message.recipients.rows)
+        report.values_written += row.cells.size();
+    for (const auto& row : message.attachments.rows)
+        report.values_written += row.cells.size();
+    for (const auto& part : message.attachment_objects) {
+        ++report.attachments;
+        report.values_written += part.properties.size();
+        if (part.has_embedded)
+            count_preserved(part.embedded, report, part.embedded_ul_size);
+        else {
+            if (part.has_payload)
+                ++report.values_written;
+            report.attachment_bytes +=
+                part.payload_source ? part.payload_source->size() : part.payload.size();
+        }
+    }
+}
+
 StoreSubnode table_subnode(const TableBuild& table) {
     StoreSubnode subnode;
     subnode.nid = table.nid;
@@ -1054,11 +1099,12 @@ StoreSubnode table_subnode(const TableBuild& table) {
 }
 
 // forced_nid is the NID a parent already allocated for this Message: an attached Message is a
-// subnode of the Attachment object that names it ([MS-PST] 2.4.6.2.2), so it never takes a slot
-// from HEADER.rgnid.
+// subnode of the Attachment object that names it ([MS-PST] 2.4.6.2.2). It never consumes a
+// top-level NBT slot. write_store_to includes its index when finalizing HEADER.rgnid.
 Result<MessageBuild> build_message(const ContentMessage& message, uint32_t parent_nid,
                                    const std::vector<uint16_t>& npid_of_index, Builder& builder,
-                                   uint32_t forced_nid = 0) {
+                                   uint32_t forced_nid = 0,
+                                   RecoveredAttachments* originals = nullptr) {
     MessageBuild build;
     build.nid = forced_nid != 0 ? forced_nid
                                 : static_cast<uint32_t>(ltp::make_nid(++builder.message_index,
@@ -1071,6 +1117,20 @@ Result<MessageBuild> build_message(const ContentMessage& message, uint32_t paren
                           message.attachments.rows.size(), message.attachment_objects.size(),
                           "the Attachment Table rows and the Attachment object subnodes have to "
                           "match ([MS-PST] 2.4.6.2)");
+    }
+
+    if (originals && originals->whole && !builder.outlook_compatibility &&
+        ltp::nid_type(build.nid) == ltp::kNidTypeNormalMessage) {
+        // Only the NBT identity, folder row and physical BIDs are new. The
+        // validated local graph has no source EntryID to update in its PC.
+        build.properties = content_properties(message.properties, npid_of_index, context, builder);
+        auto saved = place_preserved(*originals->whole, builder);
+        build.node.nid = build.nid;
+        build.node.nid_parent = parent_nid;
+        build.node.data_blocks = std::move(saved.data_blocks);
+        build.node.subnodes = std::move(saved.subnodes);
+        count_preserved(message, builder.report);
+        return build;
     }
 
     LocalNids local_nids; // the Message node's own subnode supply ([MS-PST] 2.6.1.2.2)
@@ -1106,7 +1166,20 @@ Result<MessageBuild> build_message(const ContentMessage& message, uint32_t paren
     // built.
     std::vector<StoreSubnode> attachment_subnodes;
     for (size_t index = 0; index < message.attachment_objects.size(); ++index) {
-        Result<uint32_t> taken = local_nids.take(ltp::kNidTypeAttachment);
+        RecoveredSubnode* original = nullptr;
+        if (originals && message.attachment_objects[index].has_embedded) {
+            auto it = originals->objects.find(message.attachments.rows[index].row_id);
+            if (it != originals->objects.end())
+                original = &it->second;
+        }
+        Result<uint32_t> taken =
+            original ? local_nids.take_at(static_cast<uint32_t>(ltp::nid_index(original->nid)),
+                                          ltp::kNidTypeAttachment)
+                     : local_nids.take(ltp::kNidTypeAttachment);
+        // The attachment table owns this outer key. A collision can change the
+        // key, but none of the local references inside the attachment.
+        if (original && !taken.ok())
+            taken = local_nids.take(ltp::kNidTypeAttachment);
         if (!taken.ok()) {
             return taken.error();
         }
@@ -1239,7 +1312,11 @@ Result<MessageBuild> build_message(const ContentMessage& message, uint32_t paren
             object_bytes = payload_size;
             carried_object = true;
         }
-        if (attachment.has_embedded) {
+        if (original) {
+            object_bytes = attachment.embedded_ul_size;
+            carried_message = true;
+            count_preserved(attachment.embedded, builder.report, attachment.embedded_ul_size);
+        } else if (attachment.has_embedded) {
             // [MS-PST] 2.4.6.2.2: the attachment is itself a Message object and 0x3701 is the
             // PtypObject naming it as a subnode of this Attachment object. The NID comes from the
             // object's own supply because a subnode NID is unique only within its parent
@@ -1339,6 +1416,12 @@ Result<MessageBuild> build_message(const ContentMessage& message, uint32_t paren
                 output_row.present_empty[at] = !ltp::prop_type_is_tc_inline(property.prop_type);
             }
             ++builder.report.values_written;
+        }
+        if (original) {
+            auto saved = place_preserved(*original, builder);
+            saved.nid = attachment_nid;
+            attachment_subnodes.push_back(std::move(saved));
+            continue;
         }
         Result<PcNode> pc = build_pc(properties, object_local_nids);
         if (!pc.ok()) {
@@ -2401,7 +2484,7 @@ class CheckedFolderRows final : public TcRowSource {
 
 Result<ItemPlan> build_item_plan(const ContentMessage& message, uint32_t nid, uint32_t parent_nid,
                                  uint64_t named_count, std::shared_ptr<util::Workspace> workspace,
-                                 bool outlook_compatibility) {
+                                 bool outlook_compatibility, RecoveredAttachments* originals) {
     const auto type = ltp::nid_type(nid);
     if ((type != ltp::kNidTypeNormalMessage && type != ltp::kNidTypeAssocMessage) ||
         ltp::nid_type(parent_nid) != ltp::kNidTypeNormalFolder ||
@@ -2416,7 +2499,7 @@ Result<ItemPlan> build_item_plan(const ContentMessage& message, uint32_t nid, ui
     Builder builder(workspace);
     builder.outlook_compatibility = outlook_compatibility;
     builder.blocks.clear();
-    auto built = build_message(message, parent_nid, indices.value(), builder, nid);
+    auto built = build_message(message, parent_nid, indices.value(), builder, nid, originals);
     if (!built.ok())
         return built.error();
     ItemPlan result;

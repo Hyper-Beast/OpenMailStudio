@@ -92,6 +92,8 @@ struct BrowseSession::Impl {
     std::optional<ltp::RecoveryEvidence> recovered;
     std::optional<BrowseIndexPreview> preview;
     std::set<uint32_t> recovery_visible;
+    std::set<uint32_t> recovery_partial;
+    std::map<uint32_t, uint32_t> recovery_group;
     std::string digest;
     std::vector<BrowseFolder> folders;
     std::map<std::pair<uint32_t, bool>, std::vector<uint32_t>> items;

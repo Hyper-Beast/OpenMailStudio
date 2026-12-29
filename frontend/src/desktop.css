@@ -258,12 +258,23 @@
 .convert-page .convert-primary {background:#155b94;color:white;border-color:#155b94;font-weight:650}
 .convert-page button:disabled {opacity:.55}.convert-page [role=alert] {color:#922c16}
 .convert-page pre {max-height:12rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.recovery-page {min-height:100dvh;max-width:100%;display:flex;flex-direction:column}
+.recovery-page {min-height:100dvh;max-width:100%;display:flex;flex-direction:column;padding-block:20px 8px}
 .recovery-page .recovery-badge {display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto;padding:4px 10px;
   border-radius:20px;background:#e3f1e9;color:#285b41;font-weight:600}
-.recovery-page footer {margin-top:auto;font-size:1rem;background:transparent;padding-bottom:0}
+.convert-page.recovery-page footer {margin-top:auto;font-size:1rem;position:sticky;bottom:0;
+  z-index:1;background:#f5f8fb;padding-block:10px}
 .recovery-page:not(:has(.recovery-results)) footer {margin-top:4px}
-.recovery-page .convert-paths {margin-bottom:24px}
+.recovery-page .convert-paths {margin-bottom:16px}
+.recovery-modes {display:flex;flex-wrap:wrap;gap:6px;border:none;padding:0;margin:18px 0 0;min-width:0}
+.recovery-modes label,.recovery-partial {display:flex;align-items:center;gap:8px;cursor:pointer}
+.recovery-modes label {flex:1 1 130px;min-width:0;padding:10px;background:white;font-weight:600;border:1px solid #b9cad9;border-radius:7px;overflow-wrap:anywhere}
+.recovery-modes label:has(:checked) {background:#e5eff9;color:#124b76;border-color:#176db1}
+.recovery-modes label:has(:disabled),.recovery-partial:has(:disabled) {opacity:.65;cursor:default}
+.recovery-modes input,.recovery-partial input {flex:none;width:16px;height:16px;accent-color:#155b94;margin:0}
+.recovery-page .recovery-scope {margin:10px 0 16px;line-height:1.5}
+.recovery-partial {margin:0 0 16px;line-height:1.45}
+.recovery-results p {margin:8px 0}
+.recovery-results details {scroll-margin-bottom:85px}
 .recovery-page .convert-paths button strong {font-size:1.05rem;margin-top:3px}
 .recovery-page .recovery-path {margin-top:3px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recovery-results {padding:18px;border:1px solid #cad9e4;border-radius:9px;background:white;margin-bottom:18px}

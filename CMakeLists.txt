@@ -36,6 +36,8 @@ add_subdirectory(engine EXCLUDE_FROM_ALL)
 
 add_library(openmailstudio_msg STATIC
   src/ltp/recovery.cpp
+  src/ltp/deep_recovery.cpp
+  src/ltp/orphan_blocks.cpp
   src/msg/msg_contents_revision.cpp
   src/msg/message_export.cpp
   src/msg/eml_export.cpp
@@ -61,6 +63,7 @@ add_library(openmailstudio_msg STATIC
   src/msg/browse_center.cpp
   src/msg/browse_search.cpp
   src/msg/pst_check.cpp
+  src/msg/recovery_embedded.cpp
   src/msg/structured_calendar.cpp
   src/msg/browse_snapshot.cpp)
 target_include_directories(openmailstudio_msg PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

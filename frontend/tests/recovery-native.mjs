@@ -18,8 +18,10 @@ const quickOnly=process.argv[2]==='--quick-preview';
 const folderOnly=process.argv[2]==='--folder-gate';
 // --header-gate EXE fixture.pst fixture.pst NEW_DIR, generated with --export-header 3.
 const headerOnly=process.argv[2]==='--header-gate';
+// --deep-gate EXE no-bbt.pst example-2013.ost NEW_DIR
+const deepOnly=process.argv[2]==='--deep-gate';
 const spaceOnly=process.argv[2]==='--space-gate'; // EXE large-PST new-dir-on-small-volume evidence-dir
-const args=process.argv.slice(scanOnly||quickOnly||folderOnly||headerOnly||spaceOnly?3:2);
+const args=process.argv.slice(scanOnly||quickOnly||folderOnly||headerOnly||spaceOnly||deepOnly?3:2);
 const [exe,broken,bad,out,syntheticOst,large]=args.map(p=>resolve(p));
 await mkdir(out);
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
@@ -43,7 +45,7 @@ async function main(){try {
     await expect(home.locator('html')).toHaveAttribute('lang','zh-Hans');
   }
   const lang=await home.locator('html').getAttribute('lang'),t=translate(lang);
-  await expect(launch.locator('strong')).toHaveText('PST 修复');
+  await expect(launch.locator('strong')).toHaveText(t('pst_recovery'));
   await home.locator('.launch-actions').screenshot({path:join(out,'home-tools.png')});
   const windowAfter=async (act,page='recovery')=>{
     const ready=ctx.waitForEvent('page');await act();const w=await ready;
@@ -137,6 +139,30 @@ async function main(){try {
   const titles=JSON.parse(execFileSync('python',[fileURLToPath(new URL('../../tests/tools/workspace_windows.py',import.meta.url)),String(app.pid)]));
   assert.ok(titles.some(win=>win.reader && win.title==='OpenMailStudio · '+t('pst_recovery')),JSON.stringify(titles));
   const scan=button(w,'startRecovery'),pick=w.locator('[data-pick=pst]');
+  if(deepOnly){
+    await pick.click();native(broken);
+    const mode=key=>w.getByRole('radio',{name:t(key)});
+    await expect(mode('strictMode')).toBeChecked();
+    await mode('deepMode').check();await scan.click();
+    const count=w.locator('.recovery-results dd').first();
+    await expect(count).toHaveText('24');
+    await pick.click();native(bad);await expect(pick).toContainText(bad);
+    await expect(mode('strictMode')).toBeDisabled();
+    await mode('deletedMode').check();await scan.click();
+    await expect(count).toHaveText('4');
+    await w.getByRole('checkbox',{name:t('keepBody')}).check();
+    await scan.click();await expect(count).toHaveText('5');
+    await w.screenshot({path:join(out,'deleted.png'),fullPage:true});
+    await button(w,'previewRecovery').click();
+    await expect(w.locator('[data-folder]').filter({hasText:'Possibly deleted'}).first()).toBeVisible();
+    await button(w,'scanResults').click();
+    await button(w,'rebuildPst').click();native(join(out,'deleted.pst'));
+    await expect(w.getByRole('alertdialog',{name:t('rebuiltPst')})).toBeVisible();
+    await button(w,'notNow').click();
+    assert.deepEqual(await Promise.all([broken,bad].map(sha)),hashes);
+    native('--exit');await expect.poll(()=>app.exitCode,{timeout:15000}).toBe(0);
+    console.log('PASS: native scan, switch modes, preview, save and source checks.');return;
+  }
   if(spaceOnly){
     await pick.click();native(broken);await scan.click();
     await expect(button(w,'rebuildPst')).toBeEnabled({timeout:600000});

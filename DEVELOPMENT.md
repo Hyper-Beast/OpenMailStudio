@@ -1,25 +1,33 @@
-# OpenMailStudio 开发说明
+# Developing OpenMailStudio
 
-## 代码与构建
+Start with the [build instructions](README.md#build-and-test). See [AGENT.md](AGENT.md) for the project’s architecture, file format checks and rules for handling mailbox data.
 
-在同一个工作树维护桌面程序、MCP 和转换引擎。生产入口为 `OpenMailStudio`，`openmailstudio-workspace` 用于开发和协议测试，`openmailstudio-cli` 用于命令行和工作进程测试。交付时只包含正式程序和配套资源。基础准备见 [README](README.md#build-and-test)。
+## Project layout and build targets
 
-CMake 选项和编译宏采用 `OPENMAILSTUDIO_` 前缀，库目标采用 `openmailstudio_` 前缀。应用和引擎共用 `openmailstudio` 命名空间。切换到新的目录结构后使用空构建目录重新配置。
+Build the desktop app, local MCP server and conversion engine from the repository root. Ship only the production executable and its required resources.
 
-| 路径 | 职责 |
+| CMake target | Purpose |
 | --- | --- |
-| [engine/](engine/README.md) | NDB、LTP、PST 写入、归档、转换和共用协议 |
-| `include/openmailstudio/`、`src/msg/` | 邮件、附件、搜索、恢复和导出接口 |
-| `src/cli/`、`src/gui/` | 后台工作进程、桌面窗口和 WebView2 |
-| `src/gui/mcp/` | 本地 stdio 服务、客户端授权和任务记录 |
-| [frontend/](frontend/README.md) | React 工作区、多语言界面及其测试 |
-| `store/windows/` | Windows 清单、图标、隐私说明和商店资料 |
+| `OpenMailStudio` | Production desktop app |
+| `openmailstudio-workspace` | Development builds and protocol tests |
+| `openmailstudio-cli` | Command-line and worker process tests |
 
-使用 C++20。依赖方向为 `cli → msg → ltp → ndb → util`。写入层接收解析后的值。变更格式字段前，查阅 [MS-PST](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-pst/) 及 [PFF 格式资料](https://github.com/libyal/libpff/tree/main/documentation)，保留可复现的合成用例。
+Use a fresh build directory after switching to a different source layout. CMake options and preprocessor definitions start with `OPENMAILSTUDIO_`. Library targets start with `openmailstudio_`. The app and engine share the `openmailstudio` namespace.
 
-## Application only checks
+| Path | Responsibilities |
+| --- | --- |
+| [engine/](engine/README.md) | NDB and LTP layers, PST writing, archive operations, conversion and shared protocols |
+| `include/openmailstudio/` and `src/msg/` | Messages, attachments, search, recovery and export |
+| `src/cli/` and `src/gui/` | Background workers, desktop windows and WebView2 |
+| `src/gui/mcp/` | Local stdio server, client authorization and job history |
+| [frontend/](frontend/README.md) | React workspace, translations and UI tests |
+| `store/windows/` | Windows manifest, icons, privacy notice and Microsoft Store materials |
 
-在根目录执行以下命令。默认构建会编译测试程序。选定的测试只运行本地用例。
+The native code uses C++20. Dependencies flow from `cli → msg → ltp → ndb → util`. The writer receives parsed values. Before changing how the engine interprets a field, consult [MS-PST](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-pst/) and the [libpff format notes](https://github.com/libyal/libpff/tree/main/documentation). Keep a reproducible test case with synthetic data.
+
+## Application-only checks
+
+Run these commands in PowerShell from the repository root. The default build compiles the test executables. The selected tests run locally.
 
 ```powershell
 .\scripts\dev.cmd cmake --build build/OpenMailStudio --config Release --parallel 4
@@ -27,65 +35,98 @@ CMake 选项和编译宏采用 `OPENMAILSTUDIO_` 前缀，库目标采用 `openm
 npm.cmd --prefix frontend test
 ```
 
-`free_features` 用合成 PST 验证 EML、MSG、多个邮箱搜索、批量导出、重连和撤销授权。MCP 自动化测试使用临时客户端目录。常用补充用例包括 `mcp_config`、`mcp_upgrade`、`mcp_history`、`multi_workspace`、`center_worker` 和 `export_faults`。使用 `ctest -N` 列出测试，按任务选择范围。完整套件也包含转换、性能和原生窗口用例。
+`free_features` uses synthetic PST files to test EML and MSG export, cross-mailbox search, batch export, reconnection and access revocation. Automated MCP tests use temporary client directories.
 
-在 `frontend` 下执行 `npm.cmd run build`，然后运行以下命令检查桌面交互和阅读窗。界面用例使用模拟的本地消息桥。真实签名安装和客户端接入需要单独验证。
+Run `.\scripts\dev.cmd ctest --test-dir build/OpenMailStudio -C Release -N` to list available tests. Useful filters include `mcp_config`, `mcp_upgrade`, `mcp_history`, `multi_workspace`, `center_worker`, `export_faults` and `deep_recovery_test`. The full suite also covers conversion, performance and native windows.
+
+To check desktop interactions and the reading pane, run the following commands **from the frontend directory**. These tests simulate the desktop message bridge. Verify signed installations and connections to real clients separately.
 
 ```powershell
+npm.cmd run build
 $env:OPENMAILSTUDIO_UI_ASSETS = (Resolve-Path '../build/OpenMailStudio/workspace-ui').Path
-.\node_modules\.bin\playwright.cmd test product-surfaces.spec.mjs multi.spec.mjs center.spec.mjs mcp.spec.mjs search-render.spec.mjs image-gallery.spec.mjs table-fit.spec.mjs --workers=3
+.\node_modules\.bin\playwright.cmd test product-surfaces.spec.mjs multi.spec.mjs center.spec.mjs mcp.spec.mjs search-render.spec.mjs image-gallery.spec.mjs table-fit.spec.mjs recovery.spec.mjs --workers=3
 .\node_modules\.bin\playwright.cmd test workspace.spec.mjs -g 'mailbox and message actions retain'
 ```
 
-## 桌面窗口与阅读区
+## Desktop window and reading pane
 
-[窗口宿主](src/gui/workspace_host.cpp) 负责绘制[标题栏](src/gui/workspace_caption.h)，在高对比度模式下使用系统标题栏。主界面 WebView2 以标题栏下方为原点。正文由隔离的阅读窗口显示，脚本、Web 消息和宿主对象均禁用。正文矩形和菜单裁剪使用主界面的局部坐标，只在移动正文窗口或弹出原生菜单时加上标题栏偏移。
+The [window host](src/gui/workspace_host.cpp) draws the [title bar](src/gui/workspace_caption.h). In high-contrast mode, Windows draws it. The main WebView2 surface starts below the title bar. A separate reader window displays the message body with scripts, web messages and host objects disabled.
 
-主界面的侧栏按钮使用 `IconCommand` 和 `tooltipPosition="after"`。邮箱名称下方保留只读提示，底栏只在有收起的转换窗口时显示。
+Use coordinates relative to the main surface for the body rectangle and menu clipping. Add the title bar offset only when moving the reader window or opening a native menu.
 
-窗口与侧栏调整后，19 项 CTest、28 项 Node.js 用例和 57 项 Playwright 用例通过。`workspace_caption_test` 验证缩放后的按钮区域、最大化与还原后的窗口边界及正文原点。`product-surfaces.spec.mjs` 覆盖侧栏按钮的悬停提示、键盘焦点、语言菜单和关于对话框。
+Sidebar buttons use `IconCommand` with `tooltipPosition="after"`. Keep the read-only indicator below the mailbox name. Show the bottom bar only when a conversion window is minimized.
 
-## 关于页与自愿赞助
+`workspace_caption_test` checks button hit areas under scaling, window bounds after maximizing and restoring, and the origin of the reading pane. `product-surfaces.spec.mjs` covers sidebar tooltips, keyboard focus, the language menu and the About dialog.
 
-关于页直接显示赞助卡片。点击「开源许可」可查看项目许可和构建时生成的第三方声明。赞助卡片只向宿主发送渠道标识，宿主只允许打开预设的 PayPal 和 Ko-fi 地址。
+## About dialog and optional donations
 
-主窗口第 3 次启动、累计成功导出第 11 封邮件或第 11 个附件、第 2 次成功修复 PST、第 2 次成功转换 OST 各触发一次。每项单独计数，失败和取消的条目不计入。批量导出仅统计已写入的条目。选择「稍后再说」后保留其他触发条件。「不再提醒」关闭全部自动提醒，不影响关于页。计数和偏好位于当前用户的 `Software\OpenMailStudio\Support`。MCP 和命令行不参与计数。
+The About dialog displays donation cards. **Open source licenses** shows the project license and third-party notices generated at build time. Each card sends only a provider ID to the host. The host opens only the predefined PayPal and Ko-fi URLs.
 
-验证时先构建 `workspace_support_test`，它依赖正式程序。对应 CTest 检查 EXE 资源、固定地址和隔离注册表里的阈值及偏好。设置上文的 `OPENMAILSTUDIO_UI_ASSETS` 后运行 `support.spec.mjs`，覆盖 10 种语言、许可原文、提醒和模拟成功事件。
+The app can show a reminder once for each of five milestones.
 
-## 后台资源管理
+| Event | Reminder threshold |
+| --- | ---: |
+| Main window launches | 3 |
+| Messages exported | 11 |
+| Attachments exported | 11 |
+| Successful PST repairs | 2 |
+| Successful OST conversions | 2 |
 
-单邮箱打开时和进入多邮箱工作区时，宿主通过 [viewer_resources](src/gui/viewer_resources.h) 计算预算。后台读取进程分配可用物理内存的四分之一，取整到 MiB，最低 512 MiB，最高 1536 MiB。搜索解码线程数取逻辑处理器数量的一半，向下取整，限制在 1 到 8 之间。预算不包括宿主与 WebView2。前端无需轮询资源或发送配置请求。
+Each counter advances independently. Failed and canceled operations do not count. A batch counts only items written successfully. MCP and command-line operations leave the counters unchanged.
 
-自动管理改动的定向复测通过了 18 项 CTest、28 项 Node.js 测试和 55 项 Playwright 测试。预算计算用例使用模拟输入，覆盖单核、奇数逻辑处理器和高配置机器。阅读窗用例验证了对话框和文件提示关闭后正文区域恢复。
+**Maybe later** leaves the other milestones active. **Don’t ask again** disables all automatic reminders. The cards remain available in the About dialog. Windows stores the counters and preference under `HKEY_CURRENT_USER\Software\OpenMailStudio\Support`.
 
-## 1.0.0 目录整理时的定向验收
+Build `workspace_support_test` first. It depends on the production executable. The CTest case checks embedded resources, allowed URLs, thresholds and preferences using an isolated registry key. With `OPENMAILSTUDIO_UI_ASSETS` set as above, run `support.spec.mjs` to check all ten languages, license text, reminders and simulated successful operations.
 
-Windows x64 Release 全部默认目标从空构建目录编译通过。以下为合成数据和模拟界面的定向检查结果。
+## Background resources
 
-| 范围 | 结果 |
+When opening a mailbox or entering the multi-mailbox workspace, the host calls [viewer_resources](src/gui/viewer_resources.h) to set the worker budget.
+
+- The reader worker gets one quarter of available physical memory, rounded down to whole MiB and limited to 512–1,536 MiB. The host and WebView2 are outside this budget.
+- Search uses half the logical processor count for decoding, rounded down and limited to 1–8 threads.
+
+The frontend does not need to poll resource usage or request a configuration. Tests simulate a single processor, odd processor counts and high-capacity systems. Reader tests check that the body becomes visible again after dialogs and file prompts close.
+
+## Local MCP server
+
+The server name is `openmailstudio`. The portable app and Windows package keep separate registrations.
+
+| Build | Registration directory |
 | --- | --- |
-| CTest | 33 项通过，覆盖工作区、附件、浏览协议、EML 导出与日历、导出中断和 MCP 注册、重连、日志与撤销 |
-| Node.js | 28 项通过，覆盖模型、文件夹导出和语言资源 |
-| Playwright | 50 项通过，覆盖桌面入口、关于页、附件、多邮箱、搜索高亮、图片、表格、阅读窗和 MCP |
-| 发行包 | MakeAppx 解包与暂存文件校验一致，便携 ZIP 的文件逐个比对通过 |
+| Portable | `%LOCALAPPDATA%\OpenMailStudio\McpDev` |
+| Windows package | `%LOCALAPPDATA%\OpenMailStudio\Mcp` |
 
-本轮修复了附件导出测试在 Windows 深层临时目录中的清理问题。保留 180 字符的长附件名用例。MCP 授权测试使用临时客户端目录，验证了当前工作区程序可识别，未知程序和旧预览文件名会被拒绝。
+The Windows package uses the `OpenMailStudioMcp.exe` execution alias. Check ownership before updating a client entry. Revalidate the source file, destination directory and job authorization before writing. Keep mailboxes, temporary authorizations, logs and personal settings out of Git.
 
-此前的补充验收使用桌面后端对 21 封邮件逐封导出 MSG 和 EML。正式程序的 MCP 在临时目录完成 51 次连续查询，跨 3 个合成邮箱导出 60 封邮件，进程重启后导出 21 个附件。无注册和撤销注册两种情况都拒绝访问。这些历史结果未计入本轮用例数。
+## Versioning and packaging
 
-本轮没有执行 OST 转 PST、内存占用或长时间稳定性测试。未安装 MSIX，也未用正在使用的客户端配置做接入测试。
+The [Windows manifest](store/windows/AppxManifest.xml) uses a four-part version. The UI and MCP omit the final component when it is zero. Keep the version in [package.json](frontend/package.json) and the root package versions in [package-lock.json](frontend/package-lock.json) in sync with the displayed version. The frontend build rejects a mismatch between the manifest and `package.json`. Update the localized release notes in [release.json](store/windows/release.json) for each release.
 
-## 本地 MCP
-
-服务名为 `openmailstudio`。便携版和 Windows 包使用各自的注册目录 `%LOCALAPPDATA%\OpenMailStudio\McpDev` 和 `%LOCALAPPDATA%\OpenMailStudio\Mcp`。Windows 包使用 `OpenMailStudioMcp.exe` 别名。客户端更新前核对条目所有权，写入前重新验证源文件、目标目录和任务授权。不要把邮箱、临时授权、日志或个人配置提交到仓库。
-
-## 版本与打包
-
-清单使用四段版本，界面和 MCP 在末段为零时显示三段版本。同步更新前端包及其锁文件的根版本和 `store/windows/release.json`。版本不一致时构建会报错。
+Run the [MSIX packaging script](scripts/package_msix.py) from the repository root. Choose an output directory that does not yet exist.
 
 ```powershell
 .\scripts\dev.cmd python scripts/package_msix.py --build-dir build/OpenMailStudio --output-dir build/package
 ```
 
-输出目录必须是新目录。脚本使用 MakeAppx 打包并解包比对清单、文件列表和摘要。它不会签名、安装或提交。当前包标识是本地开发值。公开或提交商店前，核对发布者和包标识、图标授权、第三方声明、版本对应的完整源码和构建说明。
+The script uses MakeAppx to pack and unpack the MSIX. It checks the manifest, file list and file hashes against the staged files. Signing, installation and submission are separate steps. Before publishing or submitting to the Store, verify the publisher, package identity, icon licenses, third-party notices, complete source for the release and build instructions.
+
+## Historical test results
+
+These counts come from separate runs with different test selections. They do not represent current suite totals.
+
+| Change | CTest passed | Node.js passed | Playwright passed |
+| --- | ---: | ---: | ---: |
+| Window and sidebar updates | 19 | 28 | 57 |
+| Automatic resource management | 18 | 28 | 55 |
+| Version 1.0.0 directory reorganization | 33 | 28 | 50 |
+
+For the 1.0.0 reorganization, all default Windows x64 Release targets built from an empty build directory. The checks used synthetic mailboxes and simulated UI interactions.
+
+- CTest covered the workspace, attachments, browsing protocol, EML and calendar export, interrupted exports, and MCP registration, reconnection, history and revocation.
+- Node.js tests covered models, folder export and language resources. Playwright covered desktop startup, the About dialog, attachments, multiple mailboxes, search highlighting, images, tables, the reader and MCP.
+- The files unpacked by MakeAppx matched the staged files. The portable ZIP also passed a file-by-file comparison.
+- The attachment export test retained its 180-character filename case after a cleanup fix for deeply nested Windows temporary paths. MCP tests used temporary client directories and verified that the current workspace executable was recognized while unknown programs and old preview filenames were rejected.
+
+That run did not measure OST conversion, memory use or endurance. It did not install the MSIX or test an active client profile.
+
+An earlier run exported 21 messages individually to both MSG and EML through the desktop backend. The production MCP server completed 51 consecutive queries in a temporary directory, exported 60 messages across three synthetic mailboxes and exported 21 attachments after a restart. It denied access before registration and after revocation. The table excludes that earlier run.

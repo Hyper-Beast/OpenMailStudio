@@ -115,7 +115,7 @@ test('OpenMailStudio starts without a paywall and shows GPLv3 only, with no conv
   await start.getByRole('button',{name:'返回首页'}).click();
   await page.evaluate(()=>window.cancelPicker=false);
   await expect(page.locator('[data-launch="conversion"]')).toHaveAccessibleName('OST 转 PST');
-  await expect(page.locator('[data-launch="pst_recovery"]')).toHaveAccessibleName('PST 修复');
+  await expect(page.locator('[data-launch="pst_recovery"]')).toHaveAccessibleName('PST / OST 恢复');
   await expect(page.getByRole('button',{name:'永久解锁'})).toHaveCount(0);
   expect(await page.evaluate(()=>!!window.billing)).toBe(false);
   await expect(page.locator('.launch-actions button')).toHaveCount(6);
@@ -157,13 +157,13 @@ test('OpenMailStudio starts without a paywall and shows GPLv3 only, with no conv
   await expect(page.getByText('GPL-3.0-only',{exact:true})).toHaveCount(0);
   await expect(page.locator('.licensePill')).toHaveText('开源许可');
   await expect(page.locator('.giving .ways button')).toHaveCount(2);
-  await expect(page.locator('.about-version bdi')).toHaveText(assets?'1.0.1':'UI test');
+  await expect(page.locator('.about-version bdi')).toHaveText(assets?'1.1.0':'UI test');
   await expect(link).toHaveCount(0);await shot('about');
   await page.getByRole('dialog',{name:'关于 OpenMailStudio'}).getByRole('button',{name:'关闭',exact:true}).click();
   await expect(about).toBeFocused();
   await expect(page.locator('.launch-actions')).not.toContainText('免费');
   await expect(page.locator('[data-launch="conversion"]')).toHaveAccessibleName('OST 转 PST');
-  await expect(page.locator('[data-launch="pst_recovery"]')).toHaveAccessibleName('PST 修复');
+  await expect(page.locator('[data-launch="pst_recovery"]')).toHaveAccessibleName('PST / OST 恢复');
   await shot('full-start');
   await expect(page.locator('.launch-actions button')).toHaveCount(6);
   await expect(page.locator('[data-launch=workspace]')).toHaveAccessibleName('多邮箱工作区');

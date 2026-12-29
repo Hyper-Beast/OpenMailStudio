@@ -781,65 +781,69 @@ util::Result<ltp::LtpReadReport> verify_generated_pst(const util::FileReader& fi
 }
 
 Status verify_attachment_metadata(const SubsetMessage& message) {
+    for (const auto& part : message.attachments) {
+        auto checked = verify_attachment_metadata(message, part);
+        if (!checked.ok())
+            return checked;
+    }
+    return {};
+}
+
+Status verify_attachment_metadata(const SubsetMessage& message, const SubsetAttachment& part) {
     auto has_column = [&](uint32_t tag) {
         return std::any_of(message.attachment_columns.begin(), message.attachment_columns.end(),
                            [&](const auto& c) { return c.tag == tag; });
     };
-    for (const auto& part : message.attachments) {
-        if (!part.pc_read || part.row_id != part.subnode_nid)
-            return make_error(ErrorKind::kBadField, "attachment.row_id", 0, message.nid);
-        // Checking only from PC to row misses metadata present solely in the row.
-        for (const auto& cell : part.row_values) {
-            if (cell.tag != 0x3704001F && cell.tag != 0x3707001F && cell.tag != 0x370E001F)
-                continue;
-            if (std::none_of(part.values.begin(), part.values.end(),
-                             [&](const auto& v) { return v.prop_id == cell.prop_id; }))
-                return make_error(ErrorKind::kBadField, "attachment.row_metadata", 0, message.nid,
-                                  "attachment=" + std::to_string(part.row_id) +
-                                      " property=" + std::to_string(cell.prop_id));
-        }
-        if (part.object_data_read && ltp::nid_type(part.object_nid) != writer::kOleStorageNidType)
-            return make_error(ErrorKind::kBadField, "attachment.ole_nid", 0, part.object_nid);
-        if (part.object_data_read && part.object_ul_size != part.payload_bytes)
-            return make_error(ErrorKind::kBadField, "PtypObject.ulSize", 0, part.object_ul_size);
-        const bool has_object = part.embedded_read || part.object_data_read;
-        uint64_t bytes = has_object ? part.object_ul_size : 0;
-        for (const auto& value : part.values) {
-            if (has_object && value.prop_id == 0x3701)
-                continue;
-            const auto size = ltp::prop_type_is_inline(value.prop_type)
-                                  ? ltp::prop_type_info(value.prop_type).fixed_size
-                                  : value.byte_count();
-            if (size > UINT64_MAX - bytes)
-                return make_error(ErrorKind::kBadField, "attachment.size", 0, message.nid);
-            bytes += size;
-            if (value.prop_id == 0x67F2 || value.prop_id == 0x67F3 || value.prop_id == 0x3701)
-                continue;
-            if (!has_column(value.tag))
-                continue;
-            if (value.absent && !ltp::prop_type_is_inline(value.prop_type) &&
-                ltp::prop_type_is_tc_inline(value.prop_type))
-                continue;
-            auto cell = std::find_if(part.row_values.begin(), part.row_values.end(),
-                                     [&](const auto& v) { return v.tag == value.tag; });
-            if (cell == part.row_values.end())
-                return make_error(ErrorKind::kBadField, "attachment.row_metadata", 0, message.nid,
-                                  "attachment=" + std::to_string(part.row_id) +
-                                      " property=" + std::to_string(value.prop_id));
-            auto checked = check_projected_value(value, *cell, message.nid, part.row_id);
-            if (!checked.ok())
-                return checked;
-        }
-        if ((!part.object_form || has_object) && bytes != part.declared_bytes)
-            return make_error(ErrorKind::kBadField, "attachment.size", 0, message.nid,
+    if (!part.pc_read || part.row_id != part.subnode_nid)
+        return make_error(ErrorKind::kBadField, "attachment.row_id", 0, message.nid);
+    // Checking only from PC to row misses metadata present solely in the row.
+    for (const auto& cell : part.row_values) {
+        if (cell.tag != 0x3704001F && cell.tag != 0x3707001F && cell.tag != 0x370E001F)
+            continue;
+        if (std::none_of(part.values.begin(), part.values.end(),
+                         [&](const auto& v) { return v.prop_id == cell.prop_id; }))
+            return make_error(ErrorKind::kBadField, "attachment.row_metadata", 0, message.nid,
                               "attachment=" + std::to_string(part.row_id) +
-                                  " measured=" + std::to_string(bytes));
-        if (part.embedded_read) {
-            auto nested = verify_attachment_metadata(part.embedded);
-            if (!nested.ok())
-                return nested;
-        }
+                                  " property=" + std::to_string(cell.prop_id));
     }
+    if (part.object_data_read && ltp::nid_type(part.object_nid) != writer::kOleStorageNidType)
+        return make_error(ErrorKind::kBadField, "attachment.ole_nid", 0, part.object_nid);
+    if (part.object_data_read && part.object_ul_size != part.payload_bytes)
+        return make_error(ErrorKind::kBadField, "PtypObject.ulSize", 0, part.object_ul_size);
+    const bool has_object = part.embedded_read || part.object_data_read;
+    uint64_t bytes = has_object ? part.object_ul_size : 0;
+    for (const auto& value : part.values) {
+        if (has_object && value.prop_id == 0x3701)
+            continue;
+        const auto size = ltp::prop_type_is_inline(value.prop_type)
+                              ? ltp::prop_type_info(value.prop_type).fixed_size
+                              : value.byte_count();
+        if (size > UINT64_MAX - bytes)
+            return make_error(ErrorKind::kBadField, "attachment.size", 0, message.nid);
+        bytes += size;
+        if (value.prop_id == 0x67F2 || value.prop_id == 0x67F3 || value.prop_id == 0x3701)
+            continue;
+        if (!has_column(value.tag))
+            continue;
+        if (value.absent && !ltp::prop_type_is_inline(value.prop_type) &&
+            ltp::prop_type_is_tc_inline(value.prop_type))
+            continue;
+        auto cell = std::find_if(part.row_values.begin(), part.row_values.end(),
+                                 [&](const auto& v) { return v.tag == value.tag; });
+        if (cell == part.row_values.end())
+            return make_error(ErrorKind::kBadField, "attachment.row_metadata", 0, message.nid,
+                              "attachment=" + std::to_string(part.row_id) +
+                                  " property=" + std::to_string(value.prop_id));
+        auto checked = check_projected_value(value, *cell, message.nid, part.row_id);
+        if (!checked.ok())
+            return checked;
+    }
+    if ((!part.object_form || has_object) && bytes != part.declared_bytes)
+        return make_error(ErrorKind::kBadField, "attachment.size", 0, message.nid,
+                          "attachment=" + std::to_string(part.row_id) +
+                              " measured=" + std::to_string(bytes));
+    if (part.embedded_read)
+        return verify_attachment_metadata(part.embedded);
     return {};
 }
 } // namespace openmailstudio::msg

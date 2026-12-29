@@ -426,7 +426,7 @@ class Session {
             reply(id, "ok");
     }
     void startSource(uint64_t id, const std::wstring& chosen, bool scan = false,
-                     bool allowPreview = true) {
+                     bool allowPreview = true, std::string mode = {}, bool partial = false) {
         if (priming == Priming::none)
             parkWorker();
         const auto warm = priming;
@@ -434,6 +434,8 @@ class Session {
         priming = Priming::none;
         opening = id;
         recovering = scan;
+        recoveryMode = std::move(mode);
+        keepPartial = partial;
         tryPreview = allowPreview && !scan && !boundNid && !recoveryWindow &&
                      !_wcsicmp(std::filesystem::path(chosen).extension().c_str(), L".pst");
         sourcePath = chosen;
@@ -734,6 +736,8 @@ class Session {
     } rebuiltFile, spaceWarning;
     uint64_t handoffs = 0;
     bool recovering = false;
+    std::string recoveryMode;
+    bool keepPartial = false;
     bool tryPreview = false, quickPreview = false, workerExportEml = false;
     std::map<uint64_t, uint64_t> pending;
     bool send(uint64_t id, const wire::Request& r) {

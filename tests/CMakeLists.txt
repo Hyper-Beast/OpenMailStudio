@@ -267,6 +267,8 @@ if(WIN32)
 endif()
 add_test(NAME pst_recovery_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/pst_recovery_test.py"
          "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")
+add_test(NAME deep_recovery_test COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/deep_recovery_test.py"
+         "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")
 add_test(NAME attachment_projection_test COMMAND "${Python3_EXECUTABLE}"
          "${CMAKE_CURRENT_SOURCE_DIR}/attachment_projection_test.py"
          "$<TARGET_FILE:cli_fixture_builder>" "$<TARGET_FILE:openmailstudio-cli>")

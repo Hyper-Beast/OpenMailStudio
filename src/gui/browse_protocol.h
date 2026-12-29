@@ -37,6 +37,8 @@ struct Request {
     bool rtf_fonts = false;
     bool allow_plain = false;
     bool recover = false;
+    std::string recovery_mode;
+    bool keep_partial = false;
     bool workspace = false;
     bool allow_space_estimate = false;
     bool auto_preview = false;

@@ -113,7 +113,7 @@ Keep the working directory, volumes and reports beside the destination. Use the 
 
 After a time zone change, preview date-based splits and selective conversions again. Check the report for each volume. Files already on disk may still need verification.
 
-## Check and repair a PST
+## Check a PST or recover messages from a PST or OST
 
 ### Check a readable PST
 
@@ -123,8 +123,22 @@ Open the PST normally and choose **Check PST** from the mailbox menu. This read-
 
 If the index is damaged but folders are still readable, you can view messages and error details in the main window.
 
-1. Select **Repair…** or open the PST repair tool from the home page. Allow enough disk space for both temporary files and the new PST.
-2. Scan the file and review the verified messages. Choose **Save as a new PST…**.
+1. Open **PST / OST Recovery** on the home page. Select the source and a mode. Allow enough disk space for temporary files and the new PST.
+2. Start the scan and review the results. Changing modes clears the results and requires a fresh scan. Choose **Save as a new PST…**.
 3. Open the new PST and check the folders, message bodies and attachments. Keep the original file.
 
-The new file preserves verified folder hierarchies and empty folders. Branches with an unverified parent or a cycle in the parent-child relationships go into `Recovered folders`. The repair excludes messages that cannot be fully verified and hidden associated items.
+| Mode | When to use it | What to expect |
+| --- | --- | --- |
+| Strict repair · PST | Start here for a damaged Unicode PST. | Requires a valid header and follows verified index links. Excludes incomplete messages. |
+| Deep recovery | Try this when strict repair misses messages or an OST index is damaged. | Scans for intact data blocks and surviving node pages, even if the header checksum fails. Review the folder assignments and any entries in `Uncertain origin`. |
+| Deleted mail | Look for messages outside the current folder listing. | Saves candidates separately in `Possibly deleted`. Older copies and unlisted messages can look like deleted mail. An item still listed in Deleted Items can be viewed normally. |
+
+Deep recovery and deleted mail support Unicode PST and OST layouts with version 23, and 4 KB OST files with version 36. Both modes read the source without modifying it. They exclude hidden associated items and skip unresolved version conflicts. Overwritten data cannot be reconstructed. An OST contains only locally cached data.
+
+If the entire message index is missing, **Deep recovery** can sometimes reconnect allocated data blocks using surviving folder tables, message properties, sizes and local references. This works best when the index was lost but the data blocks are intact. The results panel flags reconstructed associations. Check the attachments and folder of each message. Unclear folder assignments appear under `Uncertain origin`. A damaged file signature is accepted only when both header checksums and both index roots can be verified.
+
+The optional **Keep readable bodies** setting is off by default. It can save readable plain text or HTML and selected headers from incomplete messages. These copies appear in `Partial - body only` or `Possibly deleted - body only`. They omit all attachments and recipient tables, even if parts of those tables were readable. Inline images may be missing.
+
+Strict and deep recovery preserve verified folder hierarchies and empty user folders where possible. Branches with an unverified parent or a cycle in the parent-child relationships go into `Recovered folders`. Verify the output before relying on it.
+
+For a PST with embedded messages, recovery can keep the original attachment data, including the exceptions to a recurring appointment. Choose **Deep recovery** to preserve the enclosing item's original properties and tables when all its attachments are embedded messages and the complete set of references, sizes and property mappings checks out. This can retain a missing message status exactly as it was in the source. **Strict repair** rebuilds the enclosing record and supplies missing status and store metadata. If a reference or size is inconsistent, the writer falls back to rebuilding the readable data. The new PST has its own folder and message identifiers.

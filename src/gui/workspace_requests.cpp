@@ -50,15 +50,21 @@ void Session::receive(const Json& j, HKEY settings) {
             return reply(id, "ok");
         }
         if (op == "recovery_pick" || op == "recovery_scan") {
-            if (j.object.size() != 3 || j.uint_at("revision") != recoveryRevision)
+            const bool advanced = op == "recovery_scan" && j.at("recovery_mode");
+            if (j.object.size() != (advanced ? 5u : 3u) || j.uint_at("revision") != recoveryRevision)
                 return reply(id, "stale");
             if (recoveryBusy())
                 return reply(id, "busy");
             if (op == "recovery_scan") {
                 if (recoverySource.empty())
                     return reply(id, "error");
+                const auto mode = j.string_at("recovery_mode");
+                if (advanced && ((mode != "deep" && mode != "deleted") ||
+                                 !wire::is_bool(j, "keep_partial")))
+                    return reply(id, "error");
                 scanOnHandoff = false;
-                return startSource(id, recoverySource, true);
+                return startSource(id, recoverySource, true, false, mode,
+                                   advanced && wire::bool_at(j, "keep_partial"));
             }
             picking = id;
             if (!PostMessageW(window, pick_file, 0, 0)) {

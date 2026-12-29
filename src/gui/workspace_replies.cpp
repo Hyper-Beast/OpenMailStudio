@@ -136,6 +136,10 @@ void Session::process(Json& result) {
             r.op = "open";
             r.workspace = workspaceSource != 0;
             r.recover = recovering;
+            if (recovering) {
+                r.recovery_mode = recoveryMode;
+                r.keep_partial = keepPartial;
+            }
             r.auto_preview = tryPreview;
             r.path = utf8(sourcePath);
             r.progress = true;

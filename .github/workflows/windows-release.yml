@@ -50,9 +50,12 @@ jobs:
       - run: npm test --prefix frontend
       - run: .\scripts\dev.cmd cmake --preset OpenMailStudio
       - name: Build x64 application and test fixtures
-        run: .\scripts\dev.cmd cmake --build build/OpenMailStudio --config Release --parallel 4 --target OpenMailStudio openmailstudio-cli eml_export_unit_test eml_export_view_test browse_fixture_builder
-      - name: Test EML export
-        run: ctest --test-dir build/OpenMailStudio -C Release -R eml --no-tests=error --output-on-failure
+        run: >-
+          .\scripts\dev.cmd cmake --build build/OpenMailStudio --config Release --parallel 4
+          --target OpenMailStudio openmailstudio-cli eml_export_unit_test eml_export_view_test
+          browse_fixture_builder cli_fixture_builder browse_protocol_test writer_store_test
+      - name: Test EML export and mailbox recovery
+        run: ctest --test-dir build/OpenMailStudio -C Release -R 'eml|^(deep_recovery|pst_recovery|attachment_projection|browse_protocol|writer_store)_test$' --no-tests=error --output-on-failure
       - name: Package the Store candidate and verify the unpacked payload
         run: .\scripts\dev.cmd python scripts/package_msix.py --build-dir build/OpenMailStudio --output-dir build/store
       - name: Create portable packages

@@ -188,10 +188,12 @@ util::Result<FolderSummary> reconcile_folder_summary(FolderSummary summary,
 
 // Output NIDs are reserved by the conversion manifest before extraction. Named indices
 // use the same fixed registry for all plans; the scaffold carries the registry itself.
+struct RecoveredAttachments;
 util::Result<ItemPlan> build_item_plan(const ContentMessage& message, uint32_t nid,
                                        uint32_t parent_nid, uint64_t named_count,
                                        std::shared_ptr<util::Workspace> workspace = {},
-                                       bool outlook_compatibility = false);
+                                       bool outlook_compatibility = false,
+                                       RecoveredAttachments* originals = nullptr);
 util::Result<ContentPlan> build_folder_plan(const FolderPlanRequest& request, uint64_t named_count);
 util::Result<ContentPlan> build_scaffold_plan(const std::vector<NamedProperty>& named,
                                               const std::vector<FolderSummary>& root_children,

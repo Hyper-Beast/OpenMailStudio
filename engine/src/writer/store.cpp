@@ -171,6 +171,9 @@ struct BlockState {
     // External blocks carry no vector/allocation; only generated internal blocks own bytes.
     // Fixed chunks avoid doubling the index when internal blocks are appended.
     BlockIndex<BlockRecord> blocks;
+    // SCANPST includes local subnode IDs when checking HEADER.rgnid. A
+    // preserved attachment can exceed the last top-level ID of its type.
+    std::array<uint32_t, ndb::kRgnidCount> subnode_max{};
     std::vector<std::vector<uint8_t>> internal_bytes;
     uint64_t external_count = 0;
     // The staged assembler has already compared the external bytes. Reuse
@@ -324,6 +327,8 @@ Result<std::pair<uint64_t, uint64_t>> emit_tree(BlockState& state,
         for (size_t index = 0; index < subnodes.size(); ++index) {
             SlEntrySpec entry;
             entry.nid = subnodes[index].nid;
+            auto& high = state.subnode_max[ltp::nid_type(entry.nid)];
+            high = std::max(high, static_cast<uint32_t>(ltp::nid_index(entry.nid)));
             entry.bid_data = children[index].first == kNoBlock
                                  ? 0
                                  : state.blocks[static_cast<size_t>(children[index].first)].bid;
@@ -873,7 +878,8 @@ Result<StoreImage> write_store_to(const StoreBlockSource& source,
     put_u32(header, 0x028,
             1); // dwUnique: a monotonically increasing value; this file has one header
     for (uint64_t index = 0; index < ndb::kRgnidCount; ++index) {
-        put_u32(header, ndb::kRgnidOffset + index * 4, rgnid[static_cast<size_t>(index)]);
+        put_u32(header, ndb::kRgnidOffset + index * 4,
+                std::max(rgnid[index], state.subnode_max[index]));
     }
     put_u64(header, 0x0AC, 0); // qwUnused MUST be zero
     const uint64_t root_at = ndb::kRootOffset;

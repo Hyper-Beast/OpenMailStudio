@@ -10,6 +10,7 @@
 #include "openmailstudio/msg/pst_consistency.h"
 #include "openmailstudio/util/mailbox_limits.h"
 #include "openmailstudio/writer/staged_plan.h"
+#include "openmailstudio/writer/recovered_attachments.h"
 
 #include "recovery_tree.h"
 #include "../msg/recovery_check.h"
@@ -44,6 +45,10 @@ util::Status verify_image(const util::FileReader& file, uint64_t size, size_t na
     auto mismatch = [](const char* field, uint64_t nid) {
         return util::make_error(util::ErrorKind::kBadField, field, 0, nid);
     };
+    // When the source map was lost, writer::name_id_properties emits exactly
+    // one scaffold entry. No unresolved source IDs are attached to this entry.
+    if (!names && source.recovery()->mode != ltp::RecoveryMode::strict)
+        names = 1;
     if (census.named_properties != names)
         return mismatch("registry", names);
     std::map<uint64_t, const ltp::LtpFolder*> folders;
@@ -250,7 +255,8 @@ util::Status rebuild_pst(msg::BrowseSession& source, util::RandomAccessFile& dat
             if (checkpoint())
                 return refuse("browse.canceled");
             util::ValueSpool spool(resources);
-            auto view = source.recovered_item(nid, spool, checkpoint);
+            writer::RecoveredAttachments originals;
+            auto view = source.recovered_item(nid, spool, checkpoint, &originals);
             if (!view.ok())
                 return view.error();
             auto content = msg::recovery_content(view.value().raw.messages.at(0), registry.value());
@@ -259,7 +265,8 @@ util::Status rebuild_pst(msg::BrowseSession& source, util::RandomAccessFile& dat
             const auto output =
                 static_cast<uint32_t>(ltp::make_nid(++itemIndex, ltp::kNidTypeNormalMessage));
             auto plan = writer::build_item_plan(content.value(), output, s.nid,
-                                                registry.value().entries().size(), resources);
+                                                registry.value().entries().size(), resources,
+                                                false, &originals);
             if (!plan.ok())
                 return plan.error();
             auto p = plan.take();

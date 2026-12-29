@@ -1,9 +1,15 @@
-# OpenMailStudio 隐私说明
+# OpenMailStudio privacy overview
 
-OpenMailStudio 在本机读取用户选择的邮件文件。阅读、搜索、转换和导出均在本机完成。程序不会向开发者发送邮件正文、附件、搜索条件或文件路径。最近打开的文件可在首页清除。
+OpenMailStudio reads the mail files you choose on your device. Viewing, searching, converting and exporting mail all run locally. The app does not send message bodies, attachments, search terms or file paths to the developer. You can clear the recent files list on the home screen without deleting the files.
 
-赞助提醒只在本机保存启动、邮件和附件导出、修复及转换的次数和「不再提醒」偏好。各项到达提醒次数后停止累计。只有点击赞助卡片时，程序才会用默认浏览器打开 PayPal 或 Ko-fi 的固定地址。程序不会附加邮件数据或使用次数。
+## Optional donation reminders
 
-启用 MCP 后，获授权的客户端可以读取邮件和请求导出。第三方客户端及其模型服务商可能接收这些内容。配置前请检查客户端隐私设置。可在程序中撤销客户端授权并清除已完成的活动记录。
+The app stores your reminder preference and five counters locally. They track launches, messages exported, attachments exported, successful PST repairs and successful OST conversions. Each counter stops at its reminder threshold.
 
-[随 Windows 包分发的完整隐私说明（英文）](store/windows/privacy.md)
+Selecting a donation card opens a predefined PayPal or Ko-fi address in your default browser. The link includes no mail data or usage counts. Choose **Don’t ask again** to turn off automatic reminders.
+
+## Optional AI client access
+
+If you enable the local MCP server, clients you authorize can read mail and request exports. A client may share that data with its model provider. Review the client’s privacy settings before connecting it. You can revoke access and clear completed activity in OpenMailStudio.
+
+Read the [full privacy notice distributed with the Windows app](store/windows/privacy.md) for details about local storage, image recognition, attachments and MCP activity.

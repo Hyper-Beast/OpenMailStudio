@@ -54,8 +54,8 @@ test('recovery waits for Start, cancels a scan, and never shows results for a re
       if(m.op==='retry_pst_space')send(m.id,'ok',{destination:'D:/new.pst'});
     }}};
     window.progress=(step,completed,total)=>send(pendingScan,'progress',{phase:'recovery_scan',step,completed,total});
-    window.finishScan=(confirmed=0)=>send(pendingScan,'ok',{source_kind:'pst',recovery:{
-      confirmed,ambiguous:1,unreadable:2,ambiguous_pages:1,missing_pages:2,bad_blocks:0}});
+    window.finishScan=(confirmed=0,extra={})=>send(pendingScan,'ok',{source_kind:'pst',recovery:{
+      confirmed,ambiguous:1,unreadable:2,ambiguous_pages:1,missing_pages:2,bad_blocks:0,...extra}});
   });
   await page.goto('http://workspace.test/recovery.html');
   const bundle=await build({entryPoints:['src/Desktop.jsx'],outdir:'test-assets',bundle:true,write:false,jsx:'automatic',format:'iife',
@@ -92,4 +92,19 @@ test('recovery waits for Start, cancels a scan, and never shows results for a re
   expect(await page.evaluate(()=>window.ops.some(m=>m.op==='retry_pst_space'))).toBe(false);
   await save.click();await warning.getByRole('button',{name:t('trySave')}).click();
   await expect(page.getByRole('alertdialog',{name:t('rebuiltPst')})).toContainText('D:/new.pst');
+  await page.getByRole('button',{name:t('notNow')}).click();
+  await page.getByRole('radio',{name:t('deepMode')}).check();
+  await expect(save).toHaveCount(0);
+  await page.getByRole('checkbox',{name:t('keepBody')}).check();
+  await scan.click();
+  await expect(page.getByRole('radio',{name:t('deletedMode')})).toBeDisabled();
+  expect(await page.evaluate(()=>window.ops.at(-1))).toMatchObject({op:'recovery_scan',recovery_mode:'deep',keep_partial:true});
+  await page.evaluate(()=>window.finishScan(2,{reconstructed:true}));
+  await expect(page.getByRole('alert')).toContainText(t('reconstructedIndex'));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole('radio',{name:t('deletedMode')}).check();
+  await expect(page.getByText(t('reconstructedIndex'))).toHaveCount(0);
+  await expect(page.getByRole('checkbox',{name:t('keepBody')})).not.toBeChecked();
+  await scan.click();
+  expect(await page.evaluate(()=>window.ops.at(-1))).toMatchObject({op:'recovery_scan',recovery_mode:'deleted',keep_partial:false});
 });
