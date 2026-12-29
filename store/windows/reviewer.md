@@ -1,4 +1,4 @@
-# OpenMailStudio 1.0.1 review notes
+# OpenMailStudio 1.0.0 review notes
 
 OpenMailStudio is a local Windows desktop app for mail archives. The app is free and does not require a product account. It uses WebView2 for the interface.
 
