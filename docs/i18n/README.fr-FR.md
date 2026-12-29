@@ -16,7 +16,7 @@ OpenMailStudio est une visionneuse de courriels et un convertisseur OST vers PST
 
 Oui. Ouvrez directement une copie locale sans Outlook ni le compte d’origine. Les formats pris en charge comprennent les fichiers OST Unicode (dont la v36 avec des pages de 4 Kio) et PST Unicode (v23 avec des pages de 512 octets). Les anciens PST ANSI et les messages conservés uniquement sur le serveur sont inaccessibles.
 
-Aucun quota ne limite le nombre de messages exportés. Chaque pièce jointe est limitée à 150 Mio. [Tests de recherche et d’exportation (en anglais)](../verification.md) · [Conversion en ligne de commande avec OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
+Aucun quota ne limite le nombre de messages exportés. Chaque pièce jointe est limitée à 150 Mio. [Tests de recherche et d’exportation (en anglais)](../verification.md#what-did-the-tests-show) · [Conversion en ligne de commande avec OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## Premiers pas
 
@@ -29,6 +29,12 @@ Oui. Toutes les fonctions sont gratuites et nous ne prévoyons pas de les rendre
 ## Que puis-je consulter sans Outlook ?
 
 Lisez les réponses HTML avec tableaux et images intégrées, ouvrez les messages joints dans une fenêtre séparée et consultez contacts, groupes, rendez-vous et réunions. Agrandissez une image et copiez son texte grâce à la reconnaissance optique locale de Windows (OCR), selon les langues installées.
+
+### Comment l’affichage se compare-t-il à celui d’Outlook classique ?
+
+Lors du développement du moteur d’affichage repris par OpenMailStudio, nous avons comparé **6 100 exemples de messages** à leur affichage dans Outlook classique en trois séries. Un modèle de vision local a examiné **9 257 paires de captures** dans les deux ordres. Les longs messages peuvent occuper plusieurs captures et les séries peuvent se recouper. Ces chiffres ne permettent pas de calculer un taux de fidélité.
+
+[Voir quatre comparaisons côte à côte et les résultats des tests antérieurs (en anglais)](../verification.md#classic-outlook-rendering-tests)
 
 ## Comment rechercher dans plusieurs fichiers OST et PST ?
 

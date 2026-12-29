@@ -16,7 +16,7 @@ OpenMailStudio è un visualizzatore di email e convertitore da OST a PST **compl
 
 Sì. Apri direttamente una copia locale senza Outlook né l’account originale. Sono supportati i file OST Unicode (inclusa la v36 con pagine da 4 KiB) e PST Unicode (v23 con pagine da 512 byte). Non puoi leggere i vecchi PST ANSI o i messaggi rimasti solo sul server.
 
-Non ci sono quote sul numero di messaggi esportati. Il limite per ogni allegato è di 150 MiB. [Test di ricerca ed esportazione (in inglese)](../verification.md) · [Conversione da riga di comando con OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
+Non ci sono quote sul numero di messaggi esportati. Il limite per ogni allegato è di 150 MiB. [Test di ricerca ed esportazione (in inglese)](../verification.md#what-did-the-tests-show) · [Conversione da riga di comando con OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## Primi passi
 
@@ -29,6 +29,12 @@ Sì. Tutte le funzioni sono gratuite e non prevediamo di renderle a pagamento. N
 ## Cosa posso vedere senza Outlook?
 
 Leggi risposte HTML con tabelle e immagini incorporate, apri le email allegate in una finestra separata e consulta contatti, gruppi, appuntamenti e riunioni. Ingrandisci le immagini e copia il testo con l’OCR locale di Windows in base alle lingue installate.
+
+### Come si presenta un messaggio rispetto a Outlook classico?
+
+Durante lo sviluppo del motore di visualizzazione ereditato da OpenMailStudio, abbiamo confrontato **6.100 campioni di posta** con Outlook classico in tre sessioni. Un modello di visione locale ha esaminato **9.257 coppie di schermate** in entrambi gli ordini. I messaggi lunghi possono occupare più schermate e i campioni possono ripetersi tra le sessioni. Da questi numeri non si può ricavare una percentuale di corrispondenza.
+
+[Quattro confronti affiancati e risultati dei test precedenti (in inglese)](../verification.md#classic-outlook-rendering-tests)
 
 ## Come cerco in più file OST e PST?
 

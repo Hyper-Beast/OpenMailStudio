@@ -16,7 +16,7 @@ OpenMailStudio ist ein **vollständig kostenloser, quelloffener** E-Mail-Viewer 
 
 Ja. Öffnen Sie eine lokale Kopie direkt, ohne Outlook oder das ursprüngliche Konto. Unterstützt werden Unicode-OST-Dateien (einschließlich v36 mit 4-KiB-Seiten) und Unicode-PST-Dateien (v23 mit 512-Byte-Seiten). Alte ANSI-PSTs und Nachrichten, die nur auf dem Server liegen, lassen sich nicht lesen.
 
-Für den Export gibt es kein Nachrichtenkontingent. Pro Anhang gilt eine Grenze von 150 MiB. [Testergebnisse für Suche und Export (Englisch)](../verification.md) · [Konvertierung per Befehlszeile mit OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
+Für den Export gibt es kein Nachrichtenkontingent. Pro Anhang gilt eine Grenze von 150 MiB. [Testergebnisse für Suche und Export (Englisch)](../verification.md#what-did-the-tests-show) · [Konvertierung per Befehlszeile mit OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## Erste Schritte
 
@@ -29,6 +29,12 @@ Ja. Alle Funktionen sind vollständig kostenlos. Wir planen auch künftig keine 
 ## Was kann ich ohne Outlook ansehen?
 
 Lesen Sie HTML-Antworten mit Tabellen und eingebetteten Bildern. Öffnen Sie angehängte Nachrichten in einem eigenen Fenster und sehen Sie Kontakte, Gruppen, Termine und Besprechungen ein. Vergrößern Sie Bilder und kopieren Sie Text per lokaler Windows-OCR. Die verfügbaren Sprachen hängen von den installierten Sprachpaketen ab.
+
+### Wie sieht die Darstellung im Vergleich zum klassischen Outlook aus?
+
+Bei der Entwicklung der von OpenMailStudio übernommenen Anzeige haben wir in drei Durchgängen **6.100 Nachrichtenbeispiele** mit dem klassischen Outlook verglichen. Ein lokales Bildanalysemodell prüfte **9.257 Bildschirmfoto-Paare** jeweils in beiden Reihenfolgen. Lange Nachrichten wurden teils aufgeteilt, einzelne Nachrichten konnten mehrfach vorkommen. Daraus lässt sich keine Übereinstimmungsquote ableiten.
+
+[Vier direkte Bildvergleiche und frühere Testergebnisse (Englisch)](../verification.md#classic-outlook-rendering-tests)
 
 ## Wie durchsuche ich mehrere OST- und PST-Dateien?
 

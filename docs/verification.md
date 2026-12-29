@@ -1,8 +1,48 @@
-# OpenMailStudio search and EML export tests
+# OpenMailStudio tests for email rendering, search and EML export
 
-These measurements cover local searches and EML exports from **synthetic Unicode PSTs** with the [portable Windows x64 release](https://github.com/Hyper-Beast/OpenMailStudio/releases/tag/v1.0.0). No personal mailbox, network account, Outlook installation or AI provider was used for these operations.
+[Classic Outlook comparison](#classic-outlook-rendering-tests) · [Side-by-side examples](#side-by-side-examples) · [Search and EML export](#what-did-the-tests-show) · [Reproduction steps](#how-to-repeat-the-verification-run)
+
+## Classic Outlook rendering tests
+
+The December 24, 2026 audit covers three rounds of testing during development of the reader that OpenMailStudio inherited from MailArchive Pro. We verified that the [HTML](../src/msg/body_html.cpp) and [RTF](../src/msg/body_rtf.cpp) processing code in OpenMailStudio 1.0.0 matches the earlier implementation after project renaming. The reading pane has since changed. We rechecked the saved results and captured the [four examples below](#side-by-side-examples) with OpenMailStudio. We did not rerun the full historical sample on this release.
+
+| Round | Message samples | Screenshot pairs | Visual checks | Confirmed pairs showing the same passage |
+| --- | ---: | ---: | ---: | ---: |
+| Pilot | 100 | 100 | 200 | Separate criteria |
+| Second round | 1,000 | 1,553 | 3,106 | 1,362 |
+| Third round, five batches | 5,000 | 7,604 | 15,208 | 6,739 |
+| **Total** | **6,100** | **9,257** | **18,514** | **8,101 across rounds 2 and 3** |
+
+**How were the screenshots compared?** Each pair showed a message in classic Outlook and the reader. A local vision model checked for problems such as missing images, hidden text and shifted columns. It reviewed each pair twice, reversing the image order on the second pass. We counted a pair only when both PNGs had start and end markers and both checks finished. We excluded duplicate progress records and follow-up captures after fixes.
+
+**What do the counts mean?** Long messages could span several pairs. The same message could appear in multiple rounds. Of the 9,157 pairs in the last two rounds, 8,101 were confirmed to show corresponding parts of the message. For 1,056 pairs this remained uncertain. A pair can show the same passage and still have layout differences. These counts cannot establish a rendering accuracy or failure rate.
+
+### Separate layout and image checks
+
+These samples can overlap the comparison rounds. We count them separately.
+
+| Check | Result |
+| --- | --- |
+| Fit to window | We tested 441 samples in six window states each. In the initial fit-to-window view, horizontal overflow greater than two pixels fell from **3 samples to 0** after fixes. |
+| Inline images | Of 316 Outlook reference samples, 306 had both matching source image bytes and a confirmed image in the reader. The other 10 lacked confirmation of both conditions together. |
+| Final layout regression | 5,614 samples in two window states and 452 in seven produced **14,392 layout records across 6,066 distinct sample IDs**. |
+
+### Side-by-side examples
+
+Each row shows the same fictional MSG file in both readers. The left column uses saved classic Outlook WordEditor captures. For the right column we opened the same files with OpenMailStudio's workspace and captured the [WebView2 message body](../src/gui/offline_preview.cpp). Both columns use the same display width. These four examples are separate from the historical tests. The original test messages and screenshots remain private.
+
+| Classic Outlook | OpenMailStudio |
+| --- | --- |
+| <img width="420" src="screenshots/rendering/outlook-table.png" alt="Weekly dispatch report with alternating row colors in classic Outlook"> | <img width="420" src="screenshots/rendering/openmailstudio-table.png" alt="Weekly dispatch report with alternating row colors in OpenMailStudio"> |
+| <img width="420" src="screenshots/rendering/outlook-thread.png" alt="Three replies with colored backgrounds in classic Outlook"> | <img width="420" src="screenshots/rendering/openmailstudio-thread.png" alt="Three replies with colored backgrounds in OpenMailStudio"> |
+| <img width="420" src="screenshots/rendering/outlook-image.png" alt="Inline chart of seven days of dispatches in classic Outlook"> | <img width="420" src="screenshots/rendering/openmailstudio-image.png" alt="Inline chart of seven days of dispatches in OpenMailStudio"> |
+| <img width="420" src="screenshots/rendering/outlook-quote.png" alt="Price quote with unit prices and a total in classic Outlook"> | <img width="420" src="screenshots/rendering/openmailstudio-quote.png" alt="Price quote with unit prices and a total in OpenMailStudio"> |
+
+The reply thread shows a visible difference. Outlook indents each earlier reply farther to the right. OpenMailStudio keeps the left edges aligned and varies the right edges. In the weekly report, both readers keep the numeric columns right-aligned.
 
 ## What did the tests show?
+
+The following measurements cover local searches and EML exports from **synthetic Unicode PSTs** with the [portable Windows x64 release](https://github.com/Hyper-Beast/OpenMailStudio/releases/tag/v1.0.0). No personal mailbox, network account, Outlook installation or AI provider was used for these operations.
 
 | Input | Operation | First run | Verification run |
 | --- | --- | --- | --- |

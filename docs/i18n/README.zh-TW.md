@@ -16,7 +16,7 @@ OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件
 
 可以。直接用 OpenMailStudio 開啟本機副本，無須安裝 Outlook 或登入原帳戶。支援 Unicode OST（含 4 KiB 分頁的 v36）和 Unicode PST（512 位元組分頁的 v23），不支援舊式 ANSI PST。只能讀取本機已有的內容，無法取回僅存於伺服器的郵件。
 
-匯出郵件沒有數量配額，單一附件上限為 150 MiB。 [搜尋與匯出實測（英文）](../verification.md) · [命令列轉換工具 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
+匯出郵件沒有數量配額，單一附件上限為 150 MiB。 [搜尋與匯出實測（英文）](../verification.md#what-did-the-tests-show) · [命令列轉換工具 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 快速入門
 
@@ -29,6 +29,12 @@ OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件
 ## 沒有 Outlook 能預覽哪些內容？
 
 閱讀含表格和內嵌圖片的 HTML 回信，在獨立視窗開啟內嵌郵件，檢視連絡人、群組、約會和會議。放大圖片後，可用 Windows 本機 OCR 複製文字，辨識語言取決於已安裝的語言套件。
+
+### 郵件排版與傳統版 Outlook 相比如何？
+
+OpenMailStudio 的郵件顯示引擎在早期開發時做過三輪比對測試，以傳統版 Outlook 為參照，共抽取 **6,100 筆郵件樣本**。本機視覺模型將 **9,257 對截圖**各檢查兩次，第二次對調圖片順序。長郵件可能分段，各輪樣本也可能重複，無法依此推算排版準確率。
+
+[查看四組並排截圖及歷次測試結果（英文）](../verification.md#classic-outlook-rendering-tests)
 
 ## 如何同時搜尋多個 OST 和 PST？
 

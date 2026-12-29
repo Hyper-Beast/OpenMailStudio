@@ -66,6 +66,16 @@ ANSI files, Windows Information Protection (version 37) and unsupported encrypti
 
 Read HTML replies with tables and inline images, open attached messages in a separate window, and view contacts, groups, appointments and meetings. Zoom in on an image and copy text with local Windows OCR. Recognition depends on installed languages.
 
+### How does email rendering compare with classic Outlook?
+
+Here is the same fictional MSG file in both readers. Compare the column alignment, alternating row colors and percentages in the weekly report.
+
+| Classic Outlook | OpenMailStudio |
+| --- | --- |
+| <img width="420" src="docs/screenshots/rendering/outlook-table.png" alt="Weekly dispatch report with four numeric rows in classic Outlook"> | <img width="420" src="docs/screenshots/rendering/openmailstudio-table.png" alt="Weekly dispatch report with four numeric rows in OpenMailStudio"> |
+
+[Compare a reply thread, an inline chart and a price quote side by side](docs/verification.md#side-by-side-examples).
+
 ## How do I search multiple OST and PST files?
 
 Add archives to **Multi-Mailbox Search**. Search senders, recipients and subjects, or enable body search. Filter by folder, date, read status or attachment name. Save criteria for reuse. Check the count of messages skipped when the offline cache is incomplete.
@@ -110,7 +120,15 @@ No AI service is required to use OpenMailStudio. If you connect an AI client, it
 
 ## What have we tested?
 
-We ran the portable Windows x64 release on synthetic PST files. See the [reproducible test and hardware details](docs/verification.md).
+### Email rendering against classic Outlook
+
+During development of the renderer now used by OpenMailStudio, we compared **6,100 message samples** with classic Outlook across three rounds. A local vision model checked **9,257 screenshot pairs** in both orders for shifted columns, hidden text and missing images. Long messages could span several screenshots, and rounds could overlap.
+
+In a separate test of 441 layouts, **3 messages** initially overflowed the reading pane by more than two pixels in fit-to-window mode. After fixes, **none did**. The comparison counts measure test coverage. See the [historical results and why they cannot establish a match rate](docs/verification.md#classic-outlook-rendering-tests).
+
+### Search and EML export
+
+We ran the portable Windows x64 release on synthetic PST files. See the [reproducible test and hardware details](docs/verification.md#what-did-the-tests-show).
 
 | Test | Observed result |
 | --- | --- |

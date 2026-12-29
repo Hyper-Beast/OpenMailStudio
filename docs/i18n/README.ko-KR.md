@@ -16,7 +16,7 @@ OpenMailStudio는 Windows x64용 **완전 무료 오픈 소스** 이메일 뷰�
 
 네. Outlook이나 기존 계정 없이 로컬 복사본을 바로 열 수 있습니다. 유니코드 OST(4 KiB 페이지를 사용하는 v36 포함)와 유니코드 PST(512바이트 페이지를 사용하는 v23)를 지원합니다. 구형 ANSI PST는 지원하지 않으며 서버에만 있는 메일은 읽을 수 없습니다.
 
-메일 내보내기 건수에는 제한이 없습니다. 첨부 파일 하나의 크기 제한은 150 MiB입니다. [검색 및 내보내기 테스트 결과(영어)](../verification.md) · [명령줄 변환 도구 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
+메일 내보내기 건수에는 제한이 없습니다. 첨부 파일 하나의 크기 제한은 150 MiB입니다. [검색 및 내보내기 테스트 결과(영어)](../verification.md#what-did-the-tests-show) · [명령줄 변환 도구 OST2PST](https://github.com/Hyper-Beast/OST2PST#cli-usage)
 
 ## 시작하기
 
@@ -29,6 +29,12 @@ ZIP 파일의 압축을 모두 풀고 **OpenMailStudio.exe** 를 실행하세요
 ## Outlook 없이 무엇을 미리 볼 수 있나요?
 
 표와 인라인 이미지가 있는 HTML 답장을 읽고 첨부된 메일을 별도 창에서 열 수 있습니다. 연락처, 그룹, 약속과 회의도 확인할 수 있습니다. 이미지를 확대하고 Windows 로컬 OCR로 텍스트를 복사하세요. 인식 언어는 설치된 언어 팩에 따라 다릅니다.
+
+### 클래식 Outlook과 비교하면 메일이 어떻게 보이나요?
+
+OpenMailStudio가 이어받은 렌더링 엔진을 개발할 때 세 차례에 걸쳐 메일 표본 **6,100건**을 클래식 Outlook과 비교했습니다. 로컬 시각 모델이 스크린샷 **9,257쌍**을 순서를 바꿔 가며 두 번씩 검토했습니다. 긴 메일은 여러 장으로 나뉘고 같은 메일이 여러 차례 포함될 수 있어 이 수치로 일치율을 계산할 수 없습니다.
+
+[나란히 놓은 비교 이미지 4쌍과 이전 테스트 결과 보기(영어)](../verification.md#classic-outlook-rendering-tests)
 
 ## 여러 OST 및 PST 파일을 한 번에 검색하려면 어떻게 하나요?
 
