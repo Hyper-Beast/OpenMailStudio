@@ -1,10 +1,15 @@
 import {Menu,MenuList,MenuItem} from '@fluentui/react-components';
 import {MenuPopover} from './MenuSurface.jsx';
 import {recordSupport,request} from './desktopBridge.js';
-import {isItemExportFailure,mailSaveFailure,mailSaveResult} from './mailSave.mjs';
+import {mailSaveFailure,mailSaveResult} from './mailSave.mjs';
+import {runMailBatch} from './batchMail.mjs';
 
 export async function saveRows(session,items,format,notify) {
-  let batch,saved=0,skipped=0,notes=new Set(),code;
+  let canceled=false;
+  function cancel(){
+    canceled=true;
+    request('cancel_mail_save',{session}).catch(()=>{});
+  }
   notify({key:'savingMail'});
   try {
     if(items.size===1) {
@@ -13,33 +18,12 @@ export async function saveRows(session,items,format,notify) {
       if(result)recordSupport('mail');
       notify(result?{...result,subject}:null);return;
     }
-    const grant=await request('batch_begin',{session,count:items.size,format});
-    if(grant.status==='dismissed'){notify(null);return;}
-    batch=grant.id;
-    for(const [nid,subject] of items) {
-      try {
-        // The list header is already bounded. The native filename helper shortens it
-        // after sanitizing and keeps surrogate pairs intact.
-        if(/[\uD800-\uDFFF]/u.test(subject)) throw Error('export.subject_encoding');
-        const r=await request('batch_entry',{session,batch,nid,subject});
-        ++saved;
-        for(const note of mailSaveResult(r)?.notices??[]) notes.add(note);
-      } catch(e) {
-        if(!/exists/.test(e.message) && !isItemExportFailure(e,format)) {
-          code=e.message;
-          break;
-        }
-        ++skipped;
-        code??=e.message;
-      }
-    }
-    notify({key:'batchMailResult',args:[saved,items.size],code,skipped,notices:[...notes],
-      level:code?'alert':notes.size?'warning':'status'});
+    const result=await runMailBatch({request,session,format,total:items.size,canceled:()=>canceled,
+      *entries(){for(const [nid,subject] of items)yield {nid,subject:subject||''};},
+      progress:progress=>notify({key:'savingMail',progress,cancel})});
+    notify(result);
+    if(result)recordSupport('mail',result.args[0]);
   } catch(e) {notify(mailSaveFailure(e.message));}
-  finally {
-    if(batch)await request('batch_end',{session,batch}).catch(()=>{});
-    recordSupport('mail',saved);
-  }
 }
 
 export function RowSaveMenu({menu,close,save,pdf,t,file,ready}) {

@@ -6,9 +6,7 @@ OpenMailStudio is a **free, open-source OST viewer, PST viewer and OST to PST co
 
 Search message bodies across mailboxes, extract attachments and export email to PDF, EML or MSG offline. **All features are free**, with no trial, registration, paid upgrades or export quotas. [GPL-3.0-only](LICENSE) · [Supported formats](#what-outlook-file-formats-are-supported) · [Test results](#what-have-we-tested)
 
-**[Download the portable ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [All releases](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
-
-**[Download the offline ZIP with WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — For PCs without an installed runtime. [Windows 10 instructions](docs/WebView2-README.md)
+[Privacy](store/windows/privacy.md) · [Report an issue](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
 **[How to search your email with AI](docs/mcp-local.md)** — Connect ChatGPT (Codex), Claude Desktop or DeepSeek Harness and try the sample prompts.
 

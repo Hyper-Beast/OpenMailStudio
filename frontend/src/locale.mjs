@@ -2,10 +2,12 @@ import native from '../../resources/gui/catalogs.json' with { type: 'json' };
 import {structuredStrings} from './structuredStrings.mjs';
 import {repairStrings} from './repairStrings.mjs';
 import {centerStrings} from './centerStrings.mjs';
+import {batchStrings} from './batchStrings.mjs';
 
 const withRepairName=messages=>messages.map((s,i)=>s.replace('{tool}',native.strings.pst_recovery[i]));
 // Same order as the native catalog. Fixture names and mail are source data, never translated.
 export const extra = {
+  ...batchStrings,
   workspaceFailed:['Could not complete the mailbox operation. Try again.','未能完成邮箱操作，请重试。','無法完成信箱操作，請再試一次。','メールボックスの操作に失敗しました。もう一度お試しください。','Impossible de terminer l’opération sur la boîte aux lettres. Réessayez.','Operazione sulla casella di posta non riuscita. Riprova.','No se pudo completar la operación en el buzón. Inténtalo de nuevo.','Der Postfachvorgang ist fehlgeschlagen. Versuchen Sie es erneut.','사서함 작업에 실패했습니다. 다시 시도하세요.','Não foi possível concluir a operação na caixa de correio. Tente novamente.'],
   checkBusy:['Another task is in progress. Try checking the PST again shortly.','当前任务尚未完成，请稍后重试检查。','目前的工作尚未完成，請稍後再試一次 PST 檢查。','別の処理が進行中です。しばらくしてから PST の検査をやり直してください。','Une tâche est en cours. Réessayez de vérifier le PST dans un instant.','È in corso un’altra attività. Riprova a verificare il PST tra poco.','Hay otra tarea en curso. Vuelve a comprobar el PST en unos instantes.','Ein anderer Vorgang läuft. Versuchen Sie die PST-Prüfung später erneut.','다른 작업이 진행 중입니다. 잠시 후 PST 검사를 다시 시도하세요.','Outra tarefa está em andamento. Tente verificar o PST novamente em instantes.'],
   checkReadFailed:['Could not read the PST file. Check whether it was moved or changed, then reopen it.','无法读取 PST 文件。请检查文件是否已移动或更改，再重新打开。','無法讀取 PST 檔案。請檢查檔案是否已移動或變更，再重新開啟。','PST ファイルを読み取れません。移動または変更されていないか確認してから開き直してください。','Impossible de lire le fichier PST. Vérifiez s’il a été déplacé ou modifié, puis rouvrez-le.','Impossibile leggere il file PST. Verifica se è stato spostato o modificato, poi riaprilo.','No se pudo leer el archivo PST. Comprueba si se movió o modificó y vuelve a abrirlo.','Die PST-Datei konnte nicht gelesen werden. Prüfen Sie, ob sie verschoben oder geändert wurde, und öffnen Sie sie erneut.','PST 파일을 읽을 수 없습니다. 파일이 이동되거나 변경되었는지 확인한 후 다시 여세요.','Não foi possível ler o arquivo PST. Verifique se ele foi movido ou alterado e abra-o novamente.'],

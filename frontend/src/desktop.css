@@ -84,6 +84,19 @@
 .file-toast-subject { white-space:normal; overflow-wrap:anywhere; margin-bottom:6px; }
 .file-toast summary { cursor:pointer; margin-top:4px; }
 .file-toast code { display:block; margin-top:4px; user-select:text; }
+.batch-caption,.batch-pages {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.batch-progress {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.batch-current {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#505c69}
+.batch-result {user-select:text;overflow-wrap:anywhere;line-height:1.5}
+.batch-result section,.batch-notes {margin:8px 0 2px;border-top:1px solid #dee5eb;padding-top:6px}
+.batch-reason {color:#982319}
+.batch-reason details {color:#536170;font-size:12px}
+.batch-result ul {list-style:none;margin:6px 0;padding:0}
+.batch-result li {padding:3px 8px;border-inline-start:2px solid #ccdcec;background:#f5f8fb;margin:2px 0}
+.batch-result small {color:#536170;font-size:12px}
+.batch-result small[dir] {display:inline-block;margin-inline-start:6px;font-variant-numeric:tabular-nums}
+.batch-notes>summary {font-weight:600;color:#775301}
+.batch-notes details {margin:6px 0 0 12px}
 .open-progress { display:flex; align-items:center; gap:8px; margin:0 0 18px; font-variant-numeric:tabular-nums; }
 .open-progress .fui-ProgressBar { width:12rem; height:6px; accent-color:var(--blue); }
 .open-progress span { min-width:4ch; text-align:end; }
@@ -205,7 +218,7 @@
 .export-formats label {padding:12px 14px;gap:12px;border-radius:8px;border:1px solid #cbd9e6}
 .export-formats label:hover {background:#f6f9fc}
 .export-formats label:has(:checked) {border-color:var(--accent);background:#edf6ff;color:#075fa8;box-shadow:inset 0 0 0 .5px var(--accent)}
-.folder-export .fui-ProgressBar {margin-top:16px;width:100%;accent-color:var(--accent)}
+.folder-export .fui-ProgressBar {width:100%;accent-color:var(--accent)}
 .folder-export footer {font:inherit;margin:24px -24px 0;padding:15px 24px;justify-content:flex-end;flex-wrap:wrap;gap:10px;background:#f7f9fc}
 .folder-export footer button {display:inline-flex;align-items:center;gap:7px;border-radius:7px;border:1px solid #c0d0df;
   font:inherit;font-weight:600;color:var(--ink);padding:8px 17px;background:white}

@@ -16,8 +16,10 @@ import {languages,names,translate} from '../src/locale.mjs';
 const scanOnly=process.argv[2]==='--scan-progress';
 const quickOnly=process.argv[2]==='--quick-preview';
 const folderOnly=process.argv[2]==='--folder-gate';
+// --header-gate EXE fixture.pst fixture.pst NEW_DIR, generated with --export-header 3.
+const headerOnly=process.argv[2]==='--header-gate';
 const spaceOnly=process.argv[2]==='--space-gate'; // EXE large-PST new-dir-on-small-volume evidence-dir
-const args=process.argv.slice(scanOnly||quickOnly||folderOnly||spaceOnly?3:2);
+const args=process.argv.slice(scanOnly||quickOnly||folderOnly||headerOnly||spaceOnly?3:2);
 const [exe,broken,bad,out,syntheticOst,large]=args.map(p=>resolve(p));
 await mkdir(out);
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
@@ -49,6 +51,36 @@ async function main(){try {
   };
   const button=(p,key)=>p.getByRole('button',{name:t(key),exact:true});
   const banner=home.locator('.index-preview');
+  if(headerOnly){
+    await open.click();native(broken);
+    await home.locator('[data-folder]').filter({hasText:'Contracts'}).filter({has:home.getByText('3',{exact:true})}).click();
+    const middle=home.locator('.desktop-list [aria-posinset="2"]');
+    await middle.click();await home.keyboard.press('Control+a');
+    await middle.click({button:'right'});
+    const dest=join(out,'selected');await mkdir(dest);
+    await home.getByRole('menuitem',{name:t('batchMailAs',3,'EML'),exact:true}).click();native(dest);
+    await expect(home.locator('.file-toast-title')).toContainText(t('batchMailResult',3,3));
+    await expect(home.locator('.batch-result section')).toHaveCount(0);
+    await home.locator('.batch-notes>summary').click();
+    await home.getByText(t('mailDisplayNameCleaned'),{exact:false}).click();
+    const cleaned=home.locator('.batch-notes li:visible');
+    await expect(cleaned).toHaveCount(1);
+    await expect(cleaned).toContainText('Recovery sample B');
+    await expect(cleaned).toContainText('ID '+(await middle.getAttribute('id')).slice(2));
+    await home.locator('.file-toast').screenshot({path:join(out,'selected-result.png'),animations:'disabled'});
+    const files=await readdir(dest);
+    assert.equal(files.length,3);
+    for(const letter of ['A','B','C']){
+      const file=files.find(s=>s.includes('sample '+letter)&&s.endsWith('.eml'));
+      assert.ok(file);
+      const body=await readFile(join(dest,file),'utf8');
+      assert.equal(body.includes('X-OPENMAILSTUDIO-Export-Notice: eml_export.display_name_cleaned'),letter==='B');
+      assert.ok(body.includes('From: =?UTF-8?B?U3ludGhldGljIHNlbmRlcg==?='));
+    }
+    assert.equal(await sha(broken),hashes[0]);
+    console.log('PASS: all three EMLs saved, only B reported a normalized sender, original PST unchanged.');
+    native('--exit');await expect.poll(()=>app.exitCode,{timeout:15000}).toBe(0);return;
+  }
   if(folderOnly){
     await open.click();native(broken);
     await home.locator('[data-folder]').filter({hasText:'Contracts'}).filter({has:home.getByText('3',{exact:true})}).click({button:'right'});
@@ -65,7 +97,15 @@ async function main(){try {
     const lines=(await readFile(join(dest,logs[0]),'utf8')).trim().split(/\r?\n/);
     assert.equal(lines.length,2);assert.match(lines[1],/^Contracts\tRecovery sample B\t\d+\tcandidate\.class$/);
     await expect(home.locator('.file-toast-body')).toContainText(logs[0]);
-    await home.screenshot({path:join(out,'mixed-msg.png')});assert.equal(await sha(broken),hashes[0]);
+    const failed=home.locator('.batch-result section li');
+    await expect(failed).toHaveCount(1);
+    await expect(failed).toContainText('Recovery sample B');
+    await expect(failed).toContainText('ID '+lines[1].split('\t')[2]);
+    await expect(home.locator('.batch-reason')).toContainText(t('batchUnsupported'));
+    await expect(failed).toBeInViewport();
+    await home.screenshot({path:join(out,'mixed-msg.png'),animations:'disabled'});
+    await home.locator('.file-toast').screenshot({path:join(out,'export-result.png'),animations:'disabled'});
+    assert.equal(await sha(broken),hashes[0]);
     console.log('PASS: native context menu saved both supported MSGs, and reported exactly the unsupported message B.');
     native('--exit');await expect.poll(()=>app.exitCode,{timeout:15000}).toBe(0);return;
   }

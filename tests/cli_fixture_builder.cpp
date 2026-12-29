@@ -61,7 +61,9 @@ int wmain(int argc, wchar_t** argv) {
     const bool scale = conversion_scale || dense ||
                        (argc == 4 && std::wstring_view(argv[2]) == L"--scale-mailbox");
     const bool names = argc == 4 && std::wstring_view(argv[2]) == L"--archive-names";
-    const bool tree = names || (argc == 4 && std::wstring_view(argv[2]) == L"--recovery-tree");
+    const bool header_control = argc == 4 && std::wstring_view(argv[2]) == L"--export-header";
+    const bool tree = names || header_control ||
+                      (argc == 4 && std::wstring_view(argv[2]) == L"--recovery-tree");
     const bool review = argc == 4 && std::wstring_view(argv[2]) == L"--attachment-review";
     const std::wstring_view center =
         argc == 4 && std::wstring_view(argv[2]) == L"--center" ? argv[3] : L"";
@@ -569,7 +571,9 @@ int wmain(int argc, wchar_t** argv) {
             return 1;
         auto mails = std::move(request.folders.front().messages);
         for (auto& p : mails[1].properties)
-            if (p.prop_id == 0x001a)
+            if (header_control && p.prop_id == 0x0c1a)
+                p.value = text(u"Synthetic\r\nsender");
+            else if (!header_control && p.prop_id == 0x001a)
                 p.value = text(u"IPM.Custom.ArchiveTest");
         request.folders.clear();
         auto add = [&](std::u16string name, uint32_t parent,

@@ -1,0 +1,109 @@
+name: Windows release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Fetch pinned Microsoft WebView2 SDK and runtime
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Get-VerifiedFile($Url, $Path, $Digest) {
+            curl.exe --fail --location --retry 4 --output $Path $Url
+            if ($LASTEXITCODE -or (Get-FileHash $Path).Hash -ne $Digest) { throw "Download or digest failed for $Path" }
+          }
+          Get-VerifiedFile 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg' sdk.zip '1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4'
+          Expand-Archive sdk.zip -DestinationPath build/sdk
+          "WEBVIEW2_SDK_DIR=$((Resolve-Path build/sdk).Path)" >> $env:GITHUB_ENV
+          Get-VerifiedFile 'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/bedba21e-005c-4139-81c2-3d01146d4940/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.78.x64.cab' runtime.cab 'd54077f554cd2c9091184320396a4264dc21507c21c5985b487287ab9840682a'
+          $sig = Get-AuthenticodeSignature runtime.cab
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') { throw 'Invalid runtime signature' }
+          New-Item -ItemType Directory build/runtime | Out-Null
+          expand.exe runtime.cab -F:* build/runtime | Out-Null
+          if ($LASTEXITCODE) { throw 'Runtime extraction failed' }
+          $runtime = @(Get-ChildItem build/runtime -Recurse -Filter msedgewebview2.exe)
+          if ($runtime.Count -ne 1) { throw 'Expected a single WebView2 runtime' }
+          "FIXED_RUNTIME=$($runtime[0].DirectoryName)" >> $env:GITHUB_ENV
+      - run: npm ci --prefix frontend
+      - run: npm test --prefix frontend
+      - run: .\scripts\dev.cmd cmake --preset OpenMailStudio
+      - name: Build x64 application and test fixtures
+        run: .\scripts\dev.cmd cmake --build build/OpenMailStudio --config Release --parallel 4 --target OpenMailStudio openmailstudio-cli eml_export_unit_test eml_export_view_test browse_fixture_builder
+      - name: Test EML export
+        run: ctest --test-dir build/OpenMailStudio -C Release -R eml --no-tests=error --output-on-failure
+      - name: Package the Store candidate and verify the unpacked payload
+        run: .\scripts\dev.cmd python scripts/package_msix.py --build-dir build/OpenMailStudio --output-dir build/store
+      - name: Create portable packages
+        id: pack
+        run: |
+          $version = (Get-Content frontend/package.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          if (!(Test-Path "build/store/OpenMailStudio-$version-x64.msix")) { throw 'Package version mismatch' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          python scripts/package_portable.py --build-dir build/OpenMailStudio --output-dir build/portable --webview2 "$env:FIXED_RUNTIME"
+      - name: Attest the executable, both ZIPs and the unsigned MSIX
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            build/OpenMailStudio/Release/OpenMailStudio.exe
+            build/portable/*.zip
+            build/store/*.msix
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-candidate
+          path: build/store/*.msix
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portable
+          path: build/portable/*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: portable
+          path: portable
+      - name: Verify both ZIPs before drafting the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for suffix in '' '-with-WebView2'; do
+            file="portable/OpenMailStudio-$VERSION-x64$suffix.zip"
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
+          done
+          gh release create "v$VERSION" portable/*.zip --draft --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "OpenMailStudio $VERSION for Windows x64"

@@ -157,7 +157,7 @@ test('OpenMailStudio starts without a paywall and shows GPLv3 only, with no conv
   await expect(page.getByText('GPL-3.0-only',{exact:true})).toHaveCount(0);
   await expect(page.locator('.licensePill')).toHaveText('开源许可');
   await expect(page.locator('.giving .ways button')).toHaveCount(2);
-  await expect(page.locator('.about-version bdi')).toHaveText(assets?'1.0.0':'UI test');
+  await expect(page.locator('.about-version bdi')).toHaveText(assets?'1.0.1':'UI test');
   await expect(link).toHaveCount(0);await shot('about');
   await page.getByRole('dialog',{name:'关于 OpenMailStudio'}).getByRole('button',{name:'关闭',exact:true}).click();
   await expect(about).toBeFocused();

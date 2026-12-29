@@ -4,9 +4,7 @@
 
 OpenMailStudio 是一款**完全免費、開放原始碼**的 Windows x64 郵件檢視器與 OST 轉 PST 工具。無須安裝 Outlook、登入信箱或上傳檔案，即可離線開啟 OST、PST、MSG 和 EML。
 
-**[下載免安裝版 ZIP](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [所有版本](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [隱私權說明](../../store/windows/privacy.md) · [回報問題](https://github.com/Hyper-Beast/OpenMailStudio/issues)
-
-**[下載內含 WebView2 的離線版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — 適用於未安裝執行階段的電腦。 [Windows 10 使用說明](../WebView2-README.md)
+[隱私權說明](../../store/windows/privacy.md) · [回報問題](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
 ❤️ 自願贊助 OpenMailStudio 的開發 · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
 

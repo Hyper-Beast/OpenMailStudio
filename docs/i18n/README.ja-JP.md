@@ -4,9 +4,7 @@
 
 OpenMailStudio は Windows x64 向けの**完全無料のオープンソース**メールビューアー兼 OST・PST 変換ツールです。Outlook のインストール、メールアカウントへのログイン、ファイルのアップロードは不要です。OST、PST、MSG、EML をオフラインで開けます。
 
-**[ポータブル版 ZIP をダウンロード](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [リリース一覧](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [プライバシー](../../store/windows/privacy.md) · [問題を報告](https://github.com/Hyper-Beast/OpenMailStudio/issues)
-
-**[WebView2 同梱のオフライン版](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — ランタイムが未インストールの PC 向けです。 [Windows 10 の手順](../WebView2-README.md)
+[プライバシー](../../store/windows/privacy.md) · [問題を報告](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
 ❤️ OpenMailStudio の開発を支援する（任意） · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
 

@@ -3,6 +3,7 @@ import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {request} from './desktopBridge.js';
 import {Button,Toast,ToastBody,Toaster,ToastTitle,ToastTrigger,useToastController} from '@fluentui/react-components';
 import {Dismiss16Regular} from '@fluentui/react-icons';
+import {BatchProgress,BatchResult} from './BatchStatus.jsx';
 
 function PdfAttachmentNotice({t}) {
   const dialog=useRef(null),check=useRef(null);
@@ -45,15 +46,18 @@ function FileToast({value,t}) {
   const code=/^[a-zA-Z0-9_.-]{1,128}$/.test(value.code||'')?value.code:null;
   const hasDetails=Boolean(value.subject || code || value.failureReport || value.skipped || value.notices?.length);
   return <Toast ref={root} className="file-toast" data-level={value.level||'status'}>
-    <ToastTitle className="file-toast-title" action={<ToastTrigger><Button appearance="subtle" icon={<Dismiss16Regular/>}
+    <ToastTitle className="file-toast-title" action={!value.progress&&<ToastTrigger><Button appearance="subtle" icon={<Dismiss16Regular/>}
       aria-label={t('dismissNotification')} data-hint={t('dismissNotification')}/></ToastTrigger>}>{t(value.key,...(value.args||[]))}</ToastTitle>
-    {hasDetails && <ToastBody className="file-toast-body">
+    {value.progress?<ToastBody className="file-toast-body"><BatchProgress progress={value.progress} cancel={value.cancel} t={t}/></ToastBody>:
+      hasDetails && <ToastBody className="file-toast-body">
+      {value.batchLog?<BatchResult value={value} t={t}/>:<>
       {code==='export.destination_changed'&&value.key!=='destination_changed'&&<div>{t('destination_changed')}</div>}
       {value.subject && <div className="file-toast-subject" data-hint={value.subject}>{value.subject}</div>}
       {value.notices?.map(key=><div key={key}>{t(key)}</div>)}
       {!!value.skipped && <div>{t('skippedCount',value.skipped)}</div>}
       {value.failureReport && <div style={{overflowWrap:'anywhere',userSelect:'text'}}>{t('exportFailureReport')} <bdi>{value.failureReport}</bdi></div>}
       {code && <details><summary>{t('mailFailureDetails')}</summary><code>{code}</code></details>}
+      </>}
     </ToastBody>}
   </Toast>;
 }

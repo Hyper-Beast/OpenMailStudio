@@ -128,12 +128,43 @@ std::string Build::heading(const Values& v, uint16_t id) {
     if (auto field = find(v, id); field && field->absent)
         return {};
     auto s = text(v, id);
-    // RFC 5322 2.2/3.2.5: HTAB is legal Subject whitespace. words() encodes
-    // it losslessly; structured headers keep their stricter validation.
-    if (std::any_of(s.begin(), s.end(), [id](unsigned char c) {
-            return (c < 32 && !(id == 0x0037 && c == '\t')) || c == 127;
-        }))
+    // Preserve legal Subject tabs (RFC 5322 2.2/3.2.5) and all UTF-8 bytes.
+    const auto control = [id](unsigned char c) {
+        return (c < 32 && !(id == 0x0037 && c == '\t')) || c == 127;
+    };
+    const auto first = std::find_if(s.begin(), s.end(), control);
+    if (first == s.end())
+        return s;
+
+    // Only repair display text. Joining pieces of an address, a content ID or
+    // a MIME type could silently change the identity of the original field.
+    const bool filename = id == 0x3707 || id == 0x3704;
+    if (id == 0x0037)
+        notices.insert("eml_export.subject_cleaned");
+    else if (id == 0x0c1a || id == 0x0042 || id == 0x3001)
+        notices.insert("eml_export.display_name_cleaned");
+    else if (filename && !protected_message)
+        notices.insert("eml_export.attachment_name_cleaned");
+    else {
         fail("eml_export.header_control");
+        return {};
+    }
+
+    // Treat a run such as CRLF as a single separator. Do not join words or
+    // turn a control-only filename into an empty name.
+    auto out = first;
+    for (auto it = first; it != s.end();) {
+        if (!control(*it)) {
+            *out++ = *it++;
+            continue;
+        }
+        it = std::find_if_not(it, s.end(), control);
+        if (filename)
+            *out++ = '_';
+        else if (out != s.begin() && it != s.end() && out[-1] != ' ' && *it != ' ')
+            *out++ = ' ';
+    }
+    s.erase(out, s.end());
     return s;
 }
 

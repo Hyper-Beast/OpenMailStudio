@@ -50,6 +50,15 @@ def main():
     with tempfile.TemporaryDirectory(prefix='openmailstudio-calendar-') as folder:
         subprocess.run([args.unit,folder],check=True)
         root=pathlib.Path(folder)
+        cleaned=email.parser.BytesParser(policy=email.policy.default).parsebytes((root/'cleaned-headers.eml').read_bytes())
+        assert all(not p.defects for p in cleaned.walk())
+        assert cleaned['Subject']=='Report 中文' and 'Bcc' not in cleaned
+        sender,=cleaned['From'].addresses
+        recipient,=cleaned['To'].addresses
+        assert (sender.display_name,sender.addr_spec)==('Eve Bcc: test','sender@example.invalid')
+        assert (recipient.display_name,recipient.addr_spec)==('Bob Smith','bob@example.invalid')
+        file,=cleaned.iter_attachments()
+        assert file.get_filename()=='a_b.txt' and file.get_payload(decode=True)==b'B'
         roster=calendar(root/'roster-request.eml',False)
         attendees={values[0]:key for key,values in roster.items() if key.startswith('ATTENDEE;')}
         assert len(attendees)==3 and 'mailto:removed@example.invalid' not in attendees

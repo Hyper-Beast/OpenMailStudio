@@ -4,9 +4,7 @@
 
 O OpenMailStudio é um visualizador de emails e conversor de OST para PST **totalmente gratuito e de código aberto** para Windows x64. Abra arquivos OST, PST, MSG e EML offline, sem Outlook, sem entrar na conta de email e sem enviar arquivos.
 
-**[Baixar ZIP portátil](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64.zip)** · [Todas as versões](https://github.com/Hyper-Beast/OpenMailStudio/releases) · [Privacidade](../../store/windows/privacy.md) · [Relatar problema](https://github.com/Hyper-Beast/OpenMailStudio/issues)
-
-**[ZIP offline com WebView2](https://github.com/Hyper-Beast/OpenMailStudio/releases/download/v1.0.0/OpenMailStudio-1.0.0-x64-with-WebView2.zip)** — Para computadores sem o WebView2 instalado. [Instruções para Windows 10](../WebView2-README.md)
+[Privacidade](../../store/windows/privacy.md) · [Relatar problema](https://github.com/Hyper-Beast/OpenMailStudio/issues)
 
 ❤️ Apoie o OpenMailStudio com uma doação voluntária · **[PayPal](https://paypal.me/KirinH93)** · **[Ko-fi](https://ko-fi.com/hyperbeast)**
 

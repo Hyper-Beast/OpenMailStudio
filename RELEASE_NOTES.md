@@ -1,3 +1,9 @@
+# OpenMailStudio 1.0.1
+
+- Batch exports show progress and identify skipped messages by subject and ID. Copy the failure list to review or retry those messages.
+- Review warnings for saved messages separately. The report groups messages by reason and shows the folder path for folder exports.
+- EML export cleans control characters in subjects, display names and attachment names. It reports each change and keeps the original archive untouched. Invalid email addresses and content IDs still require review.
+
 # OpenMailStudio 1.0.0
 
 首个独立版本，面向 Windows x64。OpenMailStudio 的所有功能完全免费，未来也没有收费计划。

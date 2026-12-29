@@ -37,9 +37,33 @@ for(const scenario of ['normal','bad','cancel','disk'])test('folder batch: '+sce
     }
     return {status:'ok'};
   };
-  const result=await exportFolders(request,1,exportScope(folders,[1,2],true),'eml',()=>scenario==='cancel'&&entries.length>=1,()=>{});
+  const updates=[];
+  const result=await exportFolders(request,1,exportScope(folders,[1,2],true),'eml',()=>scenario==='cancel'&&entries.length>=1,p=>updates.push(p));
   assert.equal(ended,true);
   assert.deepEqual(result.args,[{normal:4,bad:3,cancel:1,disk:1}[scenario],4]);
   if(scenario==='normal')assert.deepEqual(dirs,[[1,0,'root'],[2,1,'same'],[3,1,'same']]);
-  if(scenario==='disk')assert.deepEqual(entries,[10,11]);
+  if(scenario==='disk'){
+    assert.deepEqual(entries,[10,11]);
+    assert.equal(result.batchLog.stop.item.nid,11);
+    assert.equal(result.skipped,0);
+  }
+  if(scenario==='bad'){
+    assert.deepEqual(result.batchLog.failures.get('eml_export.charset'),[{nid:11,subject:'',folder:'root'}]);
+    assert.deepEqual(updates.at(-1),{saved:3,skipped:1,total:4,format:'eml',item:null});
+  }
+});
+
+test('a failure writing the report does not erase the original skip or warnings',async()=>{
+  const request=async(op,p)=>{
+    if(op==='folder_batch_begin')return {id:5,status:'ok'};
+    if(op==='batch_end')throw Error('export.report_write');
+    if(op==='page')return {data:{offset:0,total:2,items:[{nid:1,subject:'A'},{nid:2,subject:'B'}]}};
+    if(op==='batch_entry'&&p.nid===1)throw Error('eml_export.header_control');
+    return {status:'ok',data:{notices:['eml_export.rtf_body','eml_export.address_missing']}};
+  };
+  const result=await exportFolders(request,1,exportScope(folders,[1],false),'eml',()=>false,()=>{});
+  assert.equal(result.batchLog.reportError,'export.report_write');
+  assert.equal(result.batchLog.failures.get('eml_export.header_control')[0].subject,'A');
+  assert.equal(result.batchLog.withNotes,1);
+  assert.equal(result.batchLog.warnings.get('mailRtfBody')[0].subject,'B');
 });

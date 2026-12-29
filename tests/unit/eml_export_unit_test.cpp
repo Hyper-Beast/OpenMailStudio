@@ -280,6 +280,42 @@ int main(int argc, char** argv) {
     serialized.clear();
     TEST_CHECK(msg::serialize_eml(tab_subject, collect).ok());
     TEST_CHECK(serialized.find("U3ludGhldGljCVN1YmplY3Q=") != serialized.npos);
+    TEST_CHECK(serialized.find("eml_export.subject_cleaned") == serialized.npos);
+    {
+        auto& repaired = fixtures.create();
+        auto& sample = repaired.raw.messages.front();
+        sample.values[1] = text(0x0037, u"\rReport\r\n\u4e2d\u6587\n");
+        sample.values.push_back(text(0x0c1a, u"Eve\r\nBcc: test"));
+        msg::SubsetRecipient recipient;
+        recipient.values = {value(0x0c15, 3, {1, 0, 0, 0}),
+                            text(0x39fe, u"bob@example.invalid"), text(0x3001, u"Bob\x7fSmith")};
+        sample.recipients.push_back(recipient);
+        attachment(repaired, name_payload);
+        sample.attachments[0].values[1] = text(0x3707, u"a\r\nb.txt");
+        std::vector<std::string> notes;
+        serialized.clear();
+        TEST_CHECK(msg::serialize_eml(repaired, collect, {}, &notes).ok());
+        TEST_CHECK(notes.size() == 3);
+        TEST_CHECK(serialized.find("Subject: =?UTF-8?B?UmVwb3J0IOS4reaWhw==?=") != serialized.npos);
+        TEST_CHECK(serialized.find("From: =?UTF-8?B?RXZlIEJjYzogdGVzdA==?=") != serialized.npos);
+        TEST_CHECK(serialized.find("\r\nBcc:") == serialized.npos);
+        TEST_CHECK(serialized.find("To: =?UTF-8?B?Qm9iIFNtaXRo?=") != serialized.npos);
+        TEST_CHECK(serialized.find("filename*0*=utf-8''%61%5F%62%2E%74%78%74") != serialized.npos);
+        for (const auto* code : {"eml_export.subject_cleaned", "eml_export.display_name_cleaned",
+                                 "eml_export.attachment_name_cleaned"})
+            TEST_CHECK(std::find(notes.begin(), notes.end(), code) != notes.end());
+        fixture("cleaned-headers.eml");
+        auto& bad_address = fixtures.copy(repaired);
+        bad_address.raw.messages[0].values[2] = text(0x5d01, u"a\r\nb@example.invalid");
+        auto& bad_mime = fixtures.copy(repaired);
+        bad_mime.raw.messages[0].attachments[0].values.push_back(text(0x370e, u"text/\nplain"));
+        for (const auto* invalid : {&bad_address, &bad_mime}) {
+            serialized.clear();
+            auto result = msg::serialize_eml(*invalid, collect, {}, &notes);
+            TEST_CHECK(!result.ok() && result.error().field == "eml_export.header_control");
+            TEST_CHECK(serialized.empty() && notes.empty());
+        }
+    }
     auto& gb18030 = fixtures.create();
     gb18030.raw.messages[0].values.push_back(value(0x3fde, 3, {0x98, 0xd6, 0, 0}));
     // GB18030 U+4E2D and supplementary U+1F600 exercise two/four-byte sequences.

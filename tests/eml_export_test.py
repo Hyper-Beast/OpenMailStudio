@@ -121,7 +121,7 @@ class Worker:
         self.p.stderr.close()
 
 
-def parse(path, source_kind='smtp'):
+def parse(path, source_kind, expected_subject):
     data = path.read_bytes()
     assert data and b'\n' not in data.replace(b'\r\n', b'')
     assert max(map(len, data.split(b'\r\n'))) <= 998
@@ -141,7 +141,7 @@ def parse(path, source_kind='smtp'):
         assert base64.b64decode(props[0x1a]['data_base64']).decode('utf-16le')=='IPM.Network'
         assert not m['From'].addresses
         return m
-    assert str(m['Subject']) == '同名邮件 — Synthetic mail'
+    assert m.get_all('Subject') == [expected_subject]
     if source_kind=='smtp':
         assert m['From'].addresses[0].display_name == '合成寄件人'
         assert m['From'].addresses[0].addr_spec == 'sender@example.invalid'
@@ -191,7 +191,7 @@ def main():
             def prepare(i, path, fmt='eml'):
                 return w.call('export_prepare', nid=nid(i), path=str(path), format=fmt)
 
-            def save(i, source_kind='smtp', notices=()):
+            def save(i, source_kind='smtp', notices=(), subject='同名邮件 — Synthetic mail'):
                 path = root / f'{i}.eml'
                 r = prepare(i, path)
                 assert r['status'] == 'ok', r
@@ -201,7 +201,7 @@ def main():
                 assert r['status'] == 'ok', r
                 assert set(r['data']['notices'])==set(notices),r
                 assert path.exists(), 'publication was removed on handle close'
-                return path, parse(path,source_kind)
+                return path, parse(path,source_kind,subject)
 
             p, m = save(0)
             terminated=prepare(0,root/'terminated-class.msg','msg')
@@ -394,8 +394,15 @@ def main():
                 assert image['hex'] == saved['hex'] == '89504e470d0a1a0a00010203'
             assert w.call('open', path=str(source))['status'] == 'ok'
 
+            # The continuation-like text stays inside the subject, including on reopen.
+            cleaned, m = save(15, notices=('eml_export.subject_cleaned',), subject='subject Injected: bad')
+            assert 'Injected' not in m and b'\r\nInjected:' not in cleaned.read_bytes()
+            assert w.call('open', path=str(cleaned))['status'] == 'ok'
+            assert w.call('item', nid=1)['data']['subject'] == 'subject Injected: bad'
+            assert w.call('open', path=str(source))['status'] == 'ok'
+
             # Refusals must not create a final or leave an export/scratch temp behind.
-            for i in (2, 6, 7, 9, 13, 15, 16, 17, 18):
+            for i in (2, 6, 7, 9, 13, 16, 17, 18):
                 dest = root / f'refuse-{i}.eml'
                 r = prepare(i, dest)
                 assert r['status'] != 'ok', (i, r)

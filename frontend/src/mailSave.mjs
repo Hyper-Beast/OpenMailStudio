@@ -6,6 +6,8 @@ export function isItemExportFailure(error,format) {
 }
 
 export function mailSaveFailure(code) {
+  if(code==='eml_export.header_control')return {key:'batchHeaderControl',level:'alert',code};
+  if(code==='eml_export.date')return {key:'batchDate',level:'alert',code};
   if(code==='canceled' || code==='browse.canceled') return {key:'mailSaveCanceled',level:'status'};
   if(code==='output.disk_full') return {key:'mailDiskFull',level:'alert',code};
   if(code==='export.destination_changed') return {key:'destination_changed',level:'alert',code};
@@ -15,7 +17,21 @@ export function mailSaveFailure(code) {
     /eml_export|export\.(normal|incomplete|content|read|name)/.test(code)?'mailUnsupported':'mailSaveFailed';
   return {key,level:'alert',code:/^[a-zA-Z0-9_.-]{1,128}$/.test(code)?code:undefined};
 }
+export function batchReason(code,format) {
+  if(/exists/.test(code))return 'batchExists';
+  if(code==='export.report_write')return 'batchReportError';
+  if(code==='eml_export.charset'||code==='export.subject_encoding')return 'batchEncoding';
+  if(code==='browse.folder_incomplete'||code==='browse.folder_changed')return 'batchFolderError';
+  if(['export.write','export.directory_write','pdf.write','pdf.publish'].includes(code))return 'batchWrite';
+  if(code==='pdf.limit')return 'pdfLimit';
+  const {key}=mailSaveFailure(code);
+  if((key==='mailUnsupported'&&format!=='eml')||/^(candidate\.|msg_export\.|pdf\.attachment)/.test(code))return 'batchUnsupported';
+  return key;
+}
 const noticeKeys={
+  'eml_export.subject_cleaned':'mailSubjectCleaned',
+  'eml_export.display_name_cleaned':'mailDisplayNameCleaned',
+  'eml_export.attachment_name_cleaned':'mailAttachmentNameCleaned',
   'eml_export.address_missing':'mailAddressMissing',
   'eml_export.address_non_smtp':'mailAddressNonSmtp',
   'eml_export.address_resolution_incomplete':'mailAddressResolutionIncomplete',

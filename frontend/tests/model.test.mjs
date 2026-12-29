@@ -26,13 +26,17 @@ test('mail rows include the year only outside the current local year in all lang
 });
 
 test('saved source limitations stay distinct from plain success in every locale',()=>{
+  const cleaned=mailSaveResult({status:'ok',data:{notices:['eml_export.subject_cleaned',
+    'eml_export.display_name_cleaned','eml_export.attachment_name_cleaned']}});
+  assert.deepEqual(cleaned.notices,['mailSubjectCleaned','mailDisplayNameCleaned','mailAttachmentNameCleaned']);
+  assert.equal(cleaned.level,'warning');
   const result=mailSaveResult({status:'ok',data:{notices:['eml_export.address_non_smtp','eml_export.address_resolution_incomplete','eml_export.rtf_body','eml_export.source_record','eml_export.identifier_mapped','eml_export.ole_attachment','eml_export.source_resource_missing','eml_export.message_template','eml_export.transport_line_archived','eml_export.protected_content','eml_export.calendar_exception_content_absent','eml_export.calendar_timezone_metadata']}});
   assert.equal(result.notices.length,12);
   assert.equal(result.level,'warning');
   assert.equal(result.key,'mailSavedWithNotes');
   for(const language of languages) {
     const t=translate(language);
-    for(const key of [result.key,...result.notices,'mailAddressMissing','mailRecipientsAbsent']) {
+    for(const key of [result.key,...result.notices,...cleaned.notices,'mailAddressMissing','mailRecipientsAbsent']) {
       assert.notEqual(t(key),key);
       assert.ok(t(key).length>0);
     }
