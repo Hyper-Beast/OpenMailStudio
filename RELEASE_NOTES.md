@@ -1,3 +1,10 @@
+# OpenMailStudio 1.1.1
+
+- **Deep recovery** can recover more messages from damaged indexes. In some PST files, it can correct a single damaged bit or reconnect an attachment. Review these messages and their attachments before relying on the new PST.
+- Page through the recovery results to see which messages were repaired, recovered with only their bodies or skipped, and why.
+- Fixed a problem that could mark messages as possibly deleted when a folder index was incomplete. Recovery now reports disk read errors separately.
+- Fixed missing bodies and hidden attachments in some EML messages. Batch exports now retain the original subject when you extend a selection across pages.
+
 # OpenMailStudio 1.1.0
 
 - **Deep recovery** scans damaged OST and PST files for readable messages. When the message index is missing, it can sometimes reconnect intact blocks using surviving folder and message data. **Strict repair** remains available for PST files.

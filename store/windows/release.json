@@ -1,12 +1,12 @@
 {
-  "zh-CN": "新增 OST 和 PST 深度恢复，可搜索可能已删除的邮件。保留原有的 PST 严格修复模式。恢复结果另存为新 PST，不会修改源文件。",
-  "zh-TW": "新增 OST 和 PST 深度復原，可搜尋可能已刪除的郵件。保留原有的 PST 嚴格修復模式。復原結果另存為新的 PST，不會修改來源檔案。",
-  "en-US": "Try deep recovery for OST and PST files or search for possibly deleted mail. Strict PST repair remains available. Save results to a new PST without changing the original.",
-  "de-DE": "Die neue Tiefensuche für OST- und PST-Dateien kann auch möglicherweise gelöschte E-Mails finden. Die strikte PST-Reparatur bleibt verfügbar. Speichern Sie die Ergebnisse in einer neuen PST-Datei. Das Original bleibt unverändert.",
-  "es-ES": "Prueba la recuperación profunda de archivos OST y PST o busca mensajes que podrían haberse eliminado. La reparación estricta de PST sigue disponible. Guarda los resultados en un nuevo PST sin modificar el original.",
-  "fr-FR": "Essayez la récupération approfondie des fichiers OST et PST ou recherchez des messages potentiellement supprimés. La réparation stricte des fichiers PST reste disponible. Enregistrez les résultats dans un nouveau fichier PST sans modifier l’original.",
-  "it-IT": "Prova il recupero approfondito dei file OST e PST o cerca i messaggi che potrebbero essere stati eliminati. La riparazione rigorosa dei file PST resta disponibile. Salva i risultati in un nuovo file PST senza modificare l’originale.",
-  "ja-JP": "OST と PST の詳細な復元と、削除された可能性のあるメールの検索に対応しました。従来の PST の厳密な修復も引き続き利用できます。元のファイルを変更せずに、結果を新しい PST に保存できます。",
-  "ko-KR": "OST와 PST 파일의 심층 복구 기능과 삭제되었을 가능성이 있는 메일을 찾는 기능이 추가되었습니다. 기존 PST 정밀 복구 모드도 계속 사용할 수 있습니다. 원본을 변경하지 않고 결과를 새 PST 파일에 저장하세요.",
-  "pt-BR": "Experimente a recuperação profunda de arquivos OST e PST ou procure mensagens que podem ter sido excluídas. O reparo rigoroso de PST continua disponível. Salve os resultados em um novo PST sem alterar o original."
+  "zh-CN": "深度恢复现在可以从部分受损的 PST 文件中找回更多邮件，重新关联附件。需要复核的邮件可分页查看。修复了部分 EML 正文和附件显示异常，以及跨页多选后批量导出时邮件主题丢失的问题。",
+  "zh-TW": "深度復原現在可從部分受損的 PST 檔案中找回更多郵件，並重新關聯附件。需要核對的郵件可分頁檢視。修正了部分 EML 郵件內文和附件顯示異常，以及跨頁選取郵件後批次匯出時主旨遺失的問題。",
+  "en-US": "Deep recovery can now find more messages in some damaged PST files and reconnect attachments. Browse messages that need review page by page. We fixed display issues with EML bodies and attachments. Batch exports now keep the subjects of messages selected across pages.",
+  "de-DE": "Die Tiefensuche kann in manchen beschädigten PST-Dateien mehr E-Mails finden und Anhänge wieder zuordnen. Zu prüfende E-Mails lassen sich seitenweise durchsehen. Die Anzeige von Text und Anhängen in EML-Dateien wurde korrigiert. Beim Sammelexport bleibt der Betreff auch bei seitenübergreifender Auswahl erhalten.",
+  "es-ES": "La recuperación profunda puede encontrar más mensajes en algunos archivos PST dañados y volver a vincular los adjuntos. Consulta página por página los mensajes que requieren revisión. Corregimos la visualización del texto y los adjuntos de los archivos EML. La exportación por lotes conserva los asuntos al seleccionar mensajes en varias páginas.",
+  "fr-FR": "La récupération approfondie peut retrouver plus de messages dans certains fichiers PST endommagés et réassocier les pièces jointes. Parcourez les messages à vérifier page par page. L’affichage du texte et des pièces jointes des EML a été corrigé. L’export par lot conserve l’objet des messages sélectionnés sur plusieurs pages.",
+  "it-IT": "Il recupero approfondito può trovare più messaggi in alcuni file PST danneggiati e riassociare gli allegati. Sfoglia i messaggi da verificare pagina per pagina. Corretta la visualizzazione del testo e degli allegati dei file EML. L’esportazione in blocco conserva l’oggetto dei messaggi selezionati su più pagine.",
+  "ja-JP": "破損の状態によっては、詳細復元で PST ファイルからより多くのメールを復元し、添付ファイルを再び関連付けられるようになりました。確認が必要なメールはページごとに表示できます。EML の本文や添付ファイルが正しく表示されない問題と、複数ページにわたって選択したメールを一括エクスポートすると件名が消える問題を修正しました。",
+  "ko-KR": "일부 손상된 PST 파일에서 심층 복구로 더 많은 메일을 찾고 첨부 파일을 다시 연결할 수 있습니다. 확인이 필요한 메일은 페이지별로 살펴볼 수 있습니다. EML 본문과 첨부 파일이 제대로 표시되지 않는 문제와 여러 페이지에서 선택한 메일을 일괄 내보낼 때 제목이 누락되는 문제를 수정했습니다.",
+  "pt-BR": "A recuperação profunda pode encontrar mais mensagens em alguns arquivos PST danificados e vincular os anexos novamente. Confira as mensagens que precisam de revisão página por página. Corrigimos a exibição do texto e dos anexos de arquivos EML. A exportação em lote preserva os assuntos das mensagens selecionadas em várias páginas."
 }
