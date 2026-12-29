@@ -120,6 +120,14 @@ Run the [MSIX packaging script](scripts/package_msix.py) from the repository roo
 
 The script uses MakeAppx to pack and unpack the MSIX. It checks the manifest, file list and file hashes against the staged files. Signing, installation and submission are separate steps. Before publishing or submitting to the Store, verify the publisher, package identity, icon licenses, third-party notices, complete source for the release and build instructions.
 
+### Publish a Windows release
+
+1. Commit the reviewed changes directly to `main` with GitHub's [`createCommitOnBranch` API](https://github.blog/changelog/2021-09-13-a-simpler-api-for-authoring-commits/). Set `expectedHeadOid` to the reviewed tip. Check that GitHub shows **Verified** on the new commit before tagging it.
+2. For a new version, point the lightweight `vX.Y.Z` tag at that commit. Run [Windows release](.github/workflows/windows-release.yml) on `main` with `build_only` off. Actions builds, tests, attests and uploads the standard and offline ZIPs directly to a draft.
+3. Check both asset digests against the build attestation. Include the changes, download links, run, source commit, attestation and SHA-256 values in the release notes. Publish as the latest stable release. Check the public commit badge and both downloads.
+
+For an explicitly approved reissue, supply the existing release ID as `replacement_release_id`. Actions stages a separate draft and leaves the public release in place. Verify the new assets first. Recheck the old tag and release ID, move the tag with a lease on its previous SHA, then publish the replacement under the original tag. Record the new checksums and the reason for the reissue.
+
 ## Historical test results
 
 These counts come from separate runs with different test selections. They do not represent current suite totals.

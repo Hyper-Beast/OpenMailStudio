@@ -6,6 +6,10 @@ on:
         description: Build, test and upload artifacts without creating a release draft
         type: boolean
         default: false
+      replacement_release_id:
+        description: Existing release ID to stage a replacement for (leave blank for a new version)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -108,14 +112,33 @@ jobs:
         with:
           name: portable
           path: portable
-      - name: Verify both ZIPs before drafting the release
+      - name: Verify the release commit and both ZIPs before drafting
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          REPLACEMENT_ID: ${{ inputs.replacement_release_id }}
         run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/commits/main" | jq -e --arg sha "$GITHUB_SHA" \
+            '.sha == $sha and .commit.verification.verified == true' >/dev/null
+
+          tag="v$VERSION"
+          if [[ -n "$REPLACEMENT_ID" ]]; then
+            [[ "$REPLACEMENT_ID" =~ ^[0-9]+$ ]]
+            gh api "$repo/releases/$REPLACEMENT_ID" | jq -e --arg tag "$tag" \
+              '.tag_name == $tag and .draft == false and .immutable == false' >/dev/null
+            # Keep the published release intact until the replacement is reviewed.
+            tag="$tag-draft-$GITHUB_RUN_ID"
+          else
+            gh api "$repo/git/matching-refs/tags/$tag" | jq -e --arg ref "refs/tags/$tag" --arg sha "$GITHUB_SHA" \
+              'all(.[] | select(.ref == $ref); .object.sha == $sha)' >/dev/null
+          fi
+
           for suffix in '' '-with-WebView2'; do
             file="portable/OpenMailStudio-$VERSION-x64$suffix.zip"
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
           done
-          gh release create "v$VERSION" portable/*.zip --draft --repo "$GITHUB_REPOSITORY" \
+          gh release create "$tag" "portable/OpenMailStudio-$VERSION-x64.zip" \
+            "portable/OpenMailStudio-$VERSION-x64-with-WebView2.zip" --draft --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "OpenMailStudio $VERSION for Windows x64"
